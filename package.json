@@ -1,0 +1,27 @@
+{
+  "name": "private-reai-storefront",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "workerd@1.20261118.1": true
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "node --check src/worker.js && node --check public/store.js && node --check public/assets/catalog-filters.js && node --check public/assets/catalog-context.js && node --check public/assets/cart-controls.js && node --test src/*.test.js packages/reai-site-client/*.test.mjs && wrangler deploy --dry-run",
+    "deploy": "npm run check && wrangler deploy",
+    "deploy:local": "node tools/worker.mjs deploy",
+    "preview:deploy": "node tools/worker.mjs preview",
+    "preview:remove": "node tools/worker.mjs remove"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  },
+  "overrides": {
+    "sharp": "0.35.5"
+  }
+}

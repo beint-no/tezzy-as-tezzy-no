@@ -1,0 +1,378 @@
+// @ts-check
+
+/** @typedef {import("./site-api.d.ts").paths} SiteApiPaths */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteDeliveryRes"]} SiteDelivery */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteStorefrontRes"]} SiteStorefront */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteCatalogRes"]} SiteCatalog */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteDeliveryProductDetailRes"]} SiteProduct */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteDeliveryCollectionsRes"]} SiteCollections */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteDeliveryCollectionDetailRes"]} SiteCollection */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteAvailabilityRes"]} SiteAvailability */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteAvailabilitiesRes"]} SiteAvailabilities */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteCheckoutSessionReq"]} SiteCheckoutSessionRequest */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteCheckoutSessionRes"]} SiteCheckoutSession */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteCartQuoteReq"]} SiteCartQuoteRequest */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteCartQuoteDto"]} SiteCartQuote */
+/** @typedef {import("./site-api.d.ts").components["schemas"]["SiteAnalyticsBatchDto"]} SiteAnalyticsBatch */
+/** @typedef {{ market: string, locale: string }} DeliveryContext */
+/** @typedef {{ baseUrl?: string, token: string, fetch?: typeof globalThis.fetch, timeoutMs?: number }} SiteApiClientOptions */
+
+const DEFAULT_TIMEOUT_MS = 15_000;
+
+/** @type {keyof SiteApiPaths} */
+const SITE_PATH = "/site/v1/site";
+/** @type {keyof SiteApiPaths} */
+const STOREFRONT_PATH = "/site/v1/commerce/storefront";
+/** @type {keyof SiteApiPaths} */
+const CATALOG_PATH = "/site/v1/commerce/catalog";
+/** @type {keyof SiteApiPaths} */
+const PRODUCTS_PATH = "/site/v1/commerce/products";
+/** @type {keyof SiteApiPaths} */
+const PRODUCT_PATH = "/site/v1/commerce/products/{handle}";
+/** @type {keyof SiteApiPaths} */
+const COLLECTIONS_PATH = "/site/v1/commerce/collections";
+/** @type {keyof SiteApiPaths} */
+const COLLECTION_PATH = "/site/v1/commerce/collections/{handle}";
+/** @type {keyof SiteApiPaths} */
+const AVAILABILITIES_PATH = "/site/v1/commerce/availability";
+/** @type {keyof SiteApiPaths} */
+const AVAILABILITY_PATH = "/site/v1/commerce/availability/{variantId}";
+/** @type {keyof SiteApiPaths} */
+const CART_QUOTE_PATH = "/site/v1/commerce/cart-quote";
+/** @type {keyof SiteApiPaths} */
+const CHECKOUT_PATH = "/site/v1/commerce/checkout-sessions";
+/** @type {keyof SiteApiPaths} */
+const ANALYTICS_EVENTS_PATH = "/site/v1/analytics/events";
+
+/** @type {keyof SiteApiPaths} */
+const NEWSLETTER_PATH = "/site/v1/newsletter/subscriptions";
+/** @type {keyof SiteApiPaths} */
+const STOCK_SUBSCRIPTION_PATH = "/site/v1/commerce/stock-subscriptions";
+
+/**
+ * @param {string} template
+ * @param {Record<string, string>} parameters
+ */
+function expandPath(template, parameters) {
+  return Object.entries(parameters).reduce(
+    (path, [name, value]) =>
+      path.replace(`{${name}}`, encodeURIComponent(value)),
+    template,
+  );
+}
+
+/**
+ * @template T
+ */
+export class SiteApiResponse {
+  /**
+   * @param {Response} response
+   */
+  constructor(response) {
+    this.response = response;
+  }
+
+  /** @type {Response} */
+  response;
+
+  /** @returns {Promise<T>} */
+  json() {
+    return /** @type {Promise<T>} */ (this.response.json());
+  }
+}
+
+export class ReaiSiteClient {
+  /**
+   * @param {SiteApiClientOptions} options
+   */
+  constructor(options) {
+    if (!options.token) throw new TypeError("token is required");
+    this.#baseUrl = (options.baseUrl || "https://app.reai.no").replace(
+      /\/$/,
+      "",
+    );
+    this.#token = String(options.token).trim();
+    if (!this.#token) throw new TypeError("token is required");
+    const fetchImpl = options.fetch || globalThis.fetch.bind(globalThis);
+    this.#fetch = (input, init) => fetchImpl(input, init);
+    const timeoutMs = options.timeoutMs === undefined ? DEFAULT_TIMEOUT_MS : options.timeoutMs;
+    if (timeoutMs !== 0 && (!Number.isFinite(timeoutMs) || timeoutMs < 0)) {
+      throw new RangeError("timeoutMs must be a non-negative finite number");
+    }
+    this.#timeoutMs = timeoutMs;
+  }
+
+  /** @type {string} */
+  #baseUrl;
+  /** @type {string} */
+  #token;
+  /** @type {typeof globalThis.fetch} */
+  #fetch;
+  /** @type {number} */
+  #timeoutMs;
+
+  /**
+   * @param {string} pathname
+   * @param {object | undefined} [query]
+   * @param {RequestInit} [init]
+   */
+  async #request(pathname, query, init = {}) {
+    const url = new URL(pathname, this.#baseUrl);
+    for (const [name, rawValue] of Object.entries(query || {})) {
+      if (rawValue == null) continue;
+      const values = Array.isArray(rawValue) ? rawValue : [rawValue];
+      for (const value of values) url.searchParams.append(name, String(value));
+    }
+    const headers = new Headers(init.headers);
+    headers.set("Accept", "application/json");
+    headers.set("Authorization", `Bearer ${this.#token}`);
+    const signal =
+      init.signal ??
+      (this.#timeoutMs > 0 && typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+        ? AbortSignal.timeout(this.#timeoutMs)
+        : undefined);
+    return this.#fetch(url.href, signal ? { ...init, headers, signal } : { ...init, headers });
+  }
+
+  /** @returns {Promise<SiteApiResponse<SiteDelivery>>} */
+  async site() {
+    return new SiteApiResponse(await this.#request(SITE_PATH));
+  }
+
+  /**
+   * @param {DeliveryContext} context
+   * @param {string | null} [ifNoneMatch]
+   * @returns {Promise<SiteApiResponse<SiteStorefront>>}
+   */
+  async storefront(context, ifNoneMatch = null) {
+    /** @type {SiteApiPaths["/site/v1/commerce/storefront"]["get"]["parameters"]["query"]} */
+    const query = context;
+    /** @type {NonNullable<SiteApiPaths["/site/v1/commerce/storefront"]["get"]["parameters"]["header"]>} */
+    const operationHeaders = ifNoneMatch
+      ? { "If-None-Match": ifNoneMatch }
+      : {};
+    const headers = new Headers();
+    if (operationHeaders["If-None-Match"])
+      headers.set("If-None-Match", operationHeaders["If-None-Match"]);
+    return new SiteApiResponse(
+      await this.#request(STOREFRONT_PATH, query, { headers }),
+    );
+  }
+
+  /**
+   * @param {DeliveryContext} context
+   * @param {string | null} [ifNoneMatch]
+   * @returns {Promise<SiteApiResponse<SiteCatalog>>}
+   */
+  async catalog(context, ifNoneMatch = null) {
+    /** @type {SiteApiPaths["/site/v1/commerce/catalog"]["get"]["parameters"]["query"]} */
+    const query = context;
+    /** @type {NonNullable<SiteApiPaths["/site/v1/commerce/catalog"]["get"]["parameters"]["header"]>} */
+    const operationHeaders = ifNoneMatch
+      ? { "If-None-Match": ifNoneMatch }
+      : {};
+    const headers = new Headers();
+    if (operationHeaders["If-None-Match"])
+      headers.set("If-None-Match", operationHeaders["If-None-Match"]);
+    return new SiteApiResponse(
+      await this.#request(CATALOG_PATH, query, { headers }),
+    );
+  }
+
+  /**
+   * @param {DeliveryContext} context
+   * @returns {Promise<SiteApiResponse<SiteCatalog>>}
+   */
+  async products(context) {
+    /** @type {SiteApiPaths["/site/v1/commerce/products"]["get"]["parameters"]["query"]} */
+    const query = context;
+    return new SiteApiResponse(await this.#request(PRODUCTS_PATH, query));
+  }
+
+  /**
+   * @param {string} handle
+   * @param {DeliveryContext} context
+   * @returns {Promise<SiteApiResponse<SiteProduct>>}
+   */
+  async product(handle, context) {
+    /** @type {SiteApiPaths["/site/v1/commerce/products/{handle}"]["get"]["parameters"]["path"]} */
+    const path = { handle };
+    /** @type {SiteApiPaths["/site/v1/commerce/products/{handle}"]["get"]["parameters"]["query"]} */
+    const query = context;
+    return new SiteApiResponse(
+      await this.#request(expandPath(PRODUCT_PATH, path), query),
+    );
+  }
+
+  /**
+   * @param {DeliveryContext} context
+   * @returns {Promise<SiteApiResponse<SiteCollections>>}
+   */
+  async collections(context) {
+    /** @type {SiteApiPaths["/site/v1/commerce/collections"]["get"]["parameters"]["query"]} */
+    const query = context;
+    return new SiteApiResponse(await this.#request(COLLECTIONS_PATH, query));
+  }
+
+  /**
+   * @param {string} handle
+   * @param {DeliveryContext} context
+   * @returns {Promise<SiteApiResponse<SiteCollection>>}
+   */
+  async collection(handle, context) {
+    /** @type {SiteApiPaths["/site/v1/commerce/collections/{handle}"]["get"]["parameters"]["path"]} */
+    const path = { handle };
+    /** @type {SiteApiPaths["/site/v1/commerce/collections/{handle}"]["get"]["parameters"]["query"]} */
+    const query = context;
+    return new SiteApiResponse(
+      await this.#request(expandPath(COLLECTION_PATH, path), query),
+    );
+  }
+
+  /**
+   * @param {string[]} variantIds
+   * @param {DeliveryContext} context
+   * @returns {Promise<SiteApiResponse<SiteAvailabilities>>}
+   */
+  async availabilities(variantIds, context) {
+    /** @type {SiteApiPaths["/site/v1/commerce/availability"]["get"]["parameters"]["query"]} */
+    const query = { ...context, variantId: variantIds };
+    return new SiteApiResponse(await this.#request(AVAILABILITIES_PATH, query));
+  }
+
+  /**
+   * @param {string} variantId
+   * @param {DeliveryContext} context
+   * @returns {Promise<SiteApiResponse<SiteAvailability>>}
+   */
+  async availability(variantId, context) {
+    /** @type {SiteApiPaths["/site/v1/commerce/availability/{variantId}"]["get"]["parameters"]["path"]} */
+    const path = { variantId };
+    /** @type {SiteApiPaths["/site/v1/commerce/availability/{variantId}"]["get"]["parameters"]["query"]} */
+    const query = context;
+    return new SiteApiResponse(
+      await this.#request(expandPath(AVAILABILITY_PATH, path), query),
+    );
+  }
+
+  /** @param {string} id @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCheckoutDetailsDto"]>>} */
+  async checkoutDetails(id) {
+    return new SiteApiResponse(
+      await this.#request(expandPath("/site/v1/commerce/checkout-sessions/{id}", { id })),
+    );
+  }
+
+  /** @param {string} id @param {import("./site-api.d.ts").components["schemas"]["SiteCheckoutUpdateReq"]} body @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCheckoutDetailsDto"]>>} */
+  async updateCheckout(id, body) {
+    return new SiteApiResponse(
+      await this.#request(expandPath("/site/v1/commerce/checkout-sessions/{id}", { id }), undefined, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  /** @param {string} id @param {import("./site-api.d.ts").components["schemas"]["SiteCheckoutOptionsReq"]} body @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCheckoutDeliveryOptionsDto"]>>} */
+  async checkoutDeliveryOptions(id, body) {
+    return new SiteApiResponse(
+      await this.#request(expandPath("/site/v1/commerce/checkout-sessions/{id}/delivery-options", { id }), undefined, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  /** @param {string} id @param {import("./site-api.d.ts").components["schemas"]["SiteCheckoutPrepareReq"]} body @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCheckoutDetailsDto"]>>} */
+  async prepareCheckoutPayment(id, body) {
+    return new SiteApiResponse(
+      await this.#request(expandPath("/site/v1/commerce/checkout-sessions/{id}/prepare-payment", { id }), undefined, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  /**
+   * @param {SiteCheckoutSessionRequest} body
+   * @param {DeliveryContext} context
+   * @param {string} idempotencyKey
+   * @returns {Promise<SiteApiResponse<SiteCheckoutSession>>}
+   */
+  async createCheckoutSession(body, context, idempotencyKey) {
+    /** @type {SiteApiPaths["/site/v1/commerce/checkout-sessions"]["post"]["parameters"]["query"]} */
+    const query = context;
+    /** @type {SiteApiPaths["/site/v1/commerce/checkout-sessions"]["post"]["parameters"]["header"]} */
+    const operationHeaders = { "Idempotency-Key": idempotencyKey };
+    const headers = new Headers({
+      ...operationHeaders,
+      "Content-Type": "application/json",
+    });
+    return new SiteApiResponse(
+      await this.#request(CHECKOUT_PATH, query, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+  /**
+   * @param {import("./site-api.d.ts").components["schemas"]["SiteNewsletterSubscriptionReq"]} body
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteNewsletterSubscriptionRes"]>>}
+   */
+  async subscribeNewsletter(body) {
+    return new SiteApiResponse(
+      await this.#request(NEWSLETTER_PATH, undefined, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+  /**
+   * @param {import('./site-api.d.ts').components['schemas']['SiteStockSubscriptionReq']} body
+   * @returns {Promise<SiteApiResponse<import('./site-api.d.ts').components['schemas']['SiteStockSubscriptionRes']>>}
+   */
+  async subscribeStock(body) {
+    return new SiteApiResponse(
+      await this.#request(STOCK_SUBSCRIPTION_PATH, undefined, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  /**
+   * @param {SiteCartQuoteRequest} body
+   * @param {DeliveryContext} [context]
+   * @returns {Promise<SiteApiResponse<SiteCartQuote>>}
+   */
+  async cartQuote(body, context) {
+    /** @type {SiteApiPaths["/site/v1/commerce/cart-quote"]["post"]["parameters"]["query"]} */
+    const query = context;
+    return new SiteApiResponse(
+      await this.#request(CART_QUOTE_PATH, query, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  /**
+   * @param {SiteAnalyticsBatch} body
+   * @returns {Promise<SiteApiResponse<void>>}
+   */
+  async recordAnalyticsEvents(body) {
+    return new SiteApiResponse(
+      await this.#request(ANALYTICS_EVENTS_PATH, undefined, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+}
