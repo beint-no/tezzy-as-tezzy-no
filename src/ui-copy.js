@@ -26,7 +26,7 @@ const copy = {
     discoverProducts: "Se produktene",
     collectionEyebrow: "01 / Utforsk",
     exploreCollections: "Utforsk sortimentet",
-    productsEyebrow: "02 / Oppdag",
+    productsEyebrow: "Sortiment",
     ourProducts: "Våre produkter",
     emptyProducts:
       "Ingen produkter er publisert ennå. Kom gjerne tilbake senere.",
@@ -118,7 +118,7 @@ const copy = {
     discoverProducts: "Explore products",
     collectionEyebrow: "01 / Browse",
     exploreCollections: "Explore collections",
-    productsEyebrow: "02 / Discover",
+    productsEyebrow: "Catalog",
     ourProducts: "Our products",
     emptyProducts: "No products have been published yet. Check back soon.",
     meetStore: "Meet the store",

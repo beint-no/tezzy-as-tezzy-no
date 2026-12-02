@@ -11,12 +11,13 @@ export const storeContent = {
   // Enable only after configuring the merchant's ReAI back-in-stock flow.
   stockNotificationsEnabled: false,
   nb: {
-    tagline: "Se utvalget og finn det du trenger.",
-    heroEyebrow: "Velkommen til butikken",
-    heroTitle: "Utforsk vårt utvalg.",
-    heroDescription: "Se produkter og priser, velg variant og bestill på nett.",
+    tagline: "Utvalgte mobiler og tilbehør · Levering over hele Norge",
+    heroEyebrow: "Norsk elektronikkbutikk",
+    heroTitle: "Mobiler og utstyr verdt pengene.",
+    heroDescription:
+      "Vi velger ut produkter vi selv ville kjøpt – så du slipper å åpne femti faner for å finne riktig mobil eller tilbehør.",
     aboutIntro:
-      "Se gjennom sortimentet vårt. Ta kontakt hvis du trenger hjelp til å velge.",
+      "Norsk nettbutikk for utvalgte mobiler, elektronikk og tilbehør. Levering over hele Norge.",
     // Brand buttons on the home page; each searches the collection for the brand.
     brandLinks: {
       heading: "Mobil etter merke",
