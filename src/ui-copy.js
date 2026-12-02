@@ -17,7 +17,7 @@ const copy = {
     shipping: "Frakt og levering",
     faq: "Ofte stilte spørsmål",
     returns: "Retur",
-    ourStory: "Historien vår",
+    ourStory: "Om oss",
     privacy: "Personvern",
     terms: "Kjøpsvilkår",
     poweredBy: "Drevet av",
