@@ -153,7 +153,7 @@ function card(product, store) {
   return `<article class="product-card" data-product-id="${escapeHtml(product.id)}">
     <a class="product-image" href="${href}" aria-label="${escapeHtml(product.title)}">${picture(product)}</a>
     <div class="product-meta"><h3><a href="${href}">${escapeHtml(product.title)}</a></h3><span data-product-price>${escapeHtml(productPrice(product, store))}${reference}</span></div>
-    <div class="product-actions"><a class="text-link" href="${href}">${t.viewProduct} <span aria-hidden="true">↗</span></a>${action}</div>
+    <div class="product-actions">${action || `<a class="text-link" href="${href}">${t.viewProduct} <span aria-hidden="true">↗</span></a>`}</div>
   </article>`;
 }
 
@@ -443,6 +443,16 @@ function home(site, store) {
     .map((collection, index) => collectionTile(collection, index, store))
     .join("");
   const products = (store.products || []).slice(0, 8);
+  const featured =
+    products.find((p) => imageUrl(p.images?.[0]?.url) && !/demo/i.test(p.title || "")) ||
+    products.find((p) => imageUrl(p.images?.[0]?.url)) ||
+    null;
+  const featuredCard = featured
+    ? `<a class="intro-showcase" href="/products/${encodeURIComponent(featured.handle)}" aria-label="${escapeHtml(featured.title)}">
+        <div class="intro-showcase-media">${picture(featured, { eager: true, sizes: "(max-width: 900px) 80vw, 360px" })}</div>
+        <div class="intro-showcase-meta"><span>${escapeHtml(featured.brand || site?.name || "Tezzy")}</span><strong>${escapeHtml(featured.title)}</strong><span>${escapeHtml(productPrice(featured, store))}</span></div>
+      </a>`
+    : "";
   const brandLinks = content.brandLinks;
   const brands = brandLinks?.brands?.length
     ? `<section class="shell brand-section" aria-labelledby="brand-heading"><h2 id="brand-heading">${escapeHtml(brandLinks.heading)}</h2><ul class="brand-list">${brandLinks.brands
@@ -452,14 +462,25 @@ function home(site, store) {
         )
         .join("")}</ul></section>`
     : "";
+  const isEn = language(store.locale) === "en";
   return page(
     site,
     store,
     t.shop,
     `
     <section class="shell intro">
-      <h1>${escapeHtml(content.heroTitle)}</h1>
-      <p>${escapeHtml(content.heroDescription)}</p>
+      <div class="intro-card${featuredCard ? " has-showcase" : ""}">
+        <div class="intro-copy">
+          ${content.heroEyebrow ? `<span class="eyebrow intro-eyebrow">${escapeHtml(content.heroEyebrow)}</span>` : ""}
+          <h1>${escapeHtml(content.heroTitle)}</h1>
+          <p>${escapeHtml(content.heroDescription)}</p>
+          <div class="intro-actions">
+            <a class="button" href="/collections/all">${t.allProducts} <span aria-hidden="true">→</span></a>
+            ${brandLinks?.collection ? `<a class="button button-secondary" href="/collections/${encodeURIComponent(brandLinks.collection)}">${isEn ? "Browse phones" : "Se mobiler"}</a>` : ""}
+          </div>
+        </div>
+        ${featuredCard}
+      </div>
     </section>
     ${brands}
     ${collectionLinks ? `<section class="shell collection-section"><div class="section-heading"><h2>${t.exploreCollections}</h2><a class="text-link" href="/collections">${t.collections} ↗</a></div><div class="collection-grid">${collectionLinks}</div></section>` : ""}
@@ -620,6 +641,11 @@ function productPage(site, store, product, requestedVariant) {
           <button class="button" type="submit"${soldOut ? " disabled" : ""}>${soldOut ? t.outOfStock : t.addToCart}</button><p data-add-message role="status"></p></form>`
             : ""
         }${notification}
+        <ul class="pdp-perks">
+          <li>${language(store.locale) === "en" ? "Delivery across Norway" : "Levering over hele Norge"}</li>
+          <li><a href="/pages/shipping">${language(store.locale) === "en" ? "Shipping shown at checkout" : "Frakt vises i kassen"}</a></li>
+          <li><a href="/policies/returns">${language(store.locale) === "en" ? "Simple returns" : "Enkel retur"}</a></li>
+        </ul>
       </div>
     </div><section class="product-section"><div class="section-heading"><h2>${t.moreProducts}</h2></div><div class="product-grid">${store.products
       .filter((p) => p.id !== product.id)
