@@ -132,7 +132,7 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .pdp-perks { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.5rem 0 0; padding: 1.1rem 0 0; list-style: none; border-top: 1px solid #ececf2; color: #5d5d68; font-size: .85rem; }
 .pdp-perks a { text-decoration: underline; text-underline-offset: 3px; }
 .pdp-perks a:hover { color: #034ea2; }
-.pdp-perks + .rich-description, .pdp-perks + .lead { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid #ececf2; font-size: 1rem; }
+.detail-copy > .rich-description, .detail-copy > p.lead { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid #ececf2; font-size: 1rem; }
 .detail-copy > h2 { margin-top: 3rem; font-size: 1rem; letter-spacing: 0; }
 .variants { margin: 0; padding: 0; list-style: none; border-top: 1px solid #e6e6eb; }
 .variants li { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #e6e6eb; font-size: .9rem; }
