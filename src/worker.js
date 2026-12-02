@@ -294,6 +294,12 @@ function page(site, store, title, body, status = 200, options = {}) {
         `<a href="/collections/${encodeURIComponent(collection.handle)}">${escapeHtml(collection.title)}</a>`,
     )
     .join("");
+  const menuCollections = (store?.collections || [])
+    .map(
+      (collection) =>
+        `<a class="menu-sub" href="/collections/${encodeURIComponent(collection.handle)}">${escapeHtml(collection.title)}</a>`,
+    )
+    .join("");
   const contact = config.contactEmail
     ? `<a href="mailto:${escapeHtml(config.contactEmail)}">${escapeHtml(config.contactEmail)}</a>`
     : `<a href="/pages/contact">${t.contact}</a>`;
@@ -398,8 +404,7 @@ function page(site, store, title, body, status = 200, options = {}) {
   <a class="skip-link" href="#main">${t.skip}</a>
   <div class="announcement">${escapeHtml(content.tagline)}</div>
   <header class="site-header shell">
-    ${wordmark}
-    <nav aria-label="${t.shop}"><a href="/collections/all">${t.shop}</a><a href="/collections">${t.collections}</a><a href="/pages/about">${t.about}</a><a href="/pages/contact">${t.contact}</a></nav><div class="header-actions">${languageMenu}<a class="cart-link" data-open-cart href="/cart" aria-haspopup="dialog">${t.cart} <span data-cart-count>0</span></a></div>
+    <div class="header-start"><button type="button" class="menu-button" data-open-menu aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>${t.menu}</span></button>${wordmark}</div><div class="header-actions">${languageMenu}<a class="cart-link" data-open-cart href="/cart" aria-haspopup="dialog">${t.cart} <span data-cart-count>0</span></a></div>
   </header>
   <main id="main">${body}</main>
   ${newsletter(site, store)}
@@ -409,6 +414,7 @@ function page(site, store, title, body, status = 200, options = {}) {
     <div><h2>${t.help}</h2><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/returns">${t.returns}</a>${config.withdrawalFormUrl ? `<a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm}</a>` : ""}</div>
     <div><h2>${t.about}</h2><a href="/pages/about">${t.ourStory}</a>${contact}<a href="/policies/privacy">${t.privacy}</a><a href="/policies/terms">${t.terms}</a></div>
   </div><div class="shell footer-bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(legalName)}${config.organizationNumber && !Array.isArray(config.companyDetailsPages) ? ` · ${escapeHtml(config.organizationNumber)}` : ""}</span><span>${t.poweredBy} <a href="https://reai.no" rel="external">ReAI</a></span></div></footer>
+  <dialog class="menu-drawer" id="site-menu" data-menu-dialog aria-labelledby="site-menu-title"><div class="menu-inner"><div class="drawer-heading"><h2 id="site-menu-title">${t.menu}</h2><button type="button" data-close-menu aria-label="${t.closeMenu}">×</button></div><nav aria-labelledby="site-menu-title"><div class="menu-group"><h3>${t.shop}</h3><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a>${menuCollections}</div><div class="menu-group"><h3>${t.help}</h3><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/policies/returns">${t.returns}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/terms">${t.terms}</a></div><div class="menu-group"><h3>${t.about}</h3><a href="/pages/about">${t.ourStory}</a></div></nav></div></dialog>
   ${site && store.pagePath !== "/cart" ? `<dialog class="cart-drawer" data-cart-dialog aria-labelledby="cart-drawer-title"><div class="drawer-heading"><h2 id="cart-drawer-title">${t.yourCart}</h2><button type="button" data-close-cart aria-label="${t.close}">×</button></div>${cartContents(store)}<a class="text-link" href="/cart">${t.viewCart} ↗</a></dialog>` : ""}
   ${scripts}
 </body>

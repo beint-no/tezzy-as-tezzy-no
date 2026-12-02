@@ -170,6 +170,23 @@ trackEvent(
   pageProductId && UUID.test(pageProductId) ? { productId: pageProductId } : {},
 );
 
+const menuDialog = document.querySelector("[data-menu-dialog]");
+const menuButton = document.querySelector("[data-open-menu]");
+menuButton?.addEventListener("click", () => {
+  if (menuDialog && !menuDialog.open) menuDialog.showModal();
+  menuButton.setAttribute("aria-expanded", "true");
+});
+menuDialog?.addEventListener("close", () =>
+  menuButton?.setAttribute("aria-expanded", "false"),
+);
+document
+  .querySelector("[data-close-menu]")
+  ?.addEventListener("click", () => menuDialog.close());
+// Clicking the dimmed area outside the panel closes the menu.
+menuDialog?.addEventListener("click", (event) => {
+  if (event.target === menuDialog) menuDialog.close();
+});
+
 const dialog = document.querySelector("[data-cart-dialog]");
 let opener;
 async function openCart(source) {

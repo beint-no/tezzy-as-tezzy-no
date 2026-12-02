@@ -4,13 +4,15 @@ export function language(locale) {
 
 const copy = {
   nb: {
-    meta: "Utforsk produkter og sortiment hos",
+    meta: "Utforsk produkter og kategorier hos",
     skip: "Hopp til innhold",
     shop: "Butikk",
-    collections: "Sortiment",
+    collections: "Kategorier",
     about: "Om oss",
     contact: "Kontakt",
     cart: "Handlekurv",
+    menu: "Meny",
+    closeMenu: "Lukk menyen",
     allProducts: "Alle produkter",
     yourCart: "Din handlekurv",
     help: "Hjelp",
@@ -26,8 +28,8 @@ const copy = {
     from: "Fra ",
     discoverProducts: "Se produktene",
     collectionEyebrow: "01 / Utforsk",
-    exploreCollections: "Utforsk sortimentet",
-    productsEyebrow: "Sortiment",
+    exploreCollections: "Se alle kategorier",
+    productsEyebrow: "Kategorier",
     ourProducts: "Våre produkter",
     emptyProducts:
       "Ingen produkter er publisert ennå. Kom gjerne tilbake senere.",
@@ -106,6 +108,8 @@ const copy = {
     about: "About",
     contact: "Contact",
     cart: "Cart",
+    menu: "Menu",
+    closeMenu: "Close menu",
     allProducts: "All products",
     yourCart: "Your cart",
     help: "Help",
