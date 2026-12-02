@@ -15,6 +15,12 @@ export const storeContent = {
     heroDescription: "Se produkter og priser, velg variant og bestill på nett.",
     aboutIntro:
       "Se gjennom sortimentet vårt. Ta kontakt hvis du trenger hjelp til å velge.",
+    // Brand buttons on the home page; each searches the collection for the brand.
+    brandLinks: {
+      heading: "Mobil etter merke",
+      collection: "mobil",
+      brands: ["iPhone", "Samsung", "Xiaomi", "Honor", "Oppo"],
+    },
     pages: {
       about: {
         title: "Om oss",

@@ -440,33 +440,52 @@ function home(site, store) {
     .map((collection, index) => collectionTile(collection, index, store))
     .join("");
   const products = (store.products || []).slice(0, 8);
+  const brandLinks = content.brandLinks;
+  const brands = brandLinks?.brands?.length
+    ? `<section class="shell brand-section" aria-labelledby="brand-heading"><h2 id="brand-heading">${escapeHtml(brandLinks.heading)}</h2><ul class="brand-list">${brandLinks.brands
+        .map(
+          (brand) =>
+            `<li><a href="/collections/${encodeURIComponent(brandLinks.collection)}?q=${encodeURIComponent(brand)}">${escapeHtml(brand)}</a></li>`,
+        )
+        .join("")}</ul></section>`
+    : "";
   return page(
     site,
     store,
     t.shop,
     `
-    <section class="hero shell">
-      <div class="hero-copy"><span class="eyebrow">${escapeHtml(content.heroEyebrow)}</span>
-        <h1>${escapeHtml(content.heroTitle)}</h1>
-        <p>${escapeHtml(content.heroDescription)}</p>
-        <a class="button" href="/collections/all">${t.discoverProducts} <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="hero-art"><img src="/storefront-hero.avif" alt="" width="1536" height="1024" fetchpriority="high"></div>
+    <section class="shell intro">
+      <h1>${escapeHtml(content.heroTitle)}</h1>
+      <p>${escapeHtml(content.heroDescription)}</p>
     </section>
-    <section class="shell value-strip" aria-label="${t.shop}"><div><strong>${t.curatedSelection}</strong><span>${t.latestArrivals}</span></div><div><strong>${t.clearCheckout}</strong><span>${t.reviewOrder}</span></div><div><strong>${t.hereHelp}</strong><a href="/pages/contact">${t.getInTouch} <span aria-hidden="true">↗</span></a></div></section>
-    ${collectionLinks ? `<section class="shell collection-section"><div class="section-heading"><span class="eyebrow">${t.collectionEyebrow}</span><h2>${t.exploreCollections}</h2><a class="text-link" href="/collections">${t.collections} ↗</a></div><div class="collection-grid">${collectionLinks}</div></section>` : ""}
-    <section class="shell product-section" id="products"><div class="section-heading"><span class="eyebrow">${t.productsEyebrow}</span><h2>${t.ourProducts}</h2><a class="text-link" href="/collections/all">${t.allProducts} ↗</a></div>
+    ${brands}
+    ${collectionLinks ? `<section class="shell collection-section"><div class="section-heading"><h2>${t.exploreCollections}</h2><a class="text-link" href="/collections">${t.collections} ↗</a></div><div class="collection-grid">${collectionLinks}</div></section>` : ""}
+    <section class="shell product-section" id="products"><div class="section-heading"><h2>${t.ourProducts}</h2><a class="text-link" href="/collections/all">${t.allProducts} ↗</a></div>
       ${products.length ? `<div class="product-grid">${products.map((product) => card(product, store)).join("")}</div>` : `<p class="empty-state">${t.emptyProducts}</p>`}
-    </section>
-    <section class="shell story-panel"><div><span class="eyebrow">${t.meetStore}</span><h2>${t.storyHeading}</h2></div><div><p>${escapeHtml(content.aboutIntro)}</p><a class="text-link" href="/pages/about">${t.knowUs} <span aria-hidden="true">↗</span></a></div></section>`,
+    </section>`,
   );
 }
 
+function collectionImage(collection, store) {
+  const own = imageUrl(collection.imageUrl);
+  if (own) return { src: own, fromProduct: false };
+  for (const { handle } of collection.products || []) {
+    const product = (store.products || []).find((item) => item.handle === handle);
+    const src = imageUrl(product?.images?.[0]?.url);
+    if (src) return { src, fromProduct: true };
+  }
+  return null;
+}
+
 function collectionTile(collection, index, store) {
-  const t = ui(store.locale);
-  const image = imageUrl(collection.imageUrl);
-  return `<a class="collection-tile collection-tile-${(index % 3) + 1}${image ? " has-image" : ""}" href="/collections/${encodeURIComponent(collection.handle)}">
-    ${image ? `<img src="${escapeHtml(image)}" alt="" width="800" height="600" loading="lazy" decoding="async">` : ""}<span>${t.collection} ${String(index + 1).padStart(2, "0")}</span><strong>${escapeHtml(collection.title)}</strong><span aria-hidden="true">↗</span>
+  const image = collectionImage(collection, store);
+  const imageClass = image
+    ? image.fromProduct
+      ? " has-product-image"
+      : " has-image"
+    : "";
+  return `<a class="collection-tile collection-tile-${(index % 3) + 1}${imageClass}" href="/collections/${encodeURIComponent(collection.handle)}">
+    ${image ? `<img src="${escapeHtml(image.src)}" alt="" width="800" height="600" loading="lazy" decoding="async">` : ""}<strong>${escapeHtml(collection.title)}</strong><span aria-hidden="true">↗</span>
   </a>`;
 }
 

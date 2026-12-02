@@ -45,6 +45,14 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .value-strip strong { font-size: .88rem; }
 .value-strip span, .value-strip a { color: #63736c; font-size: .82rem; }
 
+.intro { padding-block: clamp(3rem, 7vw, 6rem) 0; }
+.intro h1 { max-width: 16ch; margin: 0 0 1rem; font-size: clamp(2.6rem, 5.5vw, 5rem); line-height: 1; font-weight: 750; }
+.intro p { max-width: 32rem; margin: 0; color: #50605c; font-size: 1.05rem; line-height: 1.6; }
+.brand-section { padding-top: clamp(2rem, 4vw, 3rem); }
+.brand-section h2 { margin: 0; font-size: .95rem; font-weight: 700; letter-spacing: 0; color: #50605c; }
+.brand-list { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.brand-list a { display: inline-block; padding: .7rem 1.25rem; border: 1px solid #cdd8cf; border-radius: 999px; background: #fff; font-size: .92rem; font-weight: 600; }
+.brand-list a:hover { border-color: #163b35; color: #163b35; }
 .collection-section, .product-section { padding-block: clamp(4rem, 8vw, 8rem) 0; }
 .product-section { padding-bottom: clamp(4rem, 7vw, 7rem); }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding-bottom: 1.6rem; border-bottom: 1px solid #d3dad2; }
@@ -56,8 +64,10 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .collection-tile.has-image { color: #fff; background: #21443b; }
 .collection-tile.has-image::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(180deg, #10231b99, #10231b22 44%, #10231bcc); }
 .collection-tile img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.collection-tile-2 { background: #e8dcc7; }
-.collection-tile-3 { background: #c8d5d1; }
+.collection-tile.has-product-image { color: #182826; background: #fff; border: 1px solid #e1e5df; }
+.collection-tile.has-product-image img { z-index: 0; inset: 1.5rem 1.5rem 3.75rem auto; width: 45%; height: calc(100% - 5.25rem); object-fit: contain; object-position: right center; }
+.collection-tile.has-product-image > :not(img) { position: relative; z-index: 1; }
+.collection-tile:not(.has-image):not(.has-product-image) { background: #f0f1ed; }
 .collection-tile > span { font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .collection-tile > span:last-child { align-self: end; font-size: 1.5rem; }
 .collection-tile strong { max-width: 12ch; font-size: clamp(1.6rem, 2.8vw, 2.8rem); line-height: 1.06; letter-spacing: -.055em; }
