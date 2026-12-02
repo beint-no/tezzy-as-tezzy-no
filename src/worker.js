@@ -586,6 +586,31 @@ function catalogGrid(products, store, availability = null) {
   return `<div class="catalog-layout" data-catalog><aside>${renderCatalogFilters(products, store, locale, { explain: false, availability })}</aside><div>${renderCatalogTools(products, locale)}<div class="product-grid">${products.map((product) => card(product, store)).join("")}</div><p data-catalog-empty hidden></p></div></div>`;
 }
 
+// Matches a variant's colour option to a product image by its alt text or
+// file name, so choosing a colour shows that colour's photo.
+const COLOUR_OPTION = /^(farge|colou?r)$/i;
+function normaliseColour(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replaceAll("ø", "o")
+    .replaceAll("æ", "ae")
+    .replaceAll("å", "a")
+    .normalize("NFD")
+    .replace(/[^a-z0-9]/g, "");
+}
+function colourImageIndex(images, variant) {
+  const colour = variant?.options?.find((option) =>
+    COLOUR_OPTION.test(option.name || ""),
+  )?.value;
+  const wanted = normaliseColour(colour);
+  if (!wanted) return -1;
+  return images.findIndex((image) =>
+    normaliseColour(
+      `${image.alt || ""} ${String(image.url || "").split("/").pop()}`,
+    ).includes(wanted),
+  );
+}
+
 function productPage(site, store, product, requestedVariant) {
   const config = store.content || storeContent;
   const t = ui(store.locale);
@@ -597,13 +622,15 @@ function productPage(site, store, product, requestedVariant) {
     ) ||
     variants.find((variant) => !variant.outOfStock) ||
     variants[0];
+  const galleryImages = (product.images || []).slice(0, 8);
+  const initialImage = Math.max(colourImageIndex(galleryImages, selected), 0);
   const options = variants
     .map((variant) => {
       const label =
         variant.options
           ?.map((option) => `${option.name}: ${option.value}`)
           .join(" · ") || t.standard;
-      return `<option value="${escapeHtml(variant.id)}" data-price="${escapeHtml(price(variant.price, store.currency, store.locale))}" data-reference="${Number(variant.compareAtPrice) > Number(variant.price) ? escapeHtml(price(variant.compareAtPrice, store.currency, store.locale)) : ""}" data-sku="${escapeHtml(variant.sku || "")}" data-out-of-stock="${Boolean(variant.outOfStock)}"${variant.id === selected?.id ? " selected" : ""}${variant.outOfStock ? " disabled" : ""}>${escapeHtml(label)} · ${escapeHtml(price(variant.price, store.currency, store.locale))}${variant.outOfStock ? ` · ${t.outOfStock}` : ""}</option>`;
+      return `<option value="${escapeHtml(variant.id)}" data-price="${escapeHtml(price(variant.price, store.currency, store.locale))}" data-reference="${Number(variant.compareAtPrice) > Number(variant.price) ? escapeHtml(price(variant.compareAtPrice, store.currency, store.locale)) : ""}" data-sku="${escapeHtml(variant.sku || "")}" data-out-of-stock="${Boolean(variant.outOfStock)}"${galleryImages.length > 1 && colourImageIndex(galleryImages, variant) >= 0 ? ` data-image-index="${colourImageIndex(galleryImages, variant)}"` : ""}${variant.id === selected?.id ? " selected" : ""}${variant.outOfStock ? " disabled" : ""}>${escapeHtml(label)} · ${escapeHtml(price(variant.price, store.currency, store.locale))}${variant.outOfStock ? ` · ${t.outOfStock}` : ""}</option>`;
     })
     .join("");
   const unavailable = variants.filter((variant) => variant.outOfStock);
@@ -625,13 +652,12 @@ function productPage(site, store, product, requestedVariant) {
     product.seoTitle || product.title,
     `<section class="shell inner-page" data-analytics-product-id="${escapeHtml(product.id)}">
     <nav class="product-navigation"><a class="breadcrumb" href="/collections/all">${t.backAllProducts}</a><a class="breadcrumb" data-catalog-return hidden>${String(store.locale).startsWith("en") ? "← Back to results" : "← Tilbake til resultatlisten"}</a></nav>
-    <div class="product-detail"><div><div class="detail-image" data-gallery-main>${picture(product, { eager: true, sizes: "(max-width: 900px) 100vw, 50vw" })}</div>${
-      product.images?.length > 1
-        ? `<div class="product-thumbnails" role="group" aria-label="${t.images}">${product.images
-            .slice(0, 8)
+    <div class="product-detail"><div><div class="detail-image" data-gallery-main>${picture({ ...product, images: galleryImages.length ? [galleryImages[initialImage]] : product.images }, { eager: true, sizes: "(max-width: 900px) 100vw, 50vw" })}</div>${
+      galleryImages.length > 1
+        ? `<div class="product-thumbnails" role="group" aria-label="${t.images}">${galleryImages
             .map(
               (image, index) =>
-                `<button type="button" data-gallery-image aria-label="${t.image} ${index + 1}" aria-pressed="${index === 0}">${picture({ ...product, images: [image] }, { eager: false, sizes: "96px" })}</button>`,
+                `<button type="button" data-gallery-image aria-label="${t.image} ${index + 1}" aria-pressed="${index === initialImage}">${picture({ ...product, images: [image] }, { eager: false, sizes: "96px" })}</button>`,
             )
             .join("")}</div>`
         : ""
