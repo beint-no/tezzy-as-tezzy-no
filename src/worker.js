@@ -406,9 +406,9 @@ function page(site, store, title, body, status = 200, options = {}) {
   <footer class="site-footer"><div class="shell footer-grid">
     <div class="footer-brand">${wordmark}<p>${escapeHtml(content.aboutIntro)}</p></div>
     <div><h2>${t.shop}</h2><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a>${footerCollections}<a href="/cart">${t.yourCart}</a></div>
-    <div><h2>${t.help}</h2><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/returns">${t.returns}</a></div>
+    <div><h2>${t.help}</h2><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/returns">${t.returns}</a>${config.withdrawalFormUrl ? `<a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm}</a>` : ""}</div>
     <div><h2>${t.about}</h2><a href="/pages/about">${t.ourStory}</a>${contact}<a href="/policies/privacy">${t.privacy}</a><a href="/policies/terms">${t.terms}</a></div>
-  </div><div class="shell footer-bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(legalName)}${config.organizationNumber ? ` · ${escapeHtml(config.organizationNumber)}` : ""}</span><span>${t.poweredBy} <a href="https://reai.no" rel="external">ReAI</a></span></div></footer>
+  </div><div class="shell footer-bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(legalName)}${config.organizationNumber && !Array.isArray(config.companyDetailsPages) ? ` · ${escapeHtml(config.organizationNumber)}` : ""}</span><span>${t.poweredBy} <a href="https://reai.no" rel="external">ReAI</a></span></div></footer>
   ${site && store.pagePath !== "/cart" ? `<dialog class="cart-drawer" data-cart-dialog aria-labelledby="cart-drawer-title"><div class="drawer-heading"><h2 id="cart-drawer-title">${t.yourCart}</h2><button type="button" data-close-cart aria-label="${t.close}">×</button></div>${cartContents(store)}<a class="text-link" href="/cart">${t.viewCart} ↗</a></dialog>` : ""}
   ${scripts}
 </body>
@@ -708,14 +708,17 @@ function informationPage(site, store, slug) {
     escapeHtml(value)
       .replaceAll("{name}", escapeHtml(siteName))
       .replaceAll("{contact}", contact);
-  const details = [
+  const showDetails =
+    !Array.isArray(config.companyDetailsPages) ||
+    config.companyDetailsPages.includes(key);
+  const details = (showDetails ? [
     config.legalName &&
       `<p><strong>${t.business}:</strong> ${escapeHtml(config.legalName)}</p>`,
     config.organizationNumber &&
       `<p><strong>${t.organizationNumber}:</strong> ${escapeHtml(config.organizationNumber)}</p>`,
     config.address &&
       `<p><strong>${t.address}:</strong> ${escapeHtml(config.address)}</p>`,
-  ]
+  ] : [])
     .filter(Boolean)
     .join("");
   const sections = content.sections
@@ -725,7 +728,9 @@ function informationPage(site, store, slug) {
     )
     .join("");
   const links =
-    key === "contact"
+    key === "returns" && config.withdrawalFormUrl
+      ? `<div class="inline-links"><a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm} ↗</a></div>`
+      : key === "contact"
       ? `<div class="inline-links"><a href="/pages/shipping">${t.shipping} ↗</a><a href="/policies/returns">${t.returns} ↗</a></div>`
       : "";
   return page(
