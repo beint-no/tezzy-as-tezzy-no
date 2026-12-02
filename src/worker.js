@@ -960,8 +960,14 @@ async function writeCacheEntry(cacheKey, data, etag = null) {
   }
 }
 
-async function getCachedSite(client, baseUrl, ctx) {
-  const cacheKey = `https://reai-starter-cache.invalid/site/${encodeURIComponent(baseUrl.host)}`;
+async function siteCachePrefix(origin, apiUrl, credential) {
+  const scope = new TextEncoder().encode(JSON.stringify([origin, apiUrl, credential]));
+  const digest = await crypto.subtle.digest("SHA-256", scope);
+  return `https://reai-site-cache.invalid/${new Uint8Array(digest).toHex()}`;
+}
+
+async function getCachedSite(client, cachePrefix, ctx) {
+  const cacheKey = `${cachePrefix}/site`;
   const cached = await readCacheEntry(cacheKey);
   const refresh = async () => {
     const site = await delivery(client.site());
@@ -988,8 +994,8 @@ async function getCachedSite(client, baseUrl, ctx) {
   return refresh();
 }
 
-async function getCachedStorefront(client, baseUrl, context, ctx) {
-  const cacheKey = `https://reai-starter-cache.invalid/storefront/${encodeURIComponent(baseUrl.host)}/${encodeURIComponent(context.market)}/${encodeURIComponent(context.locale)}`;
+async function getCachedStorefront(client, cachePrefix, context, ctx) {
+  const cacheKey = `${cachePrefix}/storefront/${encodeURIComponent(context.market)}/${encodeURIComponent(context.locale)}`;
   const cached = await readCacheEntry(cacheKey);
   const refresh = async () => {
     const result = await client.storefront(context, cached?.etag || null);
@@ -1317,9 +1323,10 @@ async function handle(request, env, url, ctx) {
       return json({ accepted: true });
     }
 
+    const cachePrefix = await siteCachePrefix(url.origin, baseUrl.href, env.REAI_SITE_CREDENTIAL);
     if (isInfoRoute) {
       try {
-        const site = await getCachedSite(client, baseUrl, ctx);
+        const site = await getCachedSite(client, cachePrefix, ctx);
         const market =
           site.markets?.find(
             (entry) => entry.handle === url.searchParams.get("market"),
@@ -1336,7 +1343,7 @@ async function handle(request, env, url, ctx) {
           resolvedLocale = context.locale;
           const store = await getCachedStorefront(
             client,
-            baseUrl,
+            cachePrefix,
             context,
             ctx,
           ).catch((error) => {
@@ -1379,7 +1386,7 @@ async function handle(request, env, url, ctx) {
       );
     }
 
-    const site = await getCachedSite(client, baseUrl, ctx);
+    const site = await getCachedSite(client, cachePrefix, ctx);
     const market =
       site.markets?.find(
         (entry) => entry.handle === url.searchParams.get("market"),
@@ -1407,7 +1414,7 @@ async function handle(request, env, url, ctx) {
       if (!lines) return json({ error: "Invalid cart" }, 400);
       const [quoteResult, snapshot] = await Promise.all([
         client.cartQuote({ lines }, context),
-        getCachedStorefront(client, baseUrl, context, ctx).catch((error) => {
+        getCachedStorefront(client, cachePrefix, context, ctx).catch((error) => {
           console.error("Storefront lookup failed during cart quote", error);
           return null;
         }),
@@ -1504,7 +1511,7 @@ async function handle(request, env, url, ctx) {
       }
     }
 
-    const store = await getCachedStorefront(client, baseUrl, context, ctx);
+    const store = await getCachedStorefront(client, cachePrefix, context, ctx);
     store.content = config;
     store.pagePath = url.pathname;
     store.basePath = basePath;
