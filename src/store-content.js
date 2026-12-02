@@ -18,11 +18,13 @@ export const storeContent = {
     pages: {
       about: {
         title: "Om oss",
+        // Shown as the page heading; the title stays in the browser tab and menu.
+        heading: "Velkommen til {name}",
         eyebrow: "",
-        lead: "Elektronikk og tilbehør, plukket ut av folk som faktisk bruker det.",
+        lead: "",
         sections: [
           [
-            "Velkommen til {name}",
+            "",
             "Tezzy er en ny norsk nettbutikk for elektronikk og tilbehør. Vi velger ut mobiler og utstyr vi selv ville kjøpt, så du slipper å åpne femti faner for å finne noe som er verdt pengene. Vi leverer over hele Norge. Lurer du på noe? Bare spør på {contact}. Vi biter ikke, men vi svarer raskt.",
           ],
         ],
