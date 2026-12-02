@@ -706,10 +706,6 @@ function productPage(site, store, product, requestedVariant) {
           <button class="button" type="submit"${soldOut ? " disabled" : ""}>${soldOut ? t.outOfStock : t.addToCart}</button><p data-add-message role="status"></p></form>`
             : ""
         }${notification}
-        <ul class="pdp-perks">
-          <li><a href="/pages/shipping">${language(store.locale) === "en" ? "Shipping shown at checkout" : "Frakt vises i kassen"}</a></li>
-          <li><a href="/policies/returns">${language(store.locale) === "en" ? "Simple returns" : "Enkel retur"}</a></li>
-        </ul>
         ${descriptionHtml(product)}
       </div>
     </div>${relatedSection}
