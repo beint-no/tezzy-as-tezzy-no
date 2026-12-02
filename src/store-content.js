@@ -38,7 +38,7 @@ export const storeContent = {
         sections: [
           [
             "",
-            "Tezzy er en ny norsk nettbutikk. Vi selger bare ting vi selv ville kjøpt, så du slipper å åpne femti faner for å finne noe som er verdt pengene. Lurer du på noe? Bare spør på {contact}. Vi biter ikke, men vi svarer raskt.",
+            "Tezzy er en ny norsk nettbutikk. Vi selger bare ting vi selv ville kjøpt, så du slipper å åpne femti faner for å finne noe som er verdt pengene. Lurer du på noe? Bare spør på {contact}. Vi biter ikke, og vi prøver å svare så raskt vi kan.",
           ],
         ],
       },
