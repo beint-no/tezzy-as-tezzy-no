@@ -255,20 +255,25 @@ variantSelect?.addEventListener("change", () => {
     ? `SKU: ${option.dataset.sku}`
     : "";
 });
-document.querySelectorAll("[data-gallery-image]").forEach((button) =>
-  button.addEventListener("click", () => {
-    const image = button.querySelector("img");
-    if (!image) return;
-    document
-      .querySelector("[data-gallery-main]")
-      .replaceChildren(image.cloneNode());
-    document
-      .querySelectorAll("[data-gallery-image]")
-      .forEach((item) =>
-        item.setAttribute("aria-pressed", String(item === button)),
-      );
-  }),
+const galleryButtons = [...document.querySelectorAll("[data-gallery-image]")];
+const showGalleryImage = (button) => {
+  const image = button?.querySelector("img");
+  if (!image) return;
+  document
+    .querySelector("[data-gallery-main]")
+    .replaceChildren(image.cloneNode());
+  galleryButtons.forEach((item) =>
+    item.setAttribute("aria-pressed", String(item === button)),
+  );
+};
+galleryButtons.forEach((button) =>
+  button.addEventListener("click", () => showGalleryImage(button)),
 );
+// Show the photo that matches the chosen colour, when the store has one.
+variantSelect?.addEventListener("change", () => {
+  const index = variantSelect.selectedOptions[0]?.dataset.imageIndex;
+  if (index !== undefined) showGalleryImage(galleryButtons[Number(index)]);
+});
 const cartRoot = document.querySelector("[data-cart-items]");
 const checkoutButton = document.querySelector("[data-start-checkout]");
 const checkoutError = document.querySelector("[data-checkout-error]");
