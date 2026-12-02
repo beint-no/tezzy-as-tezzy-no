@@ -482,6 +482,11 @@ function home(site, store) {
         ${featuredCard}
       </div>
     </section>
+    <section class="shell value-strip" aria-label="${isEn ? "Store highlights" : "Fordeler"}">
+      <div><strong>${isEn ? "Delivery across Norway" : "Levering over hele Norge"}</strong><span>${isEn ? "Shipping options shown at checkout" : "Fraktalternativer og pris vises i kassen"}</span></div>
+      <div><strong>${isEn ? "Norwegian customer support" : "Norsk kundeservice"}</strong><a href="/pages/contact">${escapeHtml(config.contactEmail || t.contact)}</a></div>
+      <div><strong>${isEn ? "Simple returns" : "Enkel retur"}</strong><a href="/policies/returns">${isEn ? "Read our returns guide" : "Les mer om retur og angrerett"}</a></div>
+    </section>
     ${brands}
     ${collectionLinks ? `<section class="shell collection-section"><div class="section-heading"><h2>${t.exploreCollections}</h2><a class="text-link" href="/collections">${t.collections} ↗</a></div><div class="collection-grid">${collectionLinks}</div></section>` : ""}
     <section class="shell product-section" id="products"><div class="section-heading"><h2>${t.ourProducts}</h2><a class="text-link" href="/collections/all">${t.allProducts} ↗</a></div>
