@@ -726,15 +726,30 @@ function informationPage(site, store, slug) {
   ] : [])
     .filter(Boolean)
     .join("");
+  // Blank lines separate paragraphs; "### " starts a subheading and lines
+  // starting with "- " form a bullet list.
+  const renderBlocks = (body) =>
+    String(body)
+      .split(/\n\s*\n/)
+      .map((block) => block.trim())
+      .filter(Boolean)
+      .map((block) => {
+        if (block.startsWith("### ")) return `<h3>${renderText(block.slice(4))}</h3>`;
+        const lines = block.split("\n").map((line) => line.trim());
+        if (lines.every((line) => line.startsWith("- ")))
+          return `<ul>${lines.map((line) => `<li>${renderText(line.slice(2))}</li>`).join("")}</ul>`;
+        return `<p>${renderText(block)}</p>`;
+      })
+      .join("");
   const sections = content.sections
     .map(
       ([heading, body]) =>
-        `${heading ? `<h2>${renderText(heading)}</h2>` : ""}<p>${renderText(body)}</p>`,
+        `${heading ? `<h2>${renderText(heading)}</h2>` : ""}${renderBlocks(body)}`,
     )
     .join("");
   const links =
-    key === "returns" && config.withdrawalFormUrl
-      ? `<div class="inline-links"><a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm} ↗</a></div>`
+    (key === "returns" || key === "terms") && config.withdrawalFormUrl
+      ? `<div class="inline-links"><a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm} ↗</a>${key === "terms" ? `<a href="/policies/privacy">${t.privacy} ↗</a>` : `<a href="/policies/terms">${t.terms} ↗</a>`}</div>`
       : key === "contact"
       ? `<div class="inline-links"><a href="/pages/shipping">${t.shipping} ↗</a><a href="/policies/returns">${t.returns} ↗</a></div>`
       : "";
