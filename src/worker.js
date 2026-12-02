@@ -611,6 +611,28 @@ function colourImageIndex(images, variant) {
   );
 }
 
+// The most specific category a product belongs to (the one with the fewest
+// products), with the other products in it, for the product page.
+function productCategory(store, product) {
+  const matches = (store.collections || [])
+    .filter((collection) =>
+      (collection.products || []).some((entry) => entry.id === product.id),
+    )
+    .map((collection) => ({
+      collection,
+      products: resolveCollectionProducts(store, collection).filter(
+        (item) => item.id !== product.id,
+      ),
+    }))
+    .filter((match) => match.products.length)
+    .sort(
+      (a, b) =>
+        (a.collection.products || []).length -
+        (b.collection.products || []).length,
+    );
+  return matches[0] || null;
+}
+
 function productPage(site, store, product, requestedVariant) {
   const config = store.content || storeContent;
   const t = ui(store.locale);
@@ -623,6 +645,13 @@ function productPage(site, store, product, requestedVariant) {
     variants.find((variant) => !variant.outOfStock) ||
     variants[0];
   const galleryImages = (product.images || []).slice(0, 8);
+  const category = productCategory(store, product);
+  const related = category
+    ? category.products.slice(0, 12)
+    : (store.products || []).filter((p) => p.id !== product.id).slice(0, 4);
+  const relatedSection = related.length
+    ? `<section class="product-section"><div class="section-heading"><h2>${category ? escapeHtml(t.moreFromCategory.replace("{name}", category.collection.title)) : t.moreProducts}</h2>${category ? `<a class="text-link" href="/collections/${encodeURIComponent(category.collection.handle)}">${t.viewCategory} ↗</a>` : ""}</div><div class="product-grid">${related.map((p) => card(p, store)).join("")}</div></section>`
+    : "";
   const initialImage = Math.max(colourImageIndex(galleryImages, selected), 0);
   const options = variants
     .map((variant) => {
@@ -677,11 +706,7 @@ function productPage(site, store, product, requestedVariant) {
           <li><a href="/policies/returns">${language(store.locale) === "en" ? "Simple returns" : "Enkel retur"}</a></li>
         </ul>
       </div>
-    </div><section class="product-section"><div class="section-heading"><h2>${t.moreProducts}</h2></div><div class="product-grid">${store.products
-      .filter((p) => p.id !== product.id)
-      .slice(0, 4)
-      .map((p) => card(p, store))
-      .join("")}</div></section>
+    </div>${relatedSection}
   </section>`,
     200,
     {
