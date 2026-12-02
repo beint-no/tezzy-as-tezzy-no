@@ -2,9 +2,9 @@
 // Review policy copy and add the merchant's public details before launch.
 export const storeContent = {
   contactEmail: "kundeservice@tezzy.no",
-  legalName: "",
-  organizationNumber: "",
-  address: "",
+  legalName: "Tezzy AS",
+  organizationNumber: "938 650 241",
+  address: "Åsenveien 16, 3159 Melsomvik",
   // Logo shown in the header and footer instead of the store name.
   logo: { src: "/tezzy-logo.png", width: 494, height: 240 },
   newsletterEnabled: true,
