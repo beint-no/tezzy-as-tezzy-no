@@ -91,6 +91,8 @@ const copy = {
     close: "Lukk handlekurven",
     viewCart: "Se hele handlekurven",
     moreProducts: "Se også",
+    moreFromCategory: "Mer fra {name}",
+    viewCategory: "Se hele kategorien",
     images: "Produktbilder",
     image: "Vis bilde",
     noMatches:
@@ -182,6 +184,8 @@ const copy = {
     close: "Close cart",
     viewCart: "View full cart",
     moreProducts: "You may also like",
+    moreFromCategory: "More from {name}",
+    viewCategory: "View category",
     images: "Product images",
     image: "View image",
     noMatches: "No products match your choices. Remove a filter to see more.",
