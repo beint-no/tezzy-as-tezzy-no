@@ -4,10 +4,10 @@ export function language(locale) {
 
 const copy = {
   nb: {
-    meta: "Utforsk produkter og kolleksjoner hos",
+    meta: "Utforsk produkter og sortiment hos",
     skip: "Hopp til innhold",
     shop: "Butikk",
-    collections: "Kolleksjoner",
+    collections: "Sortiment",
     about: "Om oss",
     contact: "Kontakt",
     cart: "Handlekurv",
@@ -25,7 +25,7 @@ const copy = {
     from: "Fra ",
     discoverProducts: "Se produktene",
     collectionEyebrow: "01 / Utforsk",
-    exploreCollections: "Utforsk kolleksjonene",
+    exploreCollections: "Utforsk sortimentet",
     productsEyebrow: "02 / Oppdag",
     ourProducts: "Våre produkter",
     emptyProducts:
@@ -39,10 +39,10 @@ const copy = {
     reviewOrder: "Se over ordren før du betaler",
     hereHelp: "Vi hjelper deg",
     getInTouch: "Ta kontakt",
-    collection: "Kolleksjon",
+    collection: "Kategori",
     noCollectionProducts:
-      "Denne kolleksjonen har ingen publiserte produkter ennå.",
-    noCollections: "Ingen kolleksjoner er publisert ennå.",
+      "Denne kategorien har ingen publiserte produkter ennå.",
+    noCollections: "Ingen kategorier er publisert ennå.",
     backAllProducts: "← Alle produkter",
     backStore: "← Tilbake til butikken",
     standard: "Standard",

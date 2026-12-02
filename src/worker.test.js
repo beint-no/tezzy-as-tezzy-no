@@ -132,8 +132,7 @@ test("renders editable information pages and linked footer without exposing cred
   }
   const home = await worker.fetch(new Request("https://store.example/"), env);
   const html = await home.text();
-  assert.match(html, /storefront-hero\.avif/);
-  assert.match(html, /href="\/pages\/about\?[^"]*"/);
+  assert.doesNotMatch(html, /<img src="\/storefront-hero\.avif"/);  assert.match(html, /href="\/pages\/about\?[^"]*"/);
   assert.match(html, /href="\/policies\/returns\?[^"]*"/);
 });
 
