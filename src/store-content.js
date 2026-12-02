@@ -15,13 +15,13 @@ export const storeContent = {
   // Enable only after configuring the merchant's ReAI back-in-stock flow.
   stockNotificationsEnabled: false,
   nb: {
-    tagline: "Utvalgte mobiler og tilbehør · Levering over hele Norge",
+    tagline: "Utvalgte mobiler og tilbehør",
     heroEyebrow: "Norsk elektronikkbutikk",
     heroTitle: "Mobiler og utstyr verdt pengene.",
     heroDescription:
       "Vi velger ut produkter vi selv ville kjøpt – så du slipper å åpne femti faner for å finne riktig mobil eller tilbehør.",
     aboutIntro:
-      "Norsk nettbutikk for utvalgte mobiler, elektronikk og tilbehør. Levering over hele Norge.",
+      "Norsk nettbutikk for utvalgte mobiler, elektronikk og tilbehør.",
     // Brand buttons on the home page; each searches the collection for the brand.
     brandLinks: {
       heading: "Mobil etter merke",
@@ -38,7 +38,7 @@ export const storeContent = {
         sections: [
           [
             "",
-            "Tezzy er en ny norsk nettbutikk for elektronikk og tilbehør. Vi velger ut mobiler og utstyr vi selv ville kjøpt, så du slipper å åpne femti faner for å finne noe som er verdt pengene. Vi leverer over hele Norge. Lurer du på noe? Bare spør på {contact}. Vi biter ikke, men vi svarer raskt.",
+            "Tezzy er en ny norsk nettbutikk for elektronikk og tilbehør. Vi velger ut mobiler og utstyr vi selv ville kjøpt, så du slipper å åpne femti faner for å finne noe som er verdt pengene. Lurer du på noe? Bare spør på {contact}. Vi biter ikke, men vi svarer raskt.",
           ],
         ],
       },

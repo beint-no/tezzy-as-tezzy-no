@@ -647,7 +647,6 @@ function productPage(site, store, product, requestedVariant) {
             : ""
         }${notification}
         <ul class="pdp-perks">
-          <li>${language(store.locale) === "en" ? "Delivery across Norway" : "Levering over hele Norge"}</li>
           <li><a href="/pages/shipping">${language(store.locale) === "en" ? "Shipping shown at checkout" : "Frakt vises i kassen"}</a></li>
           <li><a href="/policies/returns">${language(store.locale) === "en" ? "Simple returns" : "Enkel retur"}</a></li>
         </ul>
