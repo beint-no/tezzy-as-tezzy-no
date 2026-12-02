@@ -5,6 +5,10 @@ export const storeContent = {
   legalName: "Tezzy AS",
   organizationNumber: "938 650 241",
   address: "Åsenveien 16, 3159 Melsomvik",
+  // Company details are shown only on these information pages, not in the footer.
+  companyDetailsPages: ["about"],
+  // Printable withdrawal form linked from the footer and the returns page.
+  withdrawalFormUrl: "/angrerettskjema.pdf",
   // Logo shown in the header and footer instead of the store name.
   logo: { src: "/tezzy-logo.png", width: 494, height: 240 },
   newsletterEnabled: true,
@@ -95,6 +99,10 @@ export const storeContent = {
           [
             "Be om retur",
             "Kontakt {contact} med ordrenummer, hvilket produkt det gjelder og årsaken til henvendelsen før du sender noe tilbake. Vi forklarer veien videre og eventuelle kostnader.",
+          ],
+          [
+            "Angrerett",
+            "Du har 14 dagers angrerett fra du mottar varen. Gi oss beskjed på {contact}, eller fyll ut angrerettskjemaet under og send det til oss.",
           ],
           [
             "Dine rettigheter",
