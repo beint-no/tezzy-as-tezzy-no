@@ -1117,6 +1117,7 @@ async function handle(request, env, url, ctx) {
       "/storefront-mark.svg",
       "/storefront-hero.avif",
       "/tezzy-logo.png",
+      "/angrerettskjema.pdf",
     ].includes(url.pathname)
   )
     return env.ASSETS.fetch(request);
