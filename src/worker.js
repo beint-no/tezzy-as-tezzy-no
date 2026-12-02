@@ -673,7 +673,7 @@ function informationPage(site, store, slug) {
   const sections = content.sections
     .map(
       ([heading, body]) =>
-        `<h2>${renderText(heading)}</h2><p>${renderText(body)}</p>`,
+        `${heading ? `<h2>${renderText(heading)}</h2>` : ""}<p>${renderText(body)}</p>`,
     )
     .join("");
   const links =
@@ -684,7 +684,7 @@ function informationPage(site, store, slug) {
     site,
     store,
     content.title,
-    `<section class="shell editorial-page"><a class="breadcrumb" href="/">${t.backStore}</a><div class="editorial-heading"><span class="eyebrow">${escapeHtml(content.eyebrow)}</span><h1>${escapeHtml(content.title)}</h1><p class="lead">${escapeHtml(content.lead)}</p></div><div class="editorial-body">${sections}${details}${links}</div></section>`,
+    `<section class="shell editorial-page"><a class="breadcrumb" href="/">${t.backStore}</a><div class="editorial-heading">${content.eyebrow ? `<span class="eyebrow">${escapeHtml(content.eyebrow)}</span>` : ""}<h1>${content.heading ? renderText(content.heading) : escapeHtml(content.title)}</h1>${content.lead ? `<p class="lead">${escapeHtml(content.lead)}</p>` : ""}</div><div class="editorial-body">${sections}${details}${links}</div></section>`,
   );
 }
 
