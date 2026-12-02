@@ -699,7 +699,6 @@ function productPage(site, store, product, requestedVariant) {
     }</div>
       <div class="detail-copy"><span class="eyebrow">${escapeHtml(product.brand || site.name)}</span>
         <h1>${escapeHtml(product.title)}</h1><p class="detail-price" data-variant-price>${escapeHtml(price(selected?.price, store.currency, store.locale))}${Number(selected?.compareAtPrice) > Number(selected?.price) ? ` <s>${escapeHtml(price(selected.compareAtPrice, store.currency, store.locale))}</s>` : ""}</p><p class="variant-sku" data-variant-sku>${selected?.sku ? `SKU: ${escapeHtml(selected.sku)}` : ""}</p>
-        ${descriptionHtml(product)}
         ${
           options
             ? `<form data-add-to-cart><label for="variant">${t.options}</label><select id="variant" name="variantId" required${soldOut ? " disabled" : ""}>${options}</select>
@@ -711,6 +710,7 @@ function productPage(site, store, product, requestedVariant) {
           <li><a href="/pages/shipping">${language(store.locale) === "en" ? "Shipping shown at checkout" : "Frakt vises i kassen"}</a></li>
           <li><a href="/policies/returns">${language(store.locale) === "en" ? "Simple returns" : "Enkel retur"}</a></li>
         </ul>
+        ${descriptionHtml(product)}
       </div>
     </div>${relatedSection}
   </section>`,
