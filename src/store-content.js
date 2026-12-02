@@ -5,6 +5,8 @@ export const storeContent = {
   legalName: "",
   organizationNumber: "",
   address: "",
+  // Logo shown in the header and footer instead of the store name.
+  logo: { src: "/tezzy-logo.png", width: 494, height: 240 },
   newsletterEnabled: true,
   // Enable only after configuring the merchant's ReAI back-in-stock flow.
   stockNotificationsEnabled: false,

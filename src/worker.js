@@ -297,6 +297,9 @@ function page(site, store, title, body, status = 200, options = {}) {
   const contact = config.contactEmail
     ? `<a href="mailto:${escapeHtml(config.contactEmail)}">${escapeHtml(config.contactEmail)}</a>`
     : `<a href="/pages/contact">${t.contact}</a>`;
+  const wordmark = config.logo?.src
+    ? `<a class="wordmark wordmark-logo" href="/"><img src="${escapeHtml(config.logo.src)}" alt="${escapeHtml(name)}" width="${Number(config.logo.width) || 160}" height="${Number(config.logo.height) || 80}"></a>`
+    : `<a class="wordmark" href="/"><img src="/storefront-mark.svg" alt="" width="38" height="38">${escapeHtml(name)}</a>`;
   const markets = site?.markets || [];
   const contextHref = (href) => {
     const target = new URL(
@@ -385,7 +388,7 @@ function page(site, store, title, body, status = 200, options = {}) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="${escapeHtml(description)}">
-  <meta name="theme-color" content="#21443b">
+  <meta name="theme-color" content="#ffffff">
   <title>${escapeHtml(pageTitle)}</title>
   ${seoHead}
   <link rel="icon" href="/storefront-mark.svg" type="image/svg+xml">
@@ -395,13 +398,13 @@ function page(site, store, title, body, status = 200, options = {}) {
   <a class="skip-link" href="#main">${t.skip}</a>
   <div class="announcement">${escapeHtml(content.tagline)}</div>
   <header class="site-header shell">
-    <a class="wordmark" href="/"><img src="/storefront-mark.svg" alt="" width="38" height="38">${escapeHtml(name)}</a>
+    ${wordmark}
     <nav aria-label="${t.shop}"><a href="/collections/all">${t.shop}</a><a href="/collections">${t.collections}</a><a href="/pages/about">${t.about}</a><a href="/pages/contact">${t.contact}</a></nav><div class="header-actions">${languageMenu}<a class="cart-link" data-open-cart href="/cart" aria-haspopup="dialog">${t.cart} <span data-cart-count>0</span></a></div>
   </header>
   <main id="main">${body}</main>
   ${newsletter(site, store)}
   <footer class="site-footer"><div class="shell footer-grid">
-    <div class="footer-brand"><a class="wordmark" href="/"><img src="/storefront-mark.svg" alt="" width="38" height="38">${escapeHtml(name)}</a><p>${escapeHtml(content.aboutIntro)}</p></div>
+    <div class="footer-brand">${wordmark}<p>${escapeHtml(content.aboutIntro)}</p></div>
     <div><h2>${t.shop}</h2><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a>${footerCollections}<a href="/cart">${t.yourCart}</a></div>
     <div><h2>${t.help}</h2><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/returns">${t.returns}</a></div>
     <div><h2>${t.about}</h2><a href="/pages/about">${t.ourStory}</a>${contact}<a href="/policies/privacy">${t.privacy}</a><a href="/policies/terms">${t.terms}</a></div>
@@ -1113,6 +1116,7 @@ async function handle(request, env, url, ctx) {
       "/store.js",
       "/storefront-mark.svg",
       "/storefront-hero.avif",
+      "/tezzy-logo.png",
     ].includes(url.pathname)
   )
     return env.ASSETS.fetch(request);
