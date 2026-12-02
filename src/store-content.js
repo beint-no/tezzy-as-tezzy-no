@@ -94,49 +94,163 @@ export const storeContent = {
       returns: {
         title: "Retur",
         eyebrow: "Etter kjøpet",
-        lead: "Ta kontakt hvis noe ikke stemmer med bestillingen din.",
+        lead: "Her er det viktigste om angrerett, retur og reklamasjon. De fullstendige reglene står i kjøpsvilkårene.",
         sections: [
           [
-            "Be om retur",
-            "Kontakt {contact} med ordrenummer, hvilket produkt det gjelder og årsaken til henvendelsen før du sender noe tilbake. Vi forklarer veien videre og eventuelle kostnader.",
+            "14 dagers angrerett",
+            "Du kan angre kjøpet innen 14 dager etter at du har mottatt varen, uten å oppgi grunn.",
           ],
           [
-            "Angrerett",
-            "Du har 14 dagers angrerett fra du mottar varen. Gi oss beskjed på {contact}, eller fyll ut angrerettskjemaet under og send det til oss.",
+            "Slik returnerer du",
+            `- Gi oss beskjed på {contact} med ordrenummeret ditt, eller fyll ut angrerettskjemaet under og send det til oss.
+- Send varen til Tezzy AS, Åsenveien 16, 3159 Melsomvik, senest 14 dager etter at du ga beskjed. Skriv ordrenummeret på pakken.
+- Du betaler selv returfrakten. Send gjerne med sporing, og ta vare på kvitteringen.`,
           ],
           [
-            "Dine rettigheter",
-            "Dine lovfestede forbrukerrettigheter gjelder uansett.",
+            "Pengene tilbake",
+            "Vi betaler tilbake senest 14 dager etter at vi fikk beskjed om at du angrer. Vi kan vente med tilbakebetalingen til vi har mottatt varen eller du har dokumentert at den er sendt.",
+          ],
+          [
+            "Feil ved varen",
+            "Er det noe galt med varen, kan du reklamere etter forbrukerkjøpsloven. Send en e-post til {contact} med ordrenummer og en beskrivelse av feilen. Ved reklamasjon dekker vi returfrakten.",
           ],
         ],
       },
       privacy: {
         title: "Personvern",
         eyebrow: "Dine opplysninger",
-        lead: "Vi bruker opplysningene du gir oss for å behandle og levere bestillingen din.",
+        lead: "Sist oppdatert 2. desember 2026",
         sections: [
           [
-            "Bestillingsopplysninger",
-            "Kassen innhenter kontakt-, leverings- og betalingsopplysninger som trengs for å gjennomføre kjøpet. Betalingen håndteres i ReAIs betalingsløsning. Kontakt {contact} hvis du har spørsmål om personopplysningene dine.",
+            "Behandlingsansvarlig",
+            "Tezzy AS (org.nr. 938 650 241, Åsenveien 16, 3159 Melsomvik) er behandlingsansvarlig for personopplysningene du gir oss når du handler eller kontakter oss. Spørsmål om personvern kan sendes til {contact}.",
           ],
           [
-            "Nyhetsbrev og handlekurv",
-            "Hvis du melder deg på nyhetsbrevet, lagrer vi e-postadressen og samtykket ditt i ReAI. Kontakt {contact} for å trekke tilbake samtykket. Handlekurven lagres lokalt i nettleseren din. Påmelding er frivillig og er ikke nødvendig for å handle.",
+            "Hvilke opplysninger vi behandler",
+            `Når du handler hos oss, behandler vi navn, leveringsadresse, e-postadresse, telefonnummer, hva du har bestilt og informasjon om betalingen (for eksempel at den er gjennomført). Vi får ikke kortnummeret ditt. Det håndteres av betalingsleverandøren.
+
+Når du skriver til oss, lagrer vi meldingen din og svaret vårt.`,
+          ],
+          [
+            "Hvorfor vi bruker dem, og på hvilket grunnlag",
+            `- For å gjennomføre kjøpet, levere varen, sende ordrebekreftelse, kvittering og sporing, og håndtere angrerett, retur og reklamasjon. Grunnlaget er avtalen med deg.
+- For å oppfylle regnskaps- og bokføringsreglene. Grunnlaget er lovpålagte krav.
+- For å svare på henvendelser, forebygge svindel og sikre at nettbutikken fungerer. Grunnlaget er vår berettigede interesse.
+- For å sende deg nyhetsbrev eller markedsføring. Det gjør vi bare hvis du har gitt samtykke, og du kan trekke det tilbake når som helst.`,
+          ],
+          [
+            "Hvem vi deler opplysningene med",
+            `Vi deler bare det som er nødvendig, med:
+
+- betalingsleverandøren som gjennomfører betalingen i kassen
+- transportører (Bring og PostNord), som får navn, adresse og kontaktinformasjon for å levere pakken
+- leverandøren av nettbutikk- og regnskapssystemet vårt (ReAI), som lagrer ordre- og regnskapsdata for oss
+- offentlige myndigheter når loven krever det
+
+Vi selger ikke personopplysningene dine. Hvis en leverandør behandler opplysninger utenfor EU/EØS, sørger vi for at overføringen har et lovlig grunnlag, for eksempel EUs standardkontrakter.`,
+          ],
+          [
+            "Hvor lenge vi lagrer opplysningene",
+            "Vi lagrer opplysningene så lenge det er nødvendig for formålet. Regnskapsdokumentasjon, inkludert fakturaer og kvitteringer, lagrer vi så lenge bokføringsloven krever. Henvendelser til kundeservice sletter vi når saken er avsluttet og det ikke lenger er behov for dem.",
+          ],
+          [
+            "Handlekurv og informasjonskapsler",
+            "Handlekurven lagres lokalt i nettleseren din. Nettbutikken bruker bare informasjonskapsler og lokal lagring som er nødvendige for at handlekurven og kassen skal fungere. Bruker vi analyse- eller markedsføringsverktøy, ber vi om samtykke først.",
+          ],
+          [
+            "Nyhetsbrev",
+            "Melder du deg på nyhetsbrevet, lagrer vi e-postadressen og samtykket ditt i ReAI. Påmelding er frivillig og ikke nødvendig for å handle. Du kan melde deg av når som helst, eller kontakte {contact}.",
+          ],
+          [
+            "Dine rettigheter",
+            `Du har rett til å be om innsyn i opplysningene vi har om deg, å få dem rettet eller slettet, å begrense eller protestere mot behandlingen, og å få utlevert opplysningene dine i et vanlig format. Send en e-post til {contact}, så svarer vi innen én måned. Noen opplysninger må vi beholde selv om du ber om sletting, for eksempel regnskapsbilag.
+
+Mener du at vi behandler personopplysningene dine i strid med regelverket, kan du klage til Datatilsynet (datatilsynet.no). Vi setter pris på om du tar kontakt med oss først, så vi kan rette opp i det.`,
           ],
         ],
       },
       terms: {
         title: "Kjøpsvilkår",
+        heading: "Kjøpsvilkår, angrerett og retur",
         eyebrow: "Før du bestiller",
-        lead: "Se over produkter, levering og totalsum før du bekrefter betalingen.",
+        lead: "Sist oppdatert 2. desember 2026",
         sections: [
           [
-            "Priser og betaling",
-            "Produktprisene vises i butikkens valuta. Sluttsummen, inkludert eventuell frakt, vises i kassen før du betaler.",
+            "1. Om selger",
+            "Tezzy AS, org.nr. 938 650 241, Åsenveien 16, 3159 Melsomvik. E-post: {contact}",
           ],
           [
-            "Spørsmål",
-            "Kontakt {contact} hvis du har spørsmål om en bestilling.",
+            "2. Priser og betaling",
+            `Alle priser er oppgitt i norske kroner. Fraktkostnaden kommer i tillegg og vises i kassen før du betaler.
+
+Tilgjengelige betalingsmåter vises i kassen. Betalingen gjennomføres når du bestiller. Vi tilbyr ikke delbetaling eller betaling mot faktura.`,
+          ],
+          [
+            "3. Bestilling",
+            "Avtalen er inngått når du har fått ordrebekreftelse på e-post. Er en vare utsolgt eller har fått feil pris, gir vi deg beskjed så fort vi kan, og du får pengene tilbake.",
+          ],
+          [
+            "4. Levering",
+            `Vi sender over hele Norge med Bring og PostNord. Leveringsalternativer og priser vises i kassen. Du får sporingsnummer på e-post når pakken er sendt.
+
+Hvis ikke annet er oppgitt, leverer vi senest 30 dager etter bestilling. Du overtar risikoen for varen når du har mottatt den. Sjekk pakken når du henter eller åpner den, og gi oss beskjed med en gang hvis den er skadet.`,
+          ],
+          [
+            "5. Angrerett (14 dager)",
+            `Du har 14 dagers angrerett når du handler i nettbutikken vår, og du trenger ikke oppgi noen grunn.
+
+### Når begynner fristen?
+
+Angrefristen begynner den dagen du (eller en annen du har utpekt, som ikke er transportøren) mottar varen. Hvis du har bestilt flere varer som leveres hver for seg, regnes fristen fra du mottar den siste. Fristen er overholdt hvis du sender oss beskjed før de 14 dagene er gått.
+
+### Slik bruker du angreretten
+
+Send oss en tydelig beskjed om at du angrer, med ordrenummeret ditt. Du kan:
+
+- sende e-post til {contact}, eller
+- fylle ut angrerettskjemaet (lenke nederst på siden) og sende det til oss. Du får det også i ordrebekreftelsen på e-post.
+
+Vi bekrefter at vi har mottatt beskjeden din.
+
+### Retur av varen
+
+Send varen tilbake uten ugrunnet opphold, og senest 14 dager etter at du ga oss beskjed om at du angrer. Returadressen er Tezzy AS, Åsenveien 16, 3159 Melsomvik. Skriv ordrenummeret på pakken.
+
+### Hvem betaler returfrakten?
+
+Du betaler selv kostnaden ved å sende varen tilbake. Vi anbefaler at du sender med sporing og tar vare på kvitteringen, siden du har risikoen for varen under transporten.
+
+### Varens tilstand og verdireduksjon
+
+Du kan undersøke varen på samme måte som i en fysisk butikk. Hvis varen har fått redusert verdi fordi den er håndtert mer enn det som er nødvendig for å fastslå hva slags vare det er, og hvilke egenskaper og funksjoner den har, kan du bli ansvarlig for verdireduksjonen. Send varen tilbake med tilbehør og gjerne i originalemballasjen.
+
+### Pengene tilbake
+
+Vi betaler tilbake kjøpesummen senest 14 dager etter at vi fikk beskjed om at du angrer. Vi refunderer også fraktkostnaden du betalte ved bestilling, opptil prisen på vår rimeligste standardlevering. Vi kan holde tilbake pengene til vi har mottatt varen eller du har dokumentert at du har sendt den tilbake. Pengene går tilbake til det betalingsmiddelet du brukte ved kjøpet.
+
+### Unntak
+
+Angreretten gjelder ikke for forseglede lyd- eller bildeopptak og forseglet programvare der forseglingen er brutt etter levering, eller for varer som er laget etter dine spesifikasjoner.`,
+          ],
+          [
+            "6. Angrerettskjema",
+            "Du kan laste ned angrerettskjemaet som PDF nederst på siden. Du får det også i ordrebekreftelsen på e-post. Du trenger ikke bruke skjemaet, en tydelig beskjed på e-post holder.",
+          ],
+          [
+            "7. Reklamasjon",
+            `Hvis varen har en feil, har du rettigheter etter forbrukerkjøpsloven. Reklamasjonsfristen er normalt to år, og fem år for varer som er ment å vare vesentlig lenger. Gi oss beskjed innen rimelig tid etter at du oppdaget feilen. En reklamasjon innen to måneder regnes alltid som rask nok.
+
+Send reklamasjonen til {contact}, beskriv feilen og oppgi ordrenummer. Du kan kreve retting, ny vare, prisavslag eller heving av kjøpet, avhengig av situasjonen. Ved reklamasjon dekker vi fraktkostnaden for retur av varen.`,
+          ],
+          [
+            "8. Kontakt, klager og tvister",
+            `Har du spørsmål eller klager? Send en e-post til {contact}, så svarer vi så raskt vi kan.
+
+Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). Forbrukerrådet kan mekle mellom oss, og saken kan deretter bringes inn for Forbrukerklageutvalget.`,
+          ],
+          [
+            "9. Personvern",
+            "Les om hvordan vi behandler personopplysningene dine på personvernsiden.",
           ],
         ],
       },
