@@ -1,7 +1,7 @@
 // Edit this file for each store. ReAI supplies the store name, market, and catalog.
 // Review policy copy and add the merchant's public details before launch.
 export const storeContent = {
-  contactEmail: "",
+  contactEmail: "kundeservice@tezzy.no",
   legalName: "",
   organizationNumber: "",
   address: "",
@@ -18,16 +18,12 @@ export const storeContent = {
     pages: {
       about: {
         title: "Om oss",
-        eyebrow: "Historien vår",
-        lead: "En butikk for tingene du bruker, setter pris på og gjerne deler med andre.",
+        eyebrow: "",
+        lead: "Elektronikk og tilbehør, plukket ut av folk som faktisk bruker det.",
         sections: [
           [
             "Velkommen til {name}",
-            "Vi samler produkter med omtanke for kvalitet, nytte og varig verdi. Utforsk utvalget og finn noe som passer for deg.",
-          ],
-          [
-            "Vårt utvalg",
-            "Sortimentet endrer seg når nye produkter kommer inn. Se gjennom butikken for å finne det som er tilgjengelig nå.",
+            "Tezzy er en ny norsk nettbutikk for elektronikk og tilbehør. Vi velger ut mobiler og utstyr vi selv ville kjøpt, så du slipper å åpne femti faner for å finne noe som er verdt pengene. Vi leverer over hele Norge. Lurer du på noe? Bare spør på {contact}. Vi biter ikke, men vi svarer raskt.",
           ],
         ],
       },
