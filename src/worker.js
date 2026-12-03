@@ -799,10 +799,14 @@ function informationPage(site, store, slug) {
   const contact = config.contactEmail
     ? `<a href="mailto:${escapeHtml(config.contactEmail)}">${escapeHtml(config.contactEmail)}</a>`
     : t.fallbackContact;
+  const phone = config.contactPhone
+    ? `<a href="tel:${escapeHtml(config.contactPhone.replaceAll(" ", ""))}">${escapeHtml(config.contactPhone)}</a>`
+    : "";
   const renderText = (value) =>
     escapeHtml(value)
       .replaceAll("{name}", escapeHtml(siteName))
-      .replaceAll("{contact}", contact);
+      .replaceAll("{contact}", contact)
+      .replaceAll("{phone}", phone);
   const showDetails =
     !Array.isArray(config.companyDetailsPages) ||
     config.companyDetailsPages.includes(key);

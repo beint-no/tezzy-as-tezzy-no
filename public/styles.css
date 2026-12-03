@@ -160,6 +160,7 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .editorial-body ul { margin: 0 0 1rem; padding-left: 1.3rem; }
 .editorial-body li { margin: .2rem 0; }
 .editorial-body a:not(.button) { color: #111114; text-decoration: underline; text-underline-offset: .2rem; }
+.editorial-body a[href^="tel:"] { white-space: nowrap; }
 .inline-links { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 .site-footer { padding-top: clamp(3rem, 6vw, 6rem); background: #f5f5f7; color: #111114; }
 .footer-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: clamp(2rem, 5vw, 5rem); padding-bottom: clamp(3rem, 6vw, 6rem); }

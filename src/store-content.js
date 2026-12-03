@@ -2,6 +2,7 @@
 // Review policy copy and add the merchant's public details before launch.
 export const storeContent = {
   contactEmail: "kundeservice@tezzy.no",
+  contactPhone: "+47 450 85 070",
   legalName: "Tezzy AS",
   organizationNumber: "938 650 241",
   address: "Åsenveien 16, 3159 Melsomvik",
@@ -49,7 +50,7 @@ export const storeContent = {
         sections: [
           [
             "Ta kontakt",
-            "Kontakt oss på {contact}. Oppgi gjerne ordrenummeret hvis spørsmålet gjelder en bestilling.",
+            "Skriv til {contact} eller ring {phone}. Oppgi gjerne ordrenummeret hvis spørsmålet gjelder en bestilling.",
           ],
           [
             "Levering og retur",
@@ -292,7 +293,7 @@ Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). For
         sections: [
           [
             "Get in touch",
-            "Contact us at {contact}. Include your order number if your question concerns an order.",
+            "Email {contact} or call {phone}. Include your order number if your question concerns an order.",
           ],
           [
             "Delivery and returns",
