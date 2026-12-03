@@ -454,11 +454,8 @@ function home(site, store) {
     .slice(0, 3)
     .map((collection, index) => collectionTile(collection, index, store))
     .join("");
-  const products = (store.products || []).slice(0, 8);
-  const featured =
-    products.find((p) => imageUrl(p.images?.[0]?.url) && !/demo/i.test(p.title || "")) ||
-    products.find((p) => imageUrl(p.images?.[0]?.url)) ||
-    null;
+  const products = frontPageMix(store, 8);
+  const featured = heroProduct(store, config.heroSkipCollections || []);
   const featuredCard = featured
     ? `<a class="intro-showcase" href="/products/${encodeURIComponent(featured.handle)}" aria-label="${escapeHtml(featured.title)}">
         <div class="intro-showcase-media">${picture(featured, { eager: true, sizes: "(max-width: 900px) 80vw, 360px" })}</div>
@@ -505,6 +502,71 @@ function home(site, store) {
       ${products.length ? `<div class="product-grid">${products.map((product) => card(product, store)).join("")}</div>` : `<p class="empty-state">${t.emptyProducts}</p>`}
     </section>`,
   );
+}
+
+const hasImage = (product) => Boolean(imageUrl(product.images?.[0]?.url));
+
+function shuffled(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// A different product with a picture on each render (pages are cached for a
+// minute), skipping the listed collections when anything else is available.
+function heroProduct(store, skipHandles) {
+  const skipped = new Set(
+    (store.collections || [])
+      .filter((collection) => skipHandles.includes(collection.handle))
+      .flatMap((collection) => (collection.products || []).map((entry) => entry.id)),
+  );
+  const pictured = (store.products || []).filter(
+    (product) => hasImage(product) && !/demo/i.test(product.title || ""),
+  );
+  const preferred = pictured.filter((product) => !skipped.has(product.id));
+  const pool = preferred.length ? preferred : pictured;
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
+
+// Larger editions share their pictures with the base model (iPhone 18 Pro and
+// Pro Max), so the home page shows only one product per model family.
+const modelFamily = (product) =>
+  (product.title || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s*(\+|\s(max|plus))$/, "");
+
+// Takes products in turn from each collection, so the home page shows a mix of
+// categories instead of whatever was added last. Order changes on each render.
+function frontPageMix(store, limit) {
+  const queues = shuffled(store.collections || []).map((collection) =>
+    shuffled(resolveCollectionProducts(store, collection).filter(hasImage)),
+  );
+  const picked = [];
+  const seen = new Set();
+  const families = new Set();
+  const take = (product) => {
+    if (seen.has(product.id) || families.has(modelFamily(product))) return false;
+    seen.add(product.id);
+    families.add(modelFamily(product));
+    picked.push(product);
+    return true;
+  };
+  while (picked.length < limit && queues.some((queue) => queue.length)) {
+    for (const queue of queues) {
+      while (queue.length && !take(queue.shift()));
+      if (picked.length >= limit) break;
+    }
+  }
+  // Products outside any collection fill the remaining places.
+  for (const product of shuffled(store.products || [])) {
+    if (picked.length >= limit) break;
+    take(product);
+  }
+  return picked;
 }
 
 function collectionImage(collection, store) {
