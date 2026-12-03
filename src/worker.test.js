@@ -177,6 +177,7 @@ test("creates a hosted checkout session without exposing the Site credential", a
   assert.deepEqual(JSON.parse(calls[1].options.body), {
     lines: [{ variantId: "00000000-0000-4000-8000-000000000001", quantity: 2 }],
     returnUrl: "https://store.example/checkout/complete",
+    merchantCheckoutUrl: "https://store.example/checkout",
   });
 });
 
@@ -907,4 +908,194 @@ test("supports /reai/cart-quote, /reai/analytics, Idempotency-Key validation, an
     JSON.parse(checkoutCall.init.body).returnUrl,
     "https://store.example/checkout/complete?market=default&locale=en",
   );
+  assert.equal(
+    JSON.parse(checkoutCall.init.body).merchantCheckoutUrl,
+    "https://store.example/checkout",
+  );
+});
+
+test("renders Tezzy merchant-domain checkout, proxies updates, and verifies completion", async (context) => {
+  const checkoutId = "0123456789abcdef0123456789abcdef";
+  const checkoutState = {
+    id: checkoutId,
+    revision: 2,
+    phase: "details",
+    editable: true,
+    locale: "nb-NO",
+    currency: "NOK",
+    subtotal: 19000,
+    vat: 0,
+    shippingGross: null,
+    total: 19000,
+    shippingRequired: true,
+    dynamicShipping: true,
+    giftCardRedemptionAvailable: false,
+    checkoutUrl: `https://store.example/checkout?checkout=${checkoutId}`,
+    paymentUrl: `https://app.example.test/checkout/session/${checkoutId}/payment`,
+    customer: {
+      email: "kunde@example.no",
+      phone: "+4799999999",
+      name: "Kari Nordmann",
+      countryCode: "NO",
+      addressPart1: "",
+      addressPart2: "",
+      postalCode: "",
+      city: "",
+      province: "",
+    },
+    destinations: [{ countryCode: "NO" }],
+    countries: ["NO"],
+    shippingMethods: [
+      {
+        id: "pickup-stokke",
+        name: "Henting i Stokke",
+        gross: 0,
+        pickupDetails: "Varen hentes i Stokke. Vi kontakter deg når den er klar.",
+      },
+    ],
+    lines: [
+      {
+        variantId: "00000000-0000-4000-8000-000000000001",
+        title: "iPhone 18 Pro Max",
+        quantity: 1,
+        gross: 19000,
+        imageUrl: "https://cdn.example.test/iphone.jpg",
+        options: [{ name: "Farge", value: "Burgundy" }],
+      },
+    ],
+  };
+
+  const calls = [];
+  context.mock.method(globalThis, "fetch", async (input, init) => {
+    const url = String(input);
+    const method = init?.method || "GET";
+    calls.push({ url, method, body: init?.body ? JSON.parse(init.body) : null });
+    if (url.endsWith("/site/v1/site")) return Response.json(site);
+    if (url.includes("/commerce/checkout-sessions?")) {
+      return Response.json({
+        checkoutUrl: `https://store.example/checkout?checkout=${checkoutId}`,
+      });
+    }
+    if (url.endsWith(`/checkout-sessions/${checkoutId}/address-suggestions?query=Karl&countryCode=NO`)) {
+      return Response.json([{ streetAddress: "Karl Johans gate 1", postalCode: "0154", city: "Oslo" }]);
+    }
+    if (url.endsWith(`/checkout-sessions/${checkoutId}/delivery-options`)) {
+      return Response.json({
+        options: [
+          {
+            token: "opt-bring",
+            name: "Bring · Hentested",
+            gross: 99,
+            pickupRequired: true,
+            pickups: [],
+          },
+        ],
+      });
+    }
+    if (url.endsWith(`/checkout-sessions/${checkoutId}/prepare-payment`)) {
+      return Response.json({ ...checkoutState, revision: 3 });
+    }
+    if (url.endsWith(`/checkout-sessions/${checkoutId}`)) {
+      return Response.json(method === "PATCH" ? { ...checkoutState, revision: 3, shippingGross: 0 } : checkoutState);
+    }
+    return Response.json(store);
+  });
+
+  const env = {
+    REAI_API_BASE_URL: "https://app.example.test",
+    REAI_SITE_CREDENTIAL: "private-token",
+  };
+
+  const startRes = await worker.fetch(
+    new Request("https://store.example/checkout/start", {
+      method: "POST",
+      headers: { Origin: "https://store.example", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lines: [{ variantId: "00000000-0000-4000-8000-000000000001", quantity: 1 }],
+      }),
+    }),
+    env,
+  );
+  assert.equal(startRes.status, 200);
+  assert.deepEqual(await startRes.json(), {
+    checkoutUrl: `https://store.example/checkout?checkout=${checkoutId}`,
+  });
+
+  const pageRes = await worker.fetch(
+    new Request(`https://store.example/checkout?checkout=${checkoutId}`),
+    env,
+  );
+  assert.equal(pageRes.status, 200);
+  assert.equal(pageRes.headers.get("cache-control"), "no-store");
+  assert.equal(pageRes.headers.get("x-robots-tag"), "noindex, nofollow");
+  assert.equal(pageRes.headers.get("referrer-policy"), "no-referrer");
+  const html = await pageRes.text();
+  assert.match(html, /Kasse · Tezzy/);
+  assert.match(html, /iPhone 18 Pro Max/);
+  assert.match(html, /Sikker betaling via Adyen/);
+  assert.match(html, /data-tax hidden>/);
+  assert.doesNotMatch(html, /private-token/);
+
+  const badOrigin = await worker.fetch(
+    new Request(`https://store.example/reai/checkout/${checkoutId}`, {
+      method: "PATCH",
+      headers: { Origin: "https://evil.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ revision: 2, customer: checkoutState.customer }),
+    }),
+    env,
+  );
+  assert.equal(badOrigin.status, 403);
+
+  const patchRes = await worker.fetch(
+    new Request(`https://store.example/reai/checkout/${checkoutId}`, {
+      method: "PATCH",
+      headers: { Origin: "https://store.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ revision: 2, shippingMethodId: "pickup-stokke", customer: checkoutState.customer }),
+    }),
+    env,
+  );
+  assert.equal(patchRes.status, 200);
+  assert.equal((await patchRes.json()).revision, 3);
+
+  const suggestRes = await worker.fetch(
+    new Request(`https://store.example/reai/checkout/${checkoutId}/address-suggestions?query=Karl&countryCode=NO`),
+    env,
+  );
+  assert.equal(suggestRes.status, 200);
+  assert.equal((await suggestRes.json())[0].postalCode, "0154");
+
+  const optionsRes = await worker.fetch(
+    new Request(`https://store.example/reai/checkout/${checkoutId}/delivery-options`, {
+      method: "POST",
+      headers: { Origin: "https://store.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ customer: checkoutState.customer }),
+    }),
+    env,
+  );
+  assert.equal(optionsRes.status, 200);
+  assert.equal((await optionsRes.json()).options[0].name, "Bring · Hentested");
+
+  const prepareRes = await worker.fetch(
+    new Request(`https://store.example/reai/checkout/${checkoutId}/prepare-payment`, {
+      method: "POST",
+      headers: { Origin: "https://store.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ revision: 3 }),
+    }),
+    env,
+  );
+  assert.equal(prepareRes.status, 200);
+
+  const completeRes = await worker.fetch(
+    new Request(`https://store.example/checkout/complete?checkout=${checkoutId}`),
+    env,
+  );
+  assert.equal(completeRes.status, 200);
+  assert.match(await completeRes.text(), /Bekrefter betalingen/);
+
+  const missingIdRes = await worker.fetch(
+    new Request("https://store.example/checkout"),
+    env,
+  );
+  assert.equal(missingIdRes.status, 303);
+  assert.equal(missingIdRes.headers.get("location"), "https://store.example/cart");
 });

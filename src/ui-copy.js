@@ -58,7 +58,7 @@ const copy = {
     loadingCart: "Laster handlekurven…",
     checkout: "Gå til kassen",
     cartNote:
-      "ReAI kontrollerer priser, lagerstatus, frakt og betaling på den sikre betalingssiden.",
+      "Frakt, henting i Stokke og sikker betaling med Vipps, kort, Apple Pay og Google Pay velges i kassen.",
     orderComplete: "Tilbake fra kassen",
     thankYou: "Din bestilling",
     orderCompleteHeading: "Se etter ordrebekreftelsen.",
