@@ -316,12 +316,15 @@ if (optionPickers && variantSelect) {
             other === index ? value === input.value : value === current[other],
           ),
         );
-        input
-          .closest("label")
-          .classList.toggle(
-            "is-unavailable",
-            !match || match.dataset.outOfStock === "true",
-          );
+        const unavailable = !match || match.dataset.outOfStock === "true";
+        input.closest("label").classList.toggle("is-unavailable", unavailable);
+        // Tell screen readers too, not only with the crossed-out look.
+        input.setAttribute(
+          "aria-label",
+          unavailable
+            ? `${input.value} (${document.documentElement.lang.startsWith("en") ? "not available with your other choices" : "finnes ikke med de andre valgene dine"})`
+            : input.value,
+        );
       });
     });
   };
