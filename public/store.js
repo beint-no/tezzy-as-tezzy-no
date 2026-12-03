@@ -276,9 +276,13 @@ const galleryButtons = [...document.querySelectorAll("[data-gallery-image]")];
 const showGalleryImage = (button) => {
   const image = button?.querySelector("img");
   if (!image) return;
-  document
-    .querySelector("[data-gallery-main]")
-    .replaceChildren(image.cloneNode());
+  const main = document.querySelector("[data-gallery-main]");
+  const large = image.cloneNode();
+  // The thumbnail asks for a 96px copy; the main image needs its own size.
+  const mainSizes = main.querySelector("img")?.getAttribute("sizes");
+  if (mainSizes) large.setAttribute("sizes", mainSizes);
+  large.setAttribute("loading", "eager");
+  main.replaceChildren(large);
   galleryButtons.forEach((item) =>
     item.setAttribute("aria-pressed", String(item === button)),
   );

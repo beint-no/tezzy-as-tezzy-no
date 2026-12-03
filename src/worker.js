@@ -116,6 +116,11 @@ function picture(
   const renditions = (first.renditions || []).filter(
     (image) => imageUrl(image.url) && image.width > 0,
   );
+  // Offer the original too, so large and high-density screens are not stuck
+  // with a smaller copy than the merchant uploaded.
+  const largest = Math.max(0, ...renditions.map((image) => image.width));
+  if (renditions.length && Number.isFinite(first.width) && first.width > largest)
+    renditions.push({ url: first.url, width: first.width });
   const responsive = renditions.length
     ? ` srcset="${renditions.map((image) => `${escapeHtml(imageUrl(image.url))} ${image.width}w`).join(", ")}" sizes="${escapeHtml(sizes)}"`
     : "";
