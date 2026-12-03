@@ -7,6 +7,13 @@ const h = (value) =>
         x
       ],
   );
+// Only show filters customers use and that work for every product: brand,
+// colour and the product options (colour, storage). Technical attributes
+// from ReAI are only filled in on some products, so they are left out.
+const shownFacet = (facet) =>
+  facet.key === "brand" ||
+  facet.key === "attribute:color" ||
+  facet.key.startsWith("option:");
 export function renderCatalogFilters(
   products,
   store,
@@ -14,7 +21,7 @@ export function renderCatalogFilters(
   { explain = true, availability = null } = {},
 ) {
   const nb = locale === "nb",
-    facets = catalogFacets(products, locale);
+    facets = catalogFacets(products, locale).filter(shownFacet);
   const model = products.map(
     ({
       id,
