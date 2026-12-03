@@ -14,6 +14,9 @@ export const storeContent = {
   newsletterEnabled: true,
   // Enable only after configuring the merchant's ReAI back-in-stock flow.
   stockNotificationsEnabled: false,
+  // The home page picture rotates between products, but never from these
+  // collections, so a cable or charger does not stand in for the store.
+  heroSkipCollections: ["tilbehor"],
   nb: {
     tagline: "Ny norsk nettbutikk · Følg med, vi har så vidt begynt",
     heroEyebrow: "Norsk nettbutikk",
