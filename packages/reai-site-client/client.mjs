@@ -284,6 +284,30 @@ export class ReaiSiteClient {
     );
   }
 
+  /** @param {string} id @param {import("./site-api.d.ts").components["schemas"]["SiteCheckoutCountryReq"]} body @param {string} idempotencyKey @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCheckoutSessionRes"]>>} */
+  async changeCheckoutCountry(id, body, idempotencyKey) {
+    return new SiteApiResponse(
+      await this.#request(expandPath("/site/v1/commerce/checkout-sessions/{id}/change-country", { id }), undefined, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  /** @param {string} id @param {string} query @param {string} countryCode */
+  async checkoutAddressSuggestions(id, query, countryCode) {
+    return new SiteApiResponse(
+      await this.#request(
+        expandPath("/site/v1/commerce/checkout-sessions/{id}/address-suggestions", { id }),
+        { query, countryCode },
+      ),
+    );
+  }
+
   /** @param {string} id @param {import("./site-api.d.ts").components["schemas"]["SiteCheckoutPrepareReq"]} body @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCheckoutDetailsDto"]>>} */
   async prepareCheckoutPayment(id, body) {
     return new SiteApiResponse(
@@ -309,6 +333,7 @@ export class ReaiSiteClient {
     const headers = new Headers({
       ...operationHeaders,
       "Content-Type": "application/json",
+      ...(context?.locale ? { "Accept-Language": context.locale } : {}),
     });
     return new SiteApiResponse(
       await this.#request(CHECKOUT_PATH, query, {

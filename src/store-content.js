@@ -60,11 +60,17 @@ export const storeContent = {
       shipping: {
         title: "Frakt og levering",
         eyebrow: "Din bestilling",
-        lead: "Leveringsvalg og priser vises før du bestiller.",
+        lead: "Vi sender med Bring og PostNord over hele Norge, og tilbyr gratis henting i Stokke.",
         sections: [
           [
-            "Levering i kassen",
-            "Oppgi leveringsadressen i kassen for å se tilgjengelige fraktalternativer og den totale prisen. Tilgjengelighet og leveringstid avhenger av hvor varen skal sendes og valgt leveringsmåte.",
+            "Leveringsalternativer",
+            `I kassen kan du velge mellom:
+
+- Bring hentested eller pakke i postkassen
+- PostNord pakkeboks eller hjemlevering
+- Gratis henting i Stokke (vi kontakter deg når varen er klar og avtaler tid og sted)
+
+Oppgi leveringsadressen i kassen for å se tilgjengelige hentesteder, leveringsmåter og eksakt fraktpris før du betaler.`,
           ],
           [
             "Trenger du hjelp?",
@@ -127,7 +133,7 @@ export const storeContent = {
           ],
           [
             "Hvilke opplysninger vi behandler",
-            `Når du handler hos oss, behandler vi navn, leveringsadresse, e-postadresse, telefonnummer, hva du har bestilt og informasjon om betalingen (for eksempel at den er gjennomført). Vi får ikke kortnummeret ditt. Det håndteres av betalingsleverandøren.
+            `Når du handler hos oss, behandler vi navn, leveringsadresse, e-postadresse, telefonnummer, hva du har bestilt og informasjon om betalingen (for eksempel at den er gjennomført). Vi får ikke kortnummeret ditt. Det håndteres av betalingsleverandøren vår, Adyen.
 
 Når du skriver til oss, lagrer vi meldingen din og svaret vårt.`,
           ],
@@ -142,7 +148,7 @@ Når du skriver til oss, lagrer vi meldingen din og svaret vårt.`,
             "Hvem vi deler opplysningene med",
             `Vi deler bare det som er nødvendig, med:
 
-- betalingsleverandøren som gjennomfører betalingen i kassen
+- betalingsleverandøren Adyen, som gjennomfører betalingen med bankkort, Vipps, Google Pay og Apple Pay
 - transportører (Bring og PostNord), som får navn, adresse og kontaktinformasjon for å levere pakken
 - leverandøren av nettbutikk- og regnskapssystemet vårt (ReAI), som lagrer ordre- og regnskapsdata for oss
 - offentlige myndigheter når loven krever det
@@ -183,7 +189,7 @@ Mener du at vi behandler personopplysningene dine i strid med regelverket, kan d
             "2. Priser og betaling",
             `Alle priser er oppgitt i norske kroner. Fraktkostnaden kommer i tillegg og vises i kassen før du betaler.
 
-Tilgjengelige betalingsmåter vises i kassen. Betalingen gjennomføres når du bestiller. Vi tilbyr ikke delbetaling eller betaling mot faktura.`,
+Vi tar imot betaling med bankkort, Vipps, Google Pay og Apple Pay. Betalingen håndteres av Adyen og gjennomføres når du bestiller. Tilgjengelige betalingsmåter vises i kassen.`,
           ],
           [
             "3. Bestilling",

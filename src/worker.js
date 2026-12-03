@@ -1,4 +1,5 @@
 import { ReaiSiteClient } from "../packages/reai-site-client/client.mjs";
+import { renderCheckoutPage } from "./checkout-view.js";
 import { storeContent } from "./store-content.js";
 import { language, ui } from "./ui-copy.js";
 import {
@@ -1231,6 +1232,7 @@ export default {
     if (
       url.hostname.endsWith(".workers.dev") ||
       /^\/cart\/?$/.test(url.pathname) ||
+      url.pathname === "/checkout" ||
       url.pathname.startsWith("/checkout/") ||
       response.status !== 200
     ) {
@@ -1243,13 +1245,156 @@ export default {
   },
 };
 
+function checkoutDisabled(env) {
+  return (
+    String(env.CHECKOUT_ENABLED || "").trim().toLowerCase() === "false" ||
+    String(env.STOREFRONT_CHECKOUT_ENABLED || "").trim().toLowerCase() === "false"
+  );
+}
+
+async function handleMerchantCheckout(request, env, url, basePath) {
+  const api = url.pathname.match(
+    /^\/reai\/checkout\/([a-f0-9]{32})(?:\/(delivery-options|prepare-payment|change-country|address-suggestions))?$/,
+  );
+  const isCheckoutPage = /^\/checkout\/?$/.test(url.pathname);
+  const isCompletePage =
+    /^\/checkout\/complete\/?$/.test(url.pathname) && url.searchParams.has("checkout");
+  const isPage = isCheckoutPage || isCompletePage;
+  if (!api && !isPage) return null;
+
+  const headers = new Headers({
+    ...SECURITY_HEADERS,
+    "cache-control": "no-store",
+    "x-robots-tag": "noindex, nofollow",
+    "referrer-policy": "no-referrer",
+  });
+  const privateJson = (body, status = 200) => {
+    const h = new Headers(headers);
+    h.set("content-type", "application/json; charset=utf-8");
+    return new Response(JSON.stringify(body), { status, headers: h });
+  };
+
+  const id = api?.[1] || url.searchParams.get("checkout");
+  if (!id || !/^[a-f0-9]{32}$/.test(id)) {
+    return isPage
+      ? Response.redirect(new URL(`${basePath}/cart`, url.origin).href, 303)
+      : privateJson({ error: "Checkout not found." }, 404);
+  }
+  if (!env.REAI_API_BASE_URL || !env.REAI_SITE_CREDENTIAL) {
+    return privateJson({ error: "Store is not configured" }, 503);
+  }
+
+  try {
+    const baseUrl = new URL(env.REAI_API_BASE_URL);
+    if (!["http:", "https:"].includes(baseUrl.protocol)) {
+      throw new Error("Invalid API URL");
+    }
+    const client = new ReaiSiteClient({
+      baseUrl: baseUrl.href,
+      token: env.REAI_SITE_CREDENTIAL,
+      timeoutMs: 15_000,
+    });
+
+    let result;
+    if (["GET", "HEAD"].includes(request.method) && !api?.[2]) {
+      result = await client.checkoutDetails(id);
+    } else if (api?.[2] === "address-suggestions" && request.method === "GET") {
+      if (request.headers.get("Sec-Fetch-Site") === "cross-site") {
+        return privateJson({ error: "Invalid request origin." }, 403);
+      }
+      const query = url.searchParams.get("query") || "";
+      if (query.length > 254) {
+        return privateJson({ error: "Address query too long." }, 400);
+      }
+      result = await client.checkoutAddressSuggestions(
+        id,
+        query,
+        url.searchParams.get("countryCode") || "NO",
+      );
+    } else if (api && ["PATCH", "POST"].includes(request.method)) {
+      if (checkoutDisabled(env)) {
+        return privateJson({ error: "Checkout is not enabled" }, 403);
+      }
+      if (
+        request.headers.get("Origin") !== url.origin ||
+        request.headers.get("Sec-Fetch-Site") === "cross-site"
+      ) {
+        return privateJson({ error: "Invalid request origin." }, 403);
+      }
+      const body = await boundedJson(request, 8_192);
+      if (!body || typeof body !== "object") {
+        return privateJson({ error: "Invalid JSON." }, 400);
+      }
+      if (request.method === "PATCH" && !api[2]) {
+        result = await client.updateCheckout(id, body);
+      } else if (request.method === "POST" && api[2] === "delivery-options") {
+        result = await client.checkoutDeliveryOptions(id, body);
+      } else if (request.method === "POST" && api[2] === "change-country") {
+        const rawKey = request.headers.get("Idempotency-Key");
+        if (rawKey !== null && !IDEMPOTENCY_KEY.test(rawKey)) {
+          return privateJson({ error: "Invalid Idempotency-Key" }, 400);
+        }
+        result = await client.changeCheckoutCountry(
+          id,
+          body,
+          rawKey || crypto.randomUUID(),
+        );
+      } else if (request.method === "POST" && api[2] === "prepare-payment") {
+        result = await client.prepareCheckoutPayment(id, body);
+      } else {
+        return privateJson({ error: "Method not allowed." }, 405);
+      }
+    } else {
+      return privateJson({ error: "Method not allowed." }, 405);
+    }
+
+    const upstream = result.response;
+    if (!upstream.ok) {
+      headers.set(
+        "content-type",
+        upstream.headers.get("content-type") || "application/json; charset=utf-8",
+      );
+      return new Response(request.method === "HEAD" ? null : upstream.body, {
+        status: upstream.status,
+        headers,
+      });
+    }
+
+    const details = await upstream.json();
+    if (!isPage) {
+      headers.set("content-type", "application/json; charset=utf-8");
+      return new Response(
+        request.method === "HEAD" ? null : JSON.stringify(details),
+        { status: upstream.status, headers },
+      );
+    }
+
+    headers.set("content-type", "text/html; charset=utf-8");
+    return new Response(
+      request.method === "HEAD"
+        ? null
+        : renderCheckoutPage(details, { completed: isCompletePage, basePath }),
+      { headers },
+    );
+  } catch (error) {
+    console.error("Merchant checkout request failed", error);
+    return isPage
+      ? new Response("Kassen er midlertidig utilgjengelig. Prøv igjen om et øyeblikk.", {
+          status: 503,
+          headers: { ...Object.fromEntries(headers), "content-type": "text/plain; charset=utf-8" },
+        })
+      : privateJson({ error: "Checkout is temporarily unavailable." }, 503);
+  }
+}
+
 async function handle(request, env, url, ctx) {
   const config = env.STOREFRONT_CONTENT || storeContent;
   const basePath = env.STOREFRONT_BASE_PATH || "";
   if (
     request.method !== "GET" &&
     request.method !== "HEAD" &&
-    request.method !== "POST"
+    request.method !== "POST" &&
+    request.method !== "PATCH"
   )
     return new Response("Method not allowed", {
       status: 405,
@@ -1260,6 +1405,8 @@ async function handle(request, env, url, ctx) {
     [
       "/styles.css",
       "/store.js",
+      "/checkout.css",
+      "/checkout.js",
       "/storefront-mark.svg",
       "/storefront-hero.avif",
       "/tezzy-logo.png",
@@ -1267,6 +1414,10 @@ async function handle(request, env, url, ctx) {
     ].includes(url.pathname)
   )
     return env.ASSETS.fetch(request);
+  const merchantCheckoutResponse = await handleMerchantCheckout(request, env, url, basePath);
+  if (merchantCheckoutResponse) return merchantCheckoutResponse;
+  if (request.method === "PATCH")
+    return json({ error: "Method not allowed" }, 405);
   if (request.method !== "POST" && url.pathname === "/health") {
     return json({
       ok: true,
@@ -1278,7 +1429,7 @@ async function handle(request, env, url, ctx) {
     return new Response(
       disallowAll
         ? "User-agent: *\nDisallow: /\n"
-        : `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /checkout/\nDisallow: /reai/\nDisallow: /catalog.json\nSitemap: ${url.origin}${basePath}/sitemap.xml\n`,
+        : `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /checkout\nDisallow: /checkout/\nDisallow: /reai/\nDisallow: /catalog.json\nSitemap: ${url.origin}${basePath}/sitemap.xml\n`,
       {
         headers: {
           ...SECURITY_HEADERS,
@@ -1616,23 +1767,29 @@ async function handle(request, env, url, ctx) {
         returnTarget.searchParams.set("market", context.market);
         returnTarget.searchParams.set("locale", context.locale);
       }
+      const merchantCheckoutUrl = new URL(`${basePath}/checkout`, url.origin).href;
       try {
         const session = await delivery(
           client.createCheckoutSession(
             {
               lines,
               returnUrl: returnTarget.href,
+              merchantCheckoutUrl,
             },
             context,
             idempotencyKey,
           ),
         );
         const destination = new URL(session.checkoutUrl);
-        if (
-          destination.origin !== baseUrl.origin ||
-          destination.protocol !== baseUrl.protocol ||
-          !/^\/checkout\/session\/[^/]+$/.test(destination.pathname)
-        )
+        const validMerchant =
+          destination.origin === url.origin &&
+          destination.pathname === `${basePath}/checkout` &&
+          /^[a-f0-9]{32}$/.test(destination.searchParams.get("checkout") || "");
+        const validHosted =
+          destination.origin === baseUrl.origin &&
+          destination.protocol === baseUrl.protocol &&
+          /^\/checkout\/session\/[^/]+$/.test(destination.pathname);
+        if (!validMerchant && !validHosted)
           throw new Error("Invalid checkout destination");
         return json({ checkoutUrl: destination.href });
       } catch (error) {
