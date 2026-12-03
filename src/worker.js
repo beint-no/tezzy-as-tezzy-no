@@ -659,13 +659,45 @@ function productPage(site, store, product, requestedVariant) {
     ? `<section class="product-section"><div class="section-heading"><h2>${category ? escapeHtml(t.moreFromCategory.replace("{name}", category.collection.title)) : t.moreProducts}</h2>${category ? `<a class="text-link" href="/collections/${encodeURIComponent(category.collection.handle)}">${t.viewCategory} ↗</a>` : ""}</div><div class="product-grid">${related.map((p) => card(p, store)).join("")}</div></section>`
     : "";
   const initialImage = Math.max(colourImageIndex(galleryImages, selected), 0);
+  // One row of clickable boxes per option (colour, size, ...). The select
+  // below stays the source of truth and the fallback without JavaScript.
+  const optionNames = [
+    ...new Set(
+      variants.flatMap((variant) =>
+        (variant.options || []).map((option) => option.name),
+      ),
+    ),
+  ];
+  const optionValue = (variant, name) =>
+    variant?.options?.find((option) => option.name === name)?.value ?? "";
+  const pickers =
+    variants.length > 1 && optionNames.length
+      ? `<div class="option-pickers" data-option-pickers hidden>${optionNames
+          .map((name, index) => {
+            const values = [
+              ...new Set(
+                variants
+                  .map((variant) => optionValue(variant, name))
+                  .filter(Boolean),
+              ),
+            ];
+            const current = optionValue(selected, name);
+            return `<fieldset class="option-picker"><legend>${escapeHtml(name)}: <span data-option-current>${escapeHtml(current)}</span></legend><div class="option-values">${values
+              .map(
+                (value) =>
+                  `<label class="option-value"><input type="radio" name="option-${index}" value="${escapeHtml(value)}"${value === current ? " checked" : ""}${soldOut ? " disabled" : ""}><span>${escapeHtml(value)}</span></label>`,
+              )
+              .join("")}</div></fieldset>`;
+          })
+          .join("")}</div>`
+      : "";
   const options = variants
     .map((variant) => {
       const label =
         variant.options
           ?.map((option) => `${option.name}: ${option.value}`)
           .join(" · ") || t.standard;
-      return `<option value="${escapeHtml(variant.id)}" data-price="${escapeHtml(price(variant.price, store.currency, store.locale))}" data-reference="${Number(variant.compareAtPrice) > Number(variant.price) ? escapeHtml(price(variant.compareAtPrice, store.currency, store.locale)) : ""}" data-sku="${escapeHtml(variant.sku || "")}" data-out-of-stock="${Boolean(variant.outOfStock)}"${galleryImages.length > 1 && colourImageIndex(galleryImages, variant) >= 0 ? ` data-image-index="${colourImageIndex(galleryImages, variant)}"` : ""}${variant.id === selected?.id ? " selected" : ""}${variant.outOfStock ? " disabled" : ""}>${escapeHtml(label)} · ${escapeHtml(price(variant.price, store.currency, store.locale))}${variant.outOfStock ? ` · ${t.outOfStock}` : ""}</option>`;
+      return `<option value="${escapeHtml(variant.id)}" data-price="${escapeHtml(price(variant.price, store.currency, store.locale))}" data-reference="${Number(variant.compareAtPrice) > Number(variant.price) ? escapeHtml(price(variant.compareAtPrice, store.currency, store.locale)) : ""}" data-sku="${escapeHtml(variant.sku || "")}" data-out-of-stock="${Boolean(variant.outOfStock)}" data-values="${escapeHtml(JSON.stringify(optionNames.map((name) => optionValue(variant, name))))}"${galleryImages.length > 1 && colourImageIndex(galleryImages, variant) >= 0 ? ` data-image-index="${colourImageIndex(galleryImages, variant)}"` : ""}${variant.id === selected?.id ? " selected" : ""}${variant.outOfStock ? " disabled" : ""}>${escapeHtml(label)} · ${escapeHtml(price(variant.price, store.currency, store.locale))}${variant.outOfStock ? ` · ${t.outOfStock}` : ""}</option>`;
     })
     .join("");
   const unavailable = variants.filter((variant) => variant.outOfStock);
@@ -701,7 +733,7 @@ function productPage(site, store, product, requestedVariant) {
         <h1>${escapeHtml(product.title)}</h1><p class="detail-price" data-variant-price>${escapeHtml(price(selected?.price, store.currency, store.locale))}${Number(selected?.compareAtPrice) > Number(selected?.price) ? ` <s>${escapeHtml(price(selected.compareAtPrice, store.currency, store.locale))}</s>` : ""}</p><p class="variant-sku" data-variant-sku>${selected?.sku ? `SKU: ${escapeHtml(selected.sku)}` : ""}</p>
         ${
           options
-            ? `<form data-add-to-cart><label for="variant">${t.options}</label><select id="variant" name="variantId" required${soldOut ? " disabled" : ""}>${options}</select>
+            ? `<form data-add-to-cart>${pickers}<div class="variant-select" data-variant-select-wrap><label for="variant">${t.options}</label><select id="variant" name="variantId" required${soldOut ? " disabled" : ""}>${options}</select></div>
           <label for="quantity">${t.quantity}</label><input id="quantity" name="quantity" type="number" min="1" max="20" value="1" required>
           <button class="button" type="submit"${soldOut ? " disabled" : ""}>${soldOut ? t.outOfStock : t.addToCart}</button><p data-add-message role="status"></p></form>`
             : ""

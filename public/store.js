@@ -291,6 +291,61 @@ variantSelect?.addEventListener("change", () => {
   const index = variantSelect.selectedOptions[0]?.dataset.imageIndex;
   if (index !== undefined) showGalleryImage(galleryButtons[Number(index)]);
 });
+// Clickable option boxes. Choosing a value selects the variant that keeps as
+// many of the other choices as possible, preferring variants in stock.
+const optionPickers = document.querySelector("[data-option-pickers]");
+if (optionPickers && variantSelect) {
+  const variantOptions = [...variantSelect.options];
+  const valuesOf = (option) => {
+    try {
+      return JSON.parse(option?.dataset.values || "[]");
+    } catch {
+      return [];
+    }
+  };
+  const fieldsets = [...optionPickers.querySelectorAll("fieldset")];
+  const syncPickers = () => {
+    const current = valuesOf(variantSelect.selectedOptions[0]);
+    fieldsets.forEach((fieldset, index) => {
+      fieldset.querySelector("[data-option-current]").textContent =
+        current[index] ?? "";
+      fieldset.querySelectorAll("input").forEach((input) => {
+        input.checked = input.value === current[index];
+        const match = variantOptions.find((option) =>
+          valuesOf(option).every((value, other) =>
+            other === index ? value === input.value : value === current[other],
+          ),
+        );
+        input
+          .closest("label")
+          .classList.toggle(
+            "is-unavailable",
+            !match || match.dataset.outOfStock === "true",
+          );
+      });
+    });
+  };
+  optionPickers.addEventListener("change", (event) => {
+    const index = fieldsets.indexOf(event.target.closest("fieldset"));
+    const wanted = fieldsets.map(
+      (fieldset) => fieldset.querySelector("input:checked")?.value ?? "",
+    );
+    const score = (option) =>
+      valuesOf(option).filter((value, other) => value === wanted[other])
+        .length + (option.dataset.outOfStock === "true" ? 0 : 0.5);
+    const best = variantOptions
+      .filter((option) => valuesOf(option)[index] === wanted[index])
+      .sort((a, b) => score(b) - score(a))[0];
+    if (best) {
+      variantSelect.value = best.value;
+      variantSelect.dispatchEvent(new Event("change"));
+    }
+  });
+  variantSelect.addEventListener("change", syncPickers);
+  optionPickers.hidden = false;
+  document.querySelector("[data-variant-select-wrap]").hidden = true;
+  syncPickers();
+}
 const cartRoot = document.querySelector("[data-cart-items]");
 const checkoutButton = document.querySelector("[data-start-checkout]");
 const checkoutError = document.querySelector("[data-checkout-error]");
