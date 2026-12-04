@@ -49,7 +49,7 @@ export const storeContent = {
       text: "Vi deler nyheter, gode tilbud og giveaways på sosiale medier. Følg med så du ikke går glipp av noe.",
     },
     tagline: "Ny norsk nettbutikk · Følg med, vi har så vidt begynt",
-    heroEyebrow: "Norsk nettbutikk",
+    heroEyebrow: "",
     heroTitle: "Ting som er verdt pengene.",
     heroDescription:
       "Vi selger bare det vi selv ville kjøpt – så du kan trygt lukke de femti andre fanene.",
