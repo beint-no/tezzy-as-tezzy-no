@@ -771,6 +771,61 @@ function productCategory(store, product) {
   return matches[0] || null;
 }
 
+// Device models a product is for, normalised ("iphone 18 pro max"). An
+// accessory lists them in a "Modell"/"Model" option ("iPhone 18 Pro / 17 Pro");
+// otherwise the title is the model, without storage size.
+function productModels(product) {
+  const values = new Set();
+  for (const variant of product.variants || []) {
+    for (const option of variant.options || []) {
+      if (/^(modell|model)$/i.test(option.name || "")) values.add(option.value || "");
+    }
+  }
+  const sources = values.size ? [...values] : [product.title || ""];
+  const models = new Set();
+  for (const source of sources) {
+    const parts = source.split("/").map((part) => part.trim()).filter(Boolean);
+    const first = parts[0] || "";
+    const brand = first.split(/\s+/)[0] || "";
+    const series = first.match(/^(.*?\d+[a-z]*)\b/i)?.[1] || brand;
+    for (const part of parts) {
+      // "17 Pro" borrows the brand, "Pro Max" borrows brand and number.
+      let full = part;
+      if (part !== first && !part.toLowerCase().startsWith(`${brand.toLowerCase()} `)) {
+        full = /^\d/.test(part) ? `${brand} ${part}` : `${series} ${part}`;
+      }
+      const key = full
+        .toLowerCase()
+        .replace(/\b\d+\s*(gb|tb)\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (/\d/.test(key)) models.add(key);
+    }
+  }
+  return models;
+}
+
+// Products for the same device model in another category, such as the
+// phone and its cases. Empty when nothing matches.
+function matchingProducts(store, product) {
+  const models = productModels(product);
+  if (!models.size) return [];
+  const own = new Set(
+    (store.collections || [])
+      .filter((collection) => (collection.products || []).some((entry) => entry.id === product.id))
+      .map((collection) => collection.handle),
+  );
+  return (store.products || []).filter((other) => {
+    if (other.id === product.id) return false;
+    const shared = (store.collections || []).some(
+      (collection) => own.has(collection.handle) && (collection.products || []).some((entry) => entry.id === other.id),
+    );
+    if (shared) return false;
+    for (const model of productModels(other)) if (models.has(model)) return true;
+    return false;
+  }).slice(0, 8);
+}
+
 function productPage(site, store, product, requestedVariant) {
   const config = store.content || storeContent;
   const t = ui(store.locale);
@@ -787,6 +842,10 @@ function productPage(site, store, product, requestedVariant) {
   const related = category
     ? category.products.slice(0, 12)
     : (store.products || []).filter((p) => p.id !== product.id).slice(0, 4);
+  const matches = matchingProducts(store, product);
+  const matchSection = matches.length
+    ? `<section class="product-section"><div class="section-heading"><h2>${t.fitsWith}</h2></div><div class="product-grid">${matches.map((p) => card(p, store)).join("")}</div></section>`
+    : "";
   const relatedSection = related.length
     ? `<section class="product-section"><div class="section-heading"><h2>${category ? escapeHtml(t.moreFromCategory.replace("{name}", category.collection.title)) : t.moreProducts}</h2>${category ? `<a class="text-link" href="/collections/${encodeURIComponent(category.collection.handle)}">${t.viewCategory} ↗</a>` : ""}</div><div class="product-grid">${related.map((p) => card(p, store)).join("")}</div></section>`
     : "";
@@ -872,7 +931,7 @@ function productPage(site, store, product, requestedVariant) {
         }${notification}
         ${descriptionHtml(product)}
       </div>
-    </div>${relatedSection}
+    </div>${matchSection}${relatedSection}
   </section>`,
     200,
     {
@@ -2011,7 +2070,11 @@ async function handle(request, env, url, ctx) {
         const related = (store.products || [])
           .filter((entry) => entry.id !== product.id)
           .slice(0, 4);
-        await loadAvailability(client, [product, ...related], context);
+        await loadAvailability(
+          client,
+          [product, ...related, ...matchingProducts(store, product)],
+          context,
+        );
         return productPage(
           site,
           store,
