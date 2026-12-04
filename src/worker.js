@@ -684,6 +684,16 @@ function allProductsPage(site, store, availability = null) {
   );
 }
 
+// Extra box under a category's heading, from store-content categoryNotes.
+function categoryNote(store, handle) {
+  const note = (store.content || storeContent)[language(store.locale)]?.categoryNotes?.[handle];
+  if (!note?.text) return "";
+  const link = note.link && /^\/[^/]/.test(note.link) && note.linkText
+    ? `<a class="button" href="${escapeHtml(note.link)}">${escapeHtml(note.linkText)} <span aria-hidden="true">→</span></a>`
+    : "";
+  return `<aside class="category-note">${note.heading ? `<h2>${escapeHtml(note.heading)}</h2>` : ""}<p>${escapeHtml(note.text)}</p>${link}</aside>`;
+}
+
 function collectionPage(site, store, collection, products, availability = null) {
   const t = ui(store.locale);
   store.metaDescription = collection.seoDescription || collection.description;
@@ -695,6 +705,7 @@ function collectionPage(site, store, collection, products, availability = null) 
     <a class="breadcrumb" href="/collections">← ${t.collections}</a>
     <header class="category-hero"><span class="eyebrow">${t.collection}</span>
     <h1>${escapeHtml(collection.title)}</h1>${descriptionHtml(collection)}</header>
+    ${categoryNote(store, collection.handle)}
     ${catalogGrid(products, store, availability)}
   </section>`,
     200,
