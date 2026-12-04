@@ -45,7 +45,7 @@ export const storeContent = {
   },
   nb: {
     social: {
-      heading: "Følg oss for giveaways",
+      heading: "Følg oss gjerne på sosiale medier!",
       text: "Vi deler nyheter, gode tilbud og giveaways på sosiale medier. Følg med så du ikke går glipp av noe.",
     },
     tagline: "Ny norsk nettbutikk · Følg med, vi har så vidt begynt",
