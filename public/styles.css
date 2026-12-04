@@ -1070,3 +1070,6 @@ body, .site-header { background: var(--page-bg); }
 .category-note { display: grid; gap: .8rem; justify-items: start; margin: -0.5rem 0 2rem; padding: clamp(1.3rem, 3vw, 2rem); border: 1px solid var(--tone-line); border-left: 4px solid var(--navy); border-radius: 18px; background: #fff; }
 .category-note h2 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 1.6rem); letter-spacing: -.02em; }
 .category-note p { max-width: 70ch; margin: 0; color: #3b3b45; line-height: 1.6; }
+
+/* Home page shows four category tiles: one row on wide screens. */
+@media (min-width: 901px) { .collection-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
