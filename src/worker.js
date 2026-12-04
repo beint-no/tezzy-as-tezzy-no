@@ -490,7 +490,7 @@ function home(site, store) {
     .slice(0, 4)
     .map((collection, index) => collectionTile(collection, index, store))
     .join("");
-  const products = frontPageMix(store, 8);
+  const products = frontPageMix(store, 9);
   const heroOnly = config.heroCollections || [];
   const featured = heroProduct(store, config.heroSkipCollections || [], heroOnly);
   const featuredTone = heroOnly.map((handle) => toneClass(store, handle)).find(Boolean) || "";
@@ -2026,7 +2026,7 @@ async function handle(request, env, url, ctx) {
     if (url.pathname === "/") {
       await loadAvailability(
         client,
-        (store.products || []).slice(0, 8),
+        store.products || [],
         context,
       );
       return home(site, store);
