@@ -463,9 +463,11 @@ function home(site, store) {
     .map((collection, index) => collectionTile(collection, index, store))
     .join("");
   const products = frontPageMix(store, 8);
-  const featured = heroProduct(store, config.heroSkipCollections || []);
+  const heroOnly = config.heroCollections || [];
+  const featured = heroProduct(store, config.heroSkipCollections || [], heroOnly);
+  const featuredTone = heroOnly.map((handle) => toneClass(store, handle)).find(Boolean) || "";
   const featuredCard = featured
-    ? `<a class="intro-showcase" href="/products/${encodeURIComponent(featured.handle)}" aria-label="${escapeHtml(featured.title)}">
+    ? `<a class="intro-showcase${featuredTone}" href="/products/${encodeURIComponent(featured.handle)}" aria-label="${escapeHtml(featured.title)}">
         <div class="intro-showcase-media">${picture(featured, { eager: true, sizes: "(max-width: 900px) 80vw, 360px" })}</div>
         <div class="intro-showcase-meta"><span>${escapeHtml(featured.brand || site?.name || "Tezzy")}</span><strong>${escapeHtml(featured.title)}</strong><span>${escapeHtml(productPrice(featured, store))}</span></div>
       </a>`
@@ -525,7 +527,12 @@ function shuffled(items) {
 
 // A different product with a picture on each render (pages are cached for a
 // minute), skipping the listed collections when anything else is available.
-function heroProduct(store, skipHandles) {
+function heroProduct(store, skipHandles, onlyHandles = []) {
+  const only = new Set(
+    (store.collections || [])
+      .filter((collection) => onlyHandles.includes(collection.handle))
+      .flatMap((collection) => (collection.products || []).map((entry) => entry.id)),
+  );
   const skipped = new Set(
     (store.collections || [])
       .filter((collection) => skipHandles.includes(collection.handle))
@@ -534,7 +541,9 @@ function heroProduct(store, skipHandles) {
   const pictured = (store.products || []).filter(
     (product) => hasImage(product) && !/demo/i.test(product.title || ""),
   );
-  const preferred = pictured.filter((product) => !skipped.has(product.id));
+  const preferred = pictured.filter(
+    (product) => !skipped.has(product.id) && (!only.size || only.has(product.id)),
+  );
   const pool = preferred.length ? preferred : pictured;
   return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 }
