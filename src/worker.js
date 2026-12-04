@@ -487,7 +487,7 @@ function home(site, store) {
   const t = ui(store.locale);
   const content = config[language(store.locale)];
   const collectionLinks = (store.collections || [])
-    .slice(0, 3)
+    .slice(0, 4)
     .map((collection, index) => collectionTile(collection, index, store))
     .join("");
   const products = frontPageMix(store, 8);
