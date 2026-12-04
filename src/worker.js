@@ -580,7 +580,13 @@ function frontPageMix(store, limit) {
 function collectionImage(collection, store) {
   const own = imageUrl(collection.imageUrl);
   if (own) return { src: own, fromProduct: false };
-  for (const { handle } of collection.products || []) {
+  // store-content tileProducts can pick which product pictures the tile.
+  const chosen = (store.content || storeContent).tileProducts?.[collection.handle];
+  const entries = collection.products || [];
+  const ordered = chosen
+    ? [...entries.filter((entry) => entry.handle === chosen), ...entries.filter((entry) => entry.handle !== chosen)]
+    : entries;
+  for (const { handle } of ordered) {
     const product = (store.products || []).find((item) => item.handle === handle);
     const src = imageUrl(product?.images?.[0]?.url);
     if (src) return { src, fromProduct: true };

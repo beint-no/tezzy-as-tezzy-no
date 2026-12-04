@@ -21,6 +21,11 @@ export const storeContent = {
   // Colour per category (collection handle → tone in public/styles.css:
   // blue, violet, peach, mint or rose). Used on the category tile, the
   // category page. Products share one standard colour.
+  // Product (handle) whose first image pictures a category tile. Falls back
+  // to the category's first product with an image.
+  tileProducts: {
+    tilbehor: "andersson-lader-140w-4-porter",
+  },
   categoryTones: {
     mobil: "blue",
     smartklokker: "violet",
