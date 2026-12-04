@@ -44,6 +44,16 @@ export const storeContent = {
     lyd: "rose",
   },
   nb: {
+    // Extra box on a category page (by collection handle), under the
+    // category description. link is a local path.
+    categoryNotes: {
+      mobil: {
+        heading: "Finner du ikke telefonen du leter etter?",
+        text: "Vi skaffer også telefoner som ikke selges i Norge, på forhåndsbestilling. Det gjelder kinesiske modeller som Huawei Pura, Honor Robot Phone, OnePlus 16 osv., og globale versjoner med større batteri, som Oppo Find X10 Pro, Honor Magic 9 Pro Max osv. Kinesiske versjoner kan mangle Google-tjenester og norsk språk, så vi forteller deg alltid hva som gjelder før du bestiller.",
+        linkText: "Ta kontakt for en uforpliktende prat",
+        link: "/pages/contact",
+      },
+    },
     social: {
       heading: "Følg oss gjerne på sosiale medier!",
       text: "Vi deler nyheter, gode tilbud og giveaways på sosiale medier. Følg med så du ikke går glipp av noe.",
