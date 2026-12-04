@@ -21,13 +21,20 @@ export const storeContent = {
   // When set, the home page picture is only taken from these collections
   // (and its frame takes the first one's colour).
   heroCollections: ["mobil"],
-  // Colour per category (collection handle → tone in public/styles.css:
-  // blue, violet, peach, mint or rose). Used on the category tile, the
-  // category page. Products share one standard colour.
   // Product (handle) whose first image pictures a category tile. Falls back
   // to the category's first product with an image.
   tileProducts: {
     tilbehor: "andersson-lader-140w-4-porter",
+  },
+  // Colour per category (collection handle → tone in public/styles.css:
+  // blue, violet, peach, mint or rose). Used on the category tile and the
+  // category page. Products share one standard colour.
+  // Social profiles shown above the footer (tiktok, instagram, facebook).
+  // Heading and text are per language (social in nb/en below).
+  socialLinks: {
+    tiktok: "https://www.tiktok.com/@tezzy.no",
+    instagram: "https://www.instagram.com/tezzy.no/",
+    facebook: "https://www.facebook.com/profile.php?id=61595466566345",
   },
   categoryTones: {
     mobil: "blue",
@@ -37,6 +44,10 @@ export const storeContent = {
     lyd: "rose",
   },
   nb: {
+    social: {
+      heading: "Følg oss for giveaways",
+      text: "Vi deler nyheter, gode tilbud og giveaways på sosiale medier. Følg med så du ikke går glipp av noe.",
+    },
     tagline: "Ny norsk nettbutikk · Følg med, vi har så vidt begynt",
     heroEyebrow: "Norsk nettbutikk",
     heroTitle: "Ting som er verdt pengene.",
@@ -285,6 +296,10 @@ Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). For
     },
   },
   en: {
+    social: {
+      heading: "Follow us for giveaways",
+      text: "We share news, good deals and giveaways on social media.",
+    },
     tagline: "Browse the range and find what you need.",
     heroEyebrow: "Welcome to the store",
     heroTitle: "Explore our range.",
