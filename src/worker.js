@@ -163,6 +163,13 @@ function card(product, store) {
   </article>`;
 }
 
+// The category's colour (store-content categoryTones) as a " tone-…" class,
+// or "" when the category has none.
+function toneClass(store, handle) {
+  const tone = (store.content || storeContent).categoryTones?.[handle];
+  return /^[a-z-]+$/.test(tone || "") ? ` tone-${tone}` : "";
+}
+
 function newsletter(site, store) {
   const config = store.content || storeContent;
   if (config.newsletterEnabled === false || !site) return "";
@@ -286,6 +293,7 @@ function page(site, store, title, body, status = 200, options = {}) {
     jsonLd = "",
     includeCatalogFilters = false,
     includeCatalogContext = false,
+    tone = "",
   } = options;
   const config = store.content || storeContent;
   const resolvedLocale = store?.locale || "nb";
@@ -406,11 +414,11 @@ function page(site, store, title, body, status = 200, options = {}) {
   <link rel="icon" href="/storefront-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body data-store-base="${escapeHtml(store.basePath || "")}" data-store-market="${escapeHtml(store.marketHandle || "")}" data-store-locale="${escapeHtml(store.locale || "")}">
+<body${tone ? ` class="${escapeHtml(tone.trim())}"` : ""} data-store-base="${escapeHtml(store.basePath || "")}" data-store-market="${escapeHtml(store.marketHandle || "")}" data-store-locale="${escapeHtml(store.locale || "")}">
   <a class="skip-link" href="#main">${t.skip}</a>
   <div class="announcement">${escapeHtml(content.tagline)}</div>
   <header class="site-header shell">
-    <div class="header-start"><button type="button" class="menu-button" data-open-menu aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>${t.menu}</span></button>${wordmark}</div><div class="header-actions">${languageMenu}<a class="cart-link" data-open-cart href="/cart" aria-haspopup="dialog">${t.cart} <span data-cart-count>0</span></a></div>
+    <div class="header-start"><button type="button" class="menu-button" data-open-menu aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>${t.menu}</span></button>${wordmark}</div><div class="header-actions">${languageMenu}<a class="cart-link" data-open-cart href="/cart" aria-haspopup="dialog"><svg class="cart-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="cart-label">${t.cart}</span> <span data-cart-count>0</span></a></div>
   </header>
   <main id="main">${body}</main>
   ${newsletter(site, store)}
@@ -587,7 +595,7 @@ function collectionTile(collection, index, store) {
       ? " has-product-image"
       : " has-image"
     : "";
-  return `<a class="collection-tile collection-tile-${(index % 3) + 1}${imageClass}" href="/collections/${encodeURIComponent(collection.handle)}">
+  return `<a class="collection-tile collection-tile-${(index % 3) + 1}${imageClass}${toneClass(store, collection.handle)}" href="/collections/${encodeURIComponent(collection.handle)}">
     ${image ? `<img src="${escapeHtml(image.src)}" alt="" width="800" height="600" loading="lazy" decoding="async">` : ""}<strong>${escapeHtml(collection.title)}</strong><span aria-hidden="true">↗</span>
   </a>`;
 }
@@ -641,14 +649,16 @@ function collectionPage(site, store, collection, products, availability = null) 
     store,
     collection.seoTitle || collection.title,
     `<section class="shell inner-page">
-    <a class="breadcrumb" href="/collections">← ${t.collections}</a><span class="eyebrow">${t.collection}</span>
-    <h1>${escapeHtml(collection.title)}</h1>${descriptionHtml(collection)}
+    <a class="breadcrumb" href="/collections">← ${t.collections}</a>
+    <header class="category-hero"><span class="eyebrow">${t.collection}</span>
+    <h1>${escapeHtml(collection.title)}</h1>${descriptionHtml(collection)}</header>
     ${catalogGrid(products, store, availability)}
   </section>`,
     200,
     {
       includeCatalogFilters: true,
       ogImage: imageUrl(collection.imageUrl),
+      tone: toneClass(store, collection.handle),
     },
   );
 }

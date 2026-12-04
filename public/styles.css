@@ -991,3 +991,60 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .option-value.is-unavailable span { position: relative; overflow: hidden; border-color: #e2e2e8; background: #f6f6f8; color: #9a9aa6; }
 .option-value.is-unavailable span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1px), #b4b4bf calc(50% - 1px), #b4b4bf calc(50% + 1px), transparent calc(50% + 1px)); pointer-events: none; }
 .option-value input:disabled + span { cursor: not-allowed; opacity: .55; }
+
+/* Colours: navy frame (value strip, buttons, footer) with pastel accents,
+   and one colour per category. The announcement bar, header and the
+   "Ting som er verdt pengene" card keep their own colours. */
+:root {
+  --navy: #0b1f4b;
+  --navy-soft: #c9d3ec;
+  --tone-bg: #f6f7fa;
+  --tone-soft: #f6f7fa;
+  --tone-line: #ececf2;
+  --tone-ink: #034ea2;
+}
+.tone-blue { --tone-bg: #e6f0ff; --tone-soft: #f2f7ff; --tone-line: #c7dbfb; --tone-ink: #0c3a78; }
+.tone-violet { --tone-bg: #f1e6ff; --tone-soft: #f8f2ff; --tone-line: #dcc8f7; --tone-ink: #4b2380; }
+.tone-peach { --tone-bg: #ffe9e2; --tone-soft: #fff4f0; --tone-line: #f8cdbf; --tone-ink: #8a3216; }
+.tone-mint { --tone-bg: #e1f5ee; --tone-soft: #f0faf6; --tone-line: #b8e6d4; --tone-ink: #085041; }
+.tone-rose { --tone-bg: #fde3f7; --tone-soft: #fef1fb; --tone-line: #f5c2ea; --tone-ink: #7a1f6e; }
+
+.button, .catalog-mobile-dialog [data-filter-apply], .index-view button[aria-pressed="true"], .catalog-filters [data-filter-count]:not(:empty) { background: var(--navy); }
+.button:hover { background: #034ea2; }
+.button-secondary { background: #fff; color: var(--navy); }
+.newsletter-consent input, .catalog-filters input[type="checkbox"] { accent-color: var(--navy); }
+
+.value-strip { margin-top: 1rem; padding: 1.35rem 1.6rem; border: 0; border-radius: 18px; background: var(--navy); color: #fff; }
+.value-strip > div { border-right-color: rgb(255 255 255 / 16%); }
+.value-strip span, .value-strip a { color: var(--navy-soft); }
+.value-strip a:hover { color: #fff8b5; }
+
+.collection-tile.has-product-image, .collection-tile:not(.has-image):not(.has-product-image) { background: var(--tone-bg); border-color: var(--tone-line); }
+.collection-tile.has-product-image strong, .collection-tile > span:last-child { color: var(--tone-ink); }
+
+/* Page background: a soft version of the announcement bar's
+   yellow-peach-pink gradient. Products sit on white. */
+:root { --page-bg: linear-gradient(135deg, #fffbe0, #fff0ec 50%, #fdeafd) fixed; }
+body, .site-header { background: var(--page-bg); }
+.product-image, .detail-image { background: #fff; border-color: #f1dbe9; }
+.product-card:hover .product-image { border-color: #e9a6df; }
+
+.category-hero { margin-bottom: 1.5rem; padding: clamp(1.6rem, 4vw, 2.8rem); border: 1px solid var(--tone-line); border-radius: 24px; background: var(--tone-bg); }
+.category-hero .eyebrow { color: var(--tone-ink); }
+.category-hero h1 { max-width: 16ch; margin: .8rem 0 1rem; font-size: clamp(2.8rem, 6vw, 5.5rem); line-height: 1; }
+.category-hero > :last-child { margin-bottom: 0; }
+.inner-page > .breadcrumb + .category-hero { margin-top: -2rem; }
+
+.newsletter { margin-bottom: clamp(2.5rem, 5vw, 4rem); padding: clamp(1.8rem, 4vw, 3rem); border: 0; border-radius: 24px; background: #fde3f7; }
+.newsletter p { color: #5b2a52; }
+
+.site-footer { background: var(--navy); color: #fff; }
+.footer-grid h2 { color: #fff8b5; }
+.footer-brand p, .footer-bottom { color: var(--navy-soft); }
+.footer-bottom { border-top-color: rgb(255 255 255 / 16%); }
+.footer-grid a:hover, .footer-bottom a:hover { color: #f9a8f8; }
+.footer-brand .wordmark-logo img { filter: brightness(0) invert(1); }
+
+/* Cart icon beside the Handlekurv label in the header. */
+.cart-link { display: inline-flex; align-items: center; gap: .45rem; }
+.cart-icon { flex: none; }

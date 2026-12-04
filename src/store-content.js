@@ -18,6 +18,16 @@ export const storeContent = {
   // The home page picture rotates between products, but never from these
   // collections, so a cable or charger does not stand in for the store.
   heroSkipCollections: ["tilbehor"],
+  // Colour per category (collection handle → tone in public/styles.css:
+  // blue, violet, peach, mint or rose). Used on the category tile, the
+  // category page. Products share one standard colour.
+  categoryTones: {
+    mobil: "blue",
+    smartklokker: "violet",
+    tilbehor: "peach",
+    "data-pc": "mint",
+    lyd: "rose",
+  },
   nb: {
     tagline: "Ny norsk nettbutikk · Følg med, vi har så vidt begynt",
     heroEyebrow: "Norsk nettbutikk",
