@@ -1048,3 +1048,8 @@ body, .site-header { background: var(--page-bg); }
 /* Cart icon beside the Handlekurv label in the header. */
 .cart-link { display: inline-flex; align-items: center; gap: .45rem; }
 .cart-icon { flex: none; }
+
+/* Category tiles: the product photo blends into the tile colour (white
+   becomes the tone) and sits below the title so they never overlap. */
+.collection-tile.has-product-image { min-height: 320px; }
+.collection-tile.has-product-image img { mix-blend-mode: multiply; top: 4.5rem; width: 50%; height: calc(100% - 8rem); }
