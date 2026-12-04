@@ -177,6 +177,33 @@ function newsletter(site, store) {
   return `<section class="shell newsletter" aria-labelledby="newsletter-title"><div><h2 id="newsletter-title">${t.newsletterTitle}</h2><p>${t.newsletterText}</p></div><form data-newsletter><label for="newsletter-email">${t.email}</label><div class="newsletter-fields"><input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="${t.emailPlaceholder}"><button class="button" type="submit">${t.subscribe}</button></div><label class="newsletter-consent"><input type="checkbox" name="consent" required><span>${t.newsletterConsent} ${escapeHtml(config.legalName || site.name)}. <a href="/policies/privacy">${t.privacy}</a></span></label><label class="newsletter-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p data-newsletter-status role="status"></p></form></section>`;
 }
 
+const socialIcons = {
+  tiktok: {
+    label: "TikTok",
+    path: "M16.6 3c.3 2.2 1.7 3.8 4 4v3.1c-1.5.1-2.8-.4-4-1.2v6.3c0 3.6-2.6 5.8-5.6 5.8a5.6 5.6 0 0 1-1-11.1v3.2a2.5 2.5 0 1 0 1.8 2.4V3h4.8Z",
+  },
+  instagram: {
+    label: "Instagram",
+    path: "M7.5 2.5h9a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5h-9a5 5 0 0 1-5-5v-9a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-9a3 3 0 0 0-3-3h-9ZM12 7.3a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4Zm0 2a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Zm5-3.1a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z",
+  },
+  facebook: {
+    label: "Facebook",
+    path: "M13.5 21.5v-8h2.7l.4-3.2h-3.1V8.3c0-.9.3-1.5 1.6-1.5h1.6V4a22 22 0 0 0-2.4-.1c-2.4 0-4 1.4-4 4.1v2.3H7.6v3.2h2.7v8h3.2Z",
+  },
+};
+
+// "Follow us" band above the footer, from store-content socialLinks.
+function socialBand(store) {
+  const config = store.content || storeContent;
+  const copy = config[language(store.locale)]?.social;
+  const links = Object.entries(config.socialLinks || {})
+    .filter(([name, url]) => socialIcons[name] && /^https:\/\//.test(url || ""))
+    .map(([name, url]) => `<a class="social-link" href="${escapeHtml(url)}" target="_blank" rel="noopener external"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="${socialIcons[name].path}" fill="currentColor" fill-rule="evenodd"/></svg><span>${socialIcons[name].label}</span></a>`)
+    .join("");
+  if (!links || !copy) return "";
+  return `<section class="shell social-band" aria-labelledby="social-title"><div><h2 id="social-title">${escapeHtml(copy.heading)}</h2><p>${escapeHtml(copy.text)}</p></div><div class="social-links">${links}</div></section>`;
+}
+
 function cartContents(store) {
   const t = ui(store.locale);
   return `<div data-cart-items><p>${t.loadingCart}</p></div><p data-cart-total class="cart-total"></p><button class="button" type="button" data-start-checkout disabled>${t.checkout}</button><p data-checkout-error role="alert" tabindex="-1" hidden></p><p class="cart-note">${t.cartNote}</p>`;
@@ -422,6 +449,7 @@ function page(site, store, title, body, status = 200, options = {}) {
   </header>
   <main id="main">${body}</main>
   ${newsletter(site, store)}
+  ${socialBand(store)}
   <footer class="site-footer"><div class="shell footer-grid">
     <div class="footer-brand">${wordmark}<p>${escapeHtml(content.aboutIntro)}</p></div>
     <div><h2>${t.shop}</h2><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a>${footerCollections}<a href="/cart">${t.yourCart}</a></div>
