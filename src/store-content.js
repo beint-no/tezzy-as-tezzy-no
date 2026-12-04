@@ -18,6 +18,9 @@ export const storeContent = {
   // The home page picture rotates between products, but never from these
   // collections, so a cable or charger does not stand in for the store.
   heroSkipCollections: ["tilbehor"],
+  // When set, the home page picture is only taken from these collections
+  // (and its frame takes the first one's colour).
+  heroCollections: ["mobil"],
   // Colour per category (collection handle → tone in public/styles.css:
   // blue, violet, peach, mint or rose). Used on the category tile, the
   // category page. Products share one standard colour.

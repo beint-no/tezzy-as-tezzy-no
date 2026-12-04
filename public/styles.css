@@ -1053,3 +1053,7 @@ body, .site-header { background: var(--page-bg); }
    becomes the tone) and sits below the title so they never overlap. */
 .collection-tile.has-product-image { min-height: 320px; }
 .collection-tile.has-product-image img { mix-blend-mode: multiply; top: 4.5rem; width: 50%; height: calc(100% - 8rem); }
+
+/* Home page picture: the phone photo blends into its category colour. */
+.intro-showcase[class*="tone-"] .intro-showcase-media { background: var(--tone-bg); }
+.intro-showcase[class*="tone-"] .intro-showcase-media img { mix-blend-mode: multiply; }
