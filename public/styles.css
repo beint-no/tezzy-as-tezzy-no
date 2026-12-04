@@ -1073,3 +1073,9 @@ body, .site-header { background: var(--page-bg); }
 
 /* Home page shows four category tiles: one row on wide screens. */
 @media (min-width: 901px) { .collection-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Home page: 9 products fill 3x3 on desktop; on two columns the ninth would
+   stand alone, so it is hidden there. */
+@media (max-width: 900px) {
+  #products .product-grid > :nth-child(9) { display: none; }
+}
