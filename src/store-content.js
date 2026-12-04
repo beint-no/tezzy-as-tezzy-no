@@ -24,7 +24,7 @@ export const storeContent = {
   // Product (handle) whose first image pictures a category tile. Falls back
   // to the category's first product with an image.
   tileProducts: {
-    tilbehor: "andersson-lader-140w-4-porter",
+    tilbehor: "samsung-trio-lader-65w-3-porter",
   },
   // Colour per category (collection handle → tone in public/styles.css:
   // blue, violet, peach, mint or rose). Used on the category tile and the
