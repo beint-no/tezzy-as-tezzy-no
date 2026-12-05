@@ -1102,3 +1102,7 @@ body, .site-header { background: var(--page-bg); }
 @media (max-width: 900px) {
   .site-header .header-search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
 }
+
+/* Full product name under the description (see withFullNameNote). */
+.rich-description .full-name { margin-top: 1.6rem; padding-top: .9rem; border-top: 1px solid #e6e6eb; color: #6b6b76; font-size: .85rem; line-height: 1.5; }
+.rich-description .full-name span { display: block; margin-bottom: .15rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
