@@ -4,6 +4,7 @@ import {
   facetCounts,
   readFilterState,
   writeFilterState,
+  shownView,
 } from "./catalog-filter-data.js";
 const root = document.querySelector("[data-catalog]");
 if (root) {
@@ -153,7 +154,7 @@ if (root) {
     for (const button of root.querySelectorAll("[data-catalog-view]"))
       button.setAttribute(
         "aria-pressed",
-        String(button.dataset.catalogView === state.view),
+        String(button.dataset.catalogView === shownView(state)),
       );
   }
   function url(mode) {
@@ -335,8 +336,14 @@ if (root) {
         ordered.sort((a, b) =>
           state.sort === "asc" ? price(a) - price(b) : price(b) - price(a),
         );
+      // Searching: phones and PCs first, accessories last (see searchRank).
+      else if (state.query)
+        ordered.sort(
+          (a, b) =>
+            Number(a.dataset.searchRank ?? 1) - Number(b.dataset.searchRank ?? 1),
+        );
       grid.append(...ordered);
-      grid.classList.toggle("list-view", state.view === "list");
+      grid.classList.toggle("list-view", shownView(state) === "list");
     }
     chips();
     root.dispatchEvent(new Event("reai:catalog-render", { bubbles: true }));

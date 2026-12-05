@@ -170,8 +170,17 @@ export function readFilterState(params, facets) {
     sort: ["asc", "desc"].includes(params.get("sort"))
       ? params.get("sort")
       : "featured",
-    view: params.get("view") === "list" ? "list" : "grid",
+    view: ["list", "grid"].includes(params.get("view"))
+      ? params.get("view")
+      : "auto",
   };
+}
+
+// Search results show as a list (with each product's key points) unless the
+// shopper picked a view; browsing without a search shows the grid.
+export function shownView(state) {
+  if (state.view === "list" || state.view === "grid") return state.view;
+  return state.query ? "list" : "grid";
 }
 
 export function writeFilterState(params, state) {
@@ -186,7 +195,8 @@ export function writeFilterState(params, state) {
   if (state.max != null) params.set("max", String(state.max));
   if (state.available) params.set("available", "1");
   if (state.sort !== "featured") params.set("sort", state.sort);
-  if (state.view !== "grid") params.set("view", state.view);
+  if (state.view === "list" || state.view === "grid")
+    params.set("view", state.view);
   for (const [key, values] of Object.entries(state.selected))
     for (const value of values) params.append(`f.${key}`, value);
   return params;

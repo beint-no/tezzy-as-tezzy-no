@@ -173,6 +173,32 @@ function picture(
   return `<img class="${className}" src="${escapeHtml(src)}"${dimensions}${responsive} alt="${escapeHtml(first.alt || product.title)}" ${loading}>`;
 }
 
+// The first few bullet points of a product's description, shown on product
+// cards in the catalog's list view (search results) for a quick overview.
+// The description is sanitized HTML, so stripping its tags leaves safe text.
+function keyPoints(product, max = 4) {
+  const list = (product.descriptionHtml || "").match(/<ul[^>]*>([\s\S]*?)<\/ul>/i)?.[1] || "";
+  const points = [...list.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)]
+    .map((match) => match[1].replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, max);
+  return points.length
+    ? `<ul class="card-points">${points.map((point) => `<li>${point}</li>`).join("")}</ul>`
+    : "";
+}
+
+// Search results list phones and PCs first, then watches and the rest, and
+// accessories last, so "iPhone 18 Pro" shows the phone above its cases.
+const SEARCH_RANK = { mobil: 0, "data-pc": 0, tilbehor: 2 };
+function searchRank(store, product) {
+  const ranks = (store.collections || [])
+    .filter((collection) =>
+      (collection.products || []).some((entry) => entry.id === product.id),
+    )
+    .map((collection) => SEARCH_RANK[collection.handle] ?? 1);
+  return ranks.length ? Math.min(...ranks) : 1;
+}
+
 function card(product, store) {
   const href = `/products/${encodeURIComponent(product.handle)}`;
   const t = ui(store.locale);
@@ -198,9 +224,10 @@ function card(product, store) {
     Number(cheapest?.compareAtPrice) > Number(cheapest?.price)
       ? ` <s class="reference-price">${escapeHtml(price(cheapest.compareAtPrice, store.currency, store.locale))}</s>`
       : "";
-  return `<article class="product-card" data-product-id="${escapeHtml(product.id)}">
+  return `<article class="product-card" data-product-id="${escapeHtml(product.id)}" data-search-rank="${searchRank(store, product)}">
     <a class="product-image" href="${href}" aria-label="${escapeHtml(product.title)}">${picture(product)}</a>
     <div class="product-meta"><h3><a href="${href}">${escapeHtml(product.title)}</a></h3><span data-product-price>${escapeHtml(productPrice(product, store))}${reference}</span></div>
+    ${keyPoints(product)}
     <div class="product-actions">${action || `<a class="text-link" href="${href}">${t.viewProduct} <span aria-hidden="true">↗</span></a>`}</div>
   </article>`;
 }
