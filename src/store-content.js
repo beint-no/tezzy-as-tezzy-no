@@ -60,7 +60,7 @@ export const storeContent = {
     },
     tagline: "Ny norsk nettbutikk · Følg med, vi har så vidt begynt",
     heroEyebrow: "",
-    heroTitle: "Ting som er verdt pengene.",
+    heroTitle: "Ting som er verdt pengene",
     heroDescription:
       "Vi selger bare det vi selv ville kjøpt – så du kan trygt lukke de femti andre fanene.",
     aboutIntro:
@@ -312,7 +312,7 @@ Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). For
     },
     tagline: "Browse the range and find what you need.",
     heroEyebrow: "Welcome to the store",
-    heroTitle: "Explore our range.",
+    heroTitle: "Explore our range",
     heroDescription:
       "Browse products and prices, choose an option, and order online.",
     aboutIntro: "Explore our range. Get in touch if you need help choosing.",
