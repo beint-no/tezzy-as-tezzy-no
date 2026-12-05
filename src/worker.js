@@ -503,7 +503,8 @@ function page(site, store, title, body, status = 200, options = {}) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="${escapeHtml(description)}">
+  <meta name="description" content="${escapeHtml(description)}">${(store.content || storeContent).googleSiteVerification ? `
+  <meta name="google-site-verification" content="${escapeHtml((store.content || storeContent).googleSiteVerification)}">` : ""}
   <meta name="theme-color" content="#ffffff">
   <title>${escapeHtml(pageTitle)}</title>
   ${seoHead}
