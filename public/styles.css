@@ -1086,3 +1086,7 @@ body, .site-header { background: var(--page-bg); }
 .stock-in { background: #e5f6ea; color: #17663a; }
 .stock-remote { background: #fff1d6; color: #8a4b00; }
 .stock-out { background: #fde7e7; color: #a12727; }
+
+/* "Fortsett å handle" in the cart drawer. */
+.cart-drawer [data-continue-shopping] { margin-top: .75rem; background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+.cart-drawer [data-continue-shopping]:hover { background: #f2f4fa; }
