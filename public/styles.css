@@ -1106,3 +1106,17 @@ body, .site-header { background: var(--page-bg); }
 /* Full product name under the description (see withFullNameNote). */
 .rich-description .full-name { margin-top: 1.6rem; padding-top: .9rem; border-top: 1px solid #e6e6eb; color: #6b6b76; font-size: .85rem; line-height: 1.5; }
 .rich-description .full-name span { display: block; margin-bottom: .15rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Key points from the description on product cards; shown only in the
+   catalog's list view, which search results use by default. */
+.card-points { display: none; }
+.list-view .product-image { grid-row: 1 / 4; }
+.list-view .card-points { grid-column: 2; display: grid; gap: .3rem; margin: .1rem 0 .4rem; padding: 0; list-style: none; color: #3b3b45; font-size: .9rem; line-height: 1.4; }
+.list-view .card-points li { position: relative; padding-left: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.list-view .card-points li::before { content: "•"; position: absolute; left: 0; color: var(--navy); font-weight: 700; }
+@media (min-width: 901px) {
+  .list-view .product-card { grid-template-columns: 170px 1fr; gap: 0 1.5rem; padding-bottom: 1.25rem; }
+}
+@media (max-width: 900px) {
+  .list-view .card-points li:nth-child(n + 4) { display: none; }
+}
