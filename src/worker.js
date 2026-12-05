@@ -59,6 +59,34 @@ function escapeXml(value) {
   return escapeHtml(value).replaceAll("&#39;", "&apos;");
 }
 
+// A product on remote stock carries this sentence in its description
+// ("Varen er på fjernlager. Lengre leveringstid kan forekomme.").
+const remoteStockLine =
+  /(<p>\s*(<em>)?\s*)?Varen er på fjernlager\.?(\s*Lengre leveringstid kan forekomme\.?)?(\s*(<\/em>)?\s*<\/p>)?/i;
+
+function onRemoteStock(product) {
+  return remoteStockLine.test(product.descriptionHtml || product.description || "");
+}
+
+// The product without the remote-stock sentence, which the stock badge shows.
+function withoutRemoteStockLine(product) {
+  return {
+    ...product,
+    descriptionHtml: product.descriptionHtml?.replace(remoteStockLine, ""),
+    description: product.description?.replace(remoteStockLine, "").trim(),
+  };
+}
+
+// "På lager", "På fjernlager" or "Utsolgt" above the description.
+function stockBadge(product, soldOut, t) {
+  const [kind, text] = soldOut
+    ? ["out", t.outOfStock]
+    : onRemoteStock(product)
+      ? ["remote", t.remoteStock]
+      : ["in", t.inStock];
+  return `<p class="stock-badge stock-${kind}"><span aria-hidden="true"></span>${escapeHtml(text)}</p>`;
+}
+
 function descriptionHtml(item) {
   if (item.descriptionHtml)
     return `<div class="rich-description">${item.descriptionHtml}</div>`;
@@ -929,7 +957,8 @@ function productPage(site, store, product, requestedVariant) {
           <button class="button" type="submit"${soldOut ? " disabled" : ""}>${soldOut ? t.outOfStock : t.addToCart}</button><p data-add-message role="status"></p></form>`
             : ""
         }${notification}
-        ${descriptionHtml(product)}
+        ${stockBadge(product, soldOut, t)}
+        ${descriptionHtml(withoutRemoteStockLine(product))}
       </div>
     </div>${matchSection}${relatedSection}
   </section>`,
