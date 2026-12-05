@@ -954,7 +954,7 @@ function productPage(site, store, product, requestedVariant) {
         ${
           options
             ? `<form data-add-to-cart>${pickers}<div class="variant-select" data-variant-select-wrap><label for="variant">${t.options}</label><select id="variant" name="variantId" required${soldOut ? " disabled" : ""}>${options}</select></div>
-          <label for="quantity">${t.quantity}</label><input id="quantity" name="quantity" type="number" min="1" max="20" value="1" required>
+          <input type="hidden" name="quantity" value="1">
           <button class="button" type="submit"${soldOut ? " disabled" : ""}>${soldOut ? t.outOfStock : t.addToCart}</button><p data-add-message role="status"></p></form>`
             : ""
         }${notification}
