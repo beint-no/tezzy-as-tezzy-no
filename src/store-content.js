@@ -98,6 +98,10 @@ export const storeContent = {
             "Skriv til {contact} eller ring {phone}. Oppgi gjerne ordrenummeret hvis spørsmålet gjelder en bestilling.",
           ],
           [
+            "Ikke hørt fra oss? Sjekk søppelposten",
+            "E-postene våre har en lei vane med å gå seg vill og havne i søppelposten, midt mellom prinser som vil dele formuen sin og iPhoner du visstnok har vunnet. Har du ikke hørt fra oss etter en stund, ta en titt der. Merk oss gjerne som «ikke søppelpost», så finner vi veien neste gang.",
+          ],
+          [
             "Levering og retur",
             "Du finner mer informasjon om levering og retur på sidene under.",
           ],
@@ -140,6 +144,10 @@ Oppgi leveringsadressen i kassen for å se tilgjengelige hentesteder, leveringsm
           [
             "Kan jeg endre eller returnere en ordre?",
             "Kontakt {contact} så snart som mulig. Se retursiden for mer informasjon.",
+          ],
+          [
+            "Jeg har ikke fått e-post fra dere?",
+            "Sjekk søppelposten. Ordrebekreftelser og svar fra oss sniker seg innimellom inn der, og vi tar det ikke personlig. Merk e-posten som «ikke søppelpost», så havner vi i innboksen neste gang. Finner du oss ikke der heller, skriv til {contact}.",
           ],
         ],
       },
@@ -345,6 +353,10 @@ Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). For
             "Email {contact} or call {phone}. Include your order number if your question concerns an order.",
           ],
           [
+            "Haven't heard from us? Check your spam folder",
+            "Our emails have a bad habit of getting lost and ending up in spam, somewhere between princes eager to share their fortune and iPhones you have apparently won. If you haven't heard from us after a while, take a look there. Marking us as “not spam” helps us find our way next time.",
+          ],
+          [
             "Delivery and returns",
             "You can find more information about delivery and returns on the pages below.",
           ],
@@ -381,6 +393,10 @@ Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). For
           [
             "Can I change or return an order?",
             "Contact {contact} as soon as possible. See the returns page for more information.",
+          ],
+          [
+            "I haven't received an email from you?",
+            "Check your spam folder. Order confirmations and replies from us sometimes sneak in there, and we try not to take it personally. Mark the email as “not spam” so we land in your inbox next time. Still can't find us? Email {contact}.",
           ],
         ],
       },
