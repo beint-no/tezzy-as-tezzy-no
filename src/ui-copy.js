@@ -65,7 +65,7 @@ const copy = {
     thankYou: "Din bestilling",
     orderCompleteHeading: "Se etter ordrebekreftelsen.",
     orderCompleteText:
-      "Når bestillingen er bekreftet, mottar du en ordrebekreftelse på e-post. Denne siden alene bekrefter ikke betaling. Kontakt oss hvis du er usikker før du bestiller på nytt.",
+      "Når bestillingen er bekreftet, mottar du en ordrebekreftelse på e-post. Finner du den ikke, sjekk søppelposten – den liker å gjemme seg der. Denne siden alene bekrefter ikke betaling. Kontakt oss hvis du er usikker før du bestiller på nytt.",
     continueToStore: "Fortsett å handle",
     business: "Registrert virksomhet",
     organizationNumber: "Organisasjonsnummer",
@@ -166,7 +166,7 @@ const copy = {
     thankYou: "Your order",
     orderCompleteHeading: "Look for your order confirmation.",
     orderCompleteText:
-      "Once your order is confirmed, you receive an email confirmation. This page alone does not confirm payment. Contact us if you are unsure before placing another order.",
+      "Once your order is confirmed, you receive an email confirmation. Can't find it? Check your spam folder – it likes to hide there. This page alone does not confirm payment. Contact us if you are unsure before placing another order.",
     continueToStore: "Continue shopping",
     business: "Registered business",
     organizationNumber: "Registration number",
