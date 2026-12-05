@@ -12,6 +12,9 @@ export const storeContent = {
   withdrawalFormUrl: "/angrerettskjema.pdf",
   // Logo shown in the header and footer instead of the store name.
   logo: { src: "/tezzy-logo.png", width: 494, height: 240 },
+  // Google Search Console ownership check for https://tezzy.no/ (HTML tag
+  // method). Keep it: removing it makes Google drop the verification.
+  googleSiteVerification: "flVPW0QArPY7wtvFJc_00vWURFVTyYvUHdxqP6ZLuDY",
   newsletterEnabled: true,
   // Enable only after configuring the merchant's ReAI back-in-stock flow.
   stockNotificationsEnabled: false,
