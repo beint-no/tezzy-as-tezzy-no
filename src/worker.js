@@ -889,8 +889,9 @@ function productPage(site, store, product, requestedVariant) {
   ];
   const optionValue = (variant, name) =>
     variant?.options?.find((option) => option.name === name)?.value ?? "";
+  // Shown even when there is only one choice, so every product looks alike.
   const pickers =
-    variants.length > 1 && optionNames.length
+    variants.length && optionNames.length
       ? `<div class="option-pickers" data-option-pickers hidden>${optionNames
           .map((name, index) => {
             const values = [
