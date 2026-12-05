@@ -98,7 +98,9 @@ export function catalogFacets(products, locale = "nb") {
 
 export function matchingVariants(product, state = {}, statuses = new Map()) {
   const query = normalize(state.query);
-  const base = [product.title, product.description, product.brand, product.productType, product.category?.name];
+  // Search names, brand, type, category, SKU and options, not the description,
+  // so "iphone" finds iPhones and iPhone cases, not chargers that mention it.
+  const base = [product.title, product.brand, product.productType, product.category?.name];
   return product.variants.filter((variant) => {
     const search = normalize([
       ...base, variant.sku,
