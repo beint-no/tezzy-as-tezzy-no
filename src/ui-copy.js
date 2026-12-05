@@ -86,8 +86,8 @@ const copy = {
     stockConsent:
       "Send meg én e-post når denne varianten er tilgjengelig. Dette melder meg ikke på nyhetsbrevet.",
     notifyMe: "Varsle meg",
-    newsletterTitle: "Få nyheter fra butikken.",
-    newsletterText: "Meld deg på for produktnyheter og tilbud.",
+    newsletterTitle: "Nyhetsbrev uten spam",
+    newsletterText: "Vi sender bare e-post når vi faktisk har noe å si: nye produkter, lanseringer og tilbud som er verdt det. Ingen «SISTE SJANSE!!!» tre ganger i uka. Innboksen din er trygg hos oss.",
     email: "E-post",
     emailPlaceholder: "din@epost.no",
     subscribe: "Meld meg på",
@@ -187,8 +187,8 @@ const copy = {
     stockConsent:
       "Send me one email when this option is available. This does not subscribe me to the newsletter.",
     notifyMe: "Notify me",
-    newsletterTitle: "News from the store.",
-    newsletterText: "Subscribe for product news and offers.",
+    newsletterTitle: "A newsletter without the spam",
+    newsletterText: "We only email when we actually have something to say: new products, launches and offers worth your time. No “LAST CHANCE!!!” three times a week. Your inbox is safe with us.",
     email: "Email",
     emailPlaceholder: "you@example.com",
     subscribe: "Subscribe",
