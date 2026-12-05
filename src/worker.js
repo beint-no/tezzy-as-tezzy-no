@@ -77,6 +77,20 @@ function withoutRemoteStockLine(product) {
   };
 }
 
+// A "Fullt produktnavn: …" paragraph in a description is shown apart, in
+// small grey text under a line, so short titles can keep the full name.
+const fullNameLine = /(?:<br\s*\/?>\s*)*<p>\s*(Fullt produktnavn|Full product name):\s*([^<]*)<\/p>/i;
+function withFullNameNote(product) {
+  if (!product.descriptionHtml) return product;
+  return {
+    ...product,
+    descriptionHtml: product.descriptionHtml.replace(
+      fullNameLine,
+      (_, label, name) => `<p class="full-name"><span>${label}</span> ${name.trim()}</p>`,
+    ),
+  };
+}
+
 // "På lager", "På fjernlager" or "Utsolgt" above the description.
 function stockBadge(product, soldOut, t) {
   const [kind, text] = soldOut
@@ -959,7 +973,7 @@ function productPage(site, store, product, requestedVariant) {
             : ""
         }${notification}
         ${stockBadge(product, soldOut, t)}
-        ${descriptionHtml(withoutRemoteStockLine(product))}
+        ${descriptionHtml(withFullNameNote(withoutRemoteStockLine(product)))}
       </div>
     </div>${matchSection}${relatedSection}
   </section>`,
