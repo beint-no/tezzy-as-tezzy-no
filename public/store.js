@@ -61,6 +61,12 @@ for (const key of ["market", "locale"]) {
     document.body.dataset[key === "market" ? "storeMarket" : "storeLocale"];
   if (value) context.set(key, value);
 }
+// Keep market and language when searching from the header.
+for (const form of document.querySelectorAll(".header-search")) {
+  for (const [name, value] of context) {
+    form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
+  }
+}
 const route = (path) =>
   `${document.body.dataset.storeBase || ""}${path}${context.size ? "?" + context : ""}`;
 const money = (amount, formatContext) =>
