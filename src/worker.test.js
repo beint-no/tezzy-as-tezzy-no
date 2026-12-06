@@ -1099,3 +1099,42 @@ test("renders Tezzy merchant-domain checkout, proxies updates, and verifies comp
   assert.equal(missingIdRes.status, 303);
   assert.equal(missingIdRes.headers.get("location"), "https://store.example/cart");
 });
+
+test("shows the campaign button and home block only while the campaign collection has products", async (context) => {
+  const withCampaign = (products, base) => {
+    const data = {
+      ...store,
+      collections: [
+        ...store.collections,
+        { id: "c9", handle: "kampanje", title: "Kampanje", description: "Ukens tilbud", products },
+      ],
+    };
+    context.mock.method(globalThis, "fetch", async (input) =>
+      Response.json(
+        String(input).endsWith("/site/v1/site")
+          ? site
+          : String(input).includes("/commerce/availability?")
+            ? { variants: [] }
+            : data,
+      ),
+    );
+    return { REAI_API_BASE_URL: base, REAI_SITE_CREDENTIAL: "private-token" };
+  };
+
+  const active = withCampaign([{ id: "p1" }], "https://campaign-on.example.test");
+  const home = await (await worker.fetch(new Request("https://store.example/"), active)).text();
+  assert.match(home, /class="campaign-link" href="\/collections\/kampanje[?"]/);
+  assert.match(home, /class="shell campaign-section"/);
+  assert.match(home, /Ukens tilbud/);
+  const listing = await (await worker.fetch(new Request("https://store.example/collections"), active)).text();
+  assert.doesNotMatch(listing.replace(/<header[\s\S]*?<\/header>/, ""), /\/collections\/kampanje/);
+  const page = await worker.fetch(new Request("https://store.example/collections/kampanje"), active);
+  assert.equal(page.status, 200);
+  context.mock.restoreAll();
+
+  const empty = withCampaign([], "https://campaign-off.example.test");
+  const quiet = await (await worker.fetch(new Request("https://store.example/"), empty)).text();
+  assert.doesNotMatch(quiet, /campaign-link|campaign-section/);
+  const missing = await worker.fetch(new Request("https://store.example/collections/kampanje"), empty);
+  assert.equal(missing.status, 404);
+});

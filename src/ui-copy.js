@@ -29,6 +29,8 @@ const copy = {
     discoverProducts: "Se produktene",
     collectionEyebrow: "01 / Utforsk",
     exploreCollections: "Se alle kategorier",
+    campaignHeading: "Gode tilbud akkurat nå",
+    campaignSeeAll: "Se kampanjen",
     productsEyebrow: "Kategorier",
     ourProducts: "Våre produkter",
     emptyProducts:
@@ -132,6 +134,8 @@ const copy = {
     discoverProducts: "Explore products",
     collectionEyebrow: "01 / Browse",
     exploreCollections: "Explore collections",
+    campaignHeading: "Great deals right now",
+    campaignSeeAll: "See the campaign",
     productsEyebrow: "Catalog",
     ourProducts: "Our products",
     emptyProducts: "No products have been published yet. Check back soon.",

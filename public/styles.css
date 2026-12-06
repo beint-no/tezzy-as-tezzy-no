@@ -1127,3 +1127,26 @@ body, .site-header { background: var(--page-bg); }
   .site-header.footer-in-view:not(:focus-within):not(:has([open])) { transform: translateY(-100%); pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
+
+/* Campaign: header button and home-page block, shown only while the
+   campaign collection has products (worker splitCampaign). */
+.campaign-link { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .95rem; border-radius: 999px; background: #f9a8f8; color: var(--navy); font-size: .85rem; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 10px rgb(249 168 248 / 45%); }
+.campaign-link:hover { background: #fff8b5; }
+.campaign-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #e0218a; animation: campaign-pulse 1.8s ease-in-out infinite; }
+@keyframes campaign-pulse { 50% { opacity: .35; transform: scale(.75); } }
+.campaign-section { margin-top: 1rem; padding: clamp(1.25rem, 3vw, 2rem); border-radius: 22px; background: var(--navy); color: #fff; }
+.campaign-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.campaign-eyebrow { display: inline-block; margin-bottom: .45rem; padding: .25rem .7rem; border-radius: 999px; background: #f9a8f8; color: var(--navy); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.campaign-heading h2 { margin: 0; color: #fff8b5; font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.2; }
+.campaign-all { color: #f9a8f8; font-weight: 700; white-space: nowrap; }
+.campaign-all:hover { color: #fff8b5; }
+.campaign-row { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: minmax(220px, 260px); gap: 0 1rem; overflow-x: auto; padding-bottom: .5rem; scroll-snap-type: x mandatory; }
+.campaign-row .product-card { scroll-snap-align: start; padding: .75rem; border-radius: 16px; background: #fff; color: #111114; }
+@media (max-width: 700px) {
+  .campaign-link { padding: .45rem .75rem; font-size: .8rem; }
+  .header-actions:has(.campaign-link) .cart-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-header .wordmark-logo img { flex: none; max-width: none; }
+  .campaign-heading { flex-direction: column; align-items: start; }
+  .campaign-row { grid-auto-columns: 72%; }
+}
+@media (prefers-reduced-motion: reduce) { .campaign-dot { animation: none; } }
