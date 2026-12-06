@@ -568,7 +568,7 @@ function page(site, store, title, body, status = 200, options = {}) {
   <a class="skip-link" href="#main">${t.skip}</a>
   <div class="announcement">${escapeHtml(content.tagline)}</div>
   <header class="site-header shell">
-    <div class="header-start"><button type="button" class="menu-button" data-open-menu aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>${t.menu}</span></button>${wordmark}</div><form class="header-search" action="/collections/all" method="get" role="search"><label class="visually-hidden" for="header-search-input">${t.searchLabel}</label><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="header-search-input" type="search" name="q" placeholder="${t.searchPlaceholder}" autocomplete="off" enterkeyhint="search"><button type="submit">${t.searchButton}</button></form><div class="header-actions">${languageMenu}<a class="cart-link" data-open-cart href="/cart" aria-haspopup="dialog"><svg class="cart-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="cart-label">${t.cart}</span> <span data-cart-count>0</span></a></div>
+    <div class="header-start"><button type="button" class="menu-button" data-open-menu aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>${t.menu}</span></button>${wordmark}</div><form class="header-search" action="/collections/all" method="get" role="search"><label class="visually-hidden" for="header-search-input">${t.searchLabel}</label><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="header-search-input" type="search" name="q" placeholder="${t.searchPlaceholder}" autocomplete="off" enterkeyhint="search"><button type="submit">${t.searchButton}</button></form><div class="header-actions">${campaignLink(store)}${languageMenu}<a class="cart-link" data-open-cart href="/cart" aria-haspopup="dialog"><svg class="cart-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="cart-label">${t.cart}</span> <span data-cart-count>0</span></a></div>
   </header>
   <main id="main">${body}</main>
   ${newsletter(site, store)}
@@ -652,6 +652,7 @@ function home(site, store) {
         ${featuredCard}
       </div>
     </section>
+    ${campaignSection(store)}
     <section class="shell value-strip" aria-label="${isEn ? "Store highlights" : "Fordeler"}">
       <div><strong>${isEn ? "Delivery across Norway" : "Levering over hele Norge"}</strong><span>${isEn ? "Shipping options shown at checkout" : "Fraktalternativer og pris vises i kassen"}</span></div>
       <div><strong>${isEn ? "Norwegian customer support" : "Norsk kundeservice"}</strong><a href="/pages/contact">${escapeHtml(config.contactEmail || t.contact)}</a></div>
@@ -779,6 +780,41 @@ function collectionsPage(site, store) {
     <a class="text-link browse-all-link" href="/collections/all">${t.allProducts} ↗</a>
   </section>`,
   );
+}
+
+// Moves the campaign collection out of store.collections so it never shows in
+// the normal category lists, and exposes it as store.campaign while it has
+// products that are in the catalog.
+function splitCampaign(store) {
+  const handle = (store.content || storeContent).campaignCollection;
+  if (!handle) return store;
+  const all = store.collections || [];
+  const campaign = all.find((collection) => collection.handle === handle);
+  store.collections = all.filter((collection) => collection !== campaign);
+  store.campaign =
+    campaign && resolveCollectionProducts(store, campaign).length
+      ? campaign
+      : null;
+  return store;
+}
+
+function campaignLink(store) {
+  const campaign = store?.campaign;
+  return campaign
+    ? `<a class="campaign-link" href="/collections/${encodeURIComponent(campaign.handle)}"><span class="campaign-dot" aria-hidden="true"></span>${escapeHtml(campaign.title)}</a>`
+    : "";
+}
+
+function campaignSection(store) {
+  const campaign = store.campaign;
+  if (!campaign) return "";
+  const t = ui(store.locale);
+  const href = `/collections/${encodeURIComponent(campaign.handle)}`;
+  const products = resolveCollectionProducts(store, campaign);
+  return `<section class="shell campaign-section" aria-labelledby="campaign-heading">
+      <div class="campaign-heading"><div><span class="campaign-eyebrow">${escapeHtml(campaign.title)}</span><h2 id="campaign-heading">${campaign.description ? escapeHtml(campaign.description) : escapeHtml(t.campaignHeading)}</h2></div><a class="campaign-all" href="${href}">${escapeHtml(t.campaignSeeAll)} <span aria-hidden="true">→</span></a></div>
+      <div class="campaign-row">${products.map((product) => card(product, store)).join("")}</div>
+    </section>`;
 }
 
 function resolveCollectionProducts(store, collection) {
@@ -1970,6 +2006,7 @@ async function handle(request, env, url, ctx) {
           store.origin = url.origin;
           store.marketHandle = context.market;
           store.locale = store.locale || context.locale;
+          splitCampaign(store);
           return informationPage(site, store, infoSlug);
         }
       } catch (error) {
@@ -2130,6 +2167,7 @@ async function handle(request, env, url, ctx) {
     store.origin = url.origin;
     store.marketHandle = context.market;
     store.locale = store.locale || context.locale;
+    splitCampaign(store);
 
     if (url.pathname === "/sitemap.xml") {
       return new Response(sitemapXml(site, store), {
@@ -2177,9 +2215,9 @@ async function handle(request, env, url, ctx) {
     }
     const collectionHandle = routeHandle(url.pathname, "collections");
     if (collectionHandle !== null) {
-      const collection = store.collections?.find(
-        (entry) => entry.handle === collectionHandle,
-      );
+      const collection =
+        store.collections?.find((entry) => entry.handle === collectionHandle) ||
+        (store.campaign?.handle === collectionHandle ? store.campaign : null);
       if (collection) {
         const products = resolveCollectionProducts(store, collection);
         const { entries } = await loadAvailability(client, products, context);

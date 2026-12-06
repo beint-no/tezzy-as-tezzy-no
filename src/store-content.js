@@ -25,6 +25,9 @@ export const storeContent = {
     transitDays: [1, 3],
     returnDays: 14,
   },
+  // ReAI collection used for campaigns. It is kept out of the normal category
+  // lists and, while it has products, gets a header button and a home-page block.
+  campaignCollection: "kampanje",
   newsletterEnabled: true,
   // Enable only after configuring the merchant's ReAI back-in-stock flow.
   stockNotificationsEnabled: false,
