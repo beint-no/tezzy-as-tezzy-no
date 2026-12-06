@@ -330,7 +330,59 @@ function alternateLinks(site, store, pagePath) {
   ].join("\n  ");
 }
 
+function offerPolicyJsonLd(store) {
+  const policy = (store.content || storeContent).offerPolicies;
+  if (!policy?.country) return {};
+  const days = ([min, max]) => ({
+    "@type": "QuantitativeValue",
+    minValue: min,
+    maxValue: max,
+    unitCode: "DAY",
+  });
+  return {
+    ...(Number.isFinite(policy.shippingRate)
+      ? {
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingRate: {
+              "@type": "MonetaryAmount",
+              value: policy.shippingRate,
+              currency: store.currency,
+            },
+            shippingDestination: {
+              "@type": "DefinedRegion",
+              addressCountry: policy.country,
+            },
+            ...(policy.handlingDays && policy.transitDays
+              ? {
+                  deliveryTime: {
+                    "@type": "ShippingDeliveryTime",
+                    handlingTime: days(policy.handlingDays),
+                    transitTime: days(policy.transitDays),
+                  },
+                }
+              : {}),
+          },
+        }
+      : {}),
+    ...(Number.isFinite(policy.returnDays)
+      ? {
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: policy.country,
+            returnPolicyCategory:
+              "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: policy.returnDays,
+            returnMethod: "https://schema.org/ReturnByMail",
+            returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+          },
+        }
+      : {}),
+  };
+}
+
 function productJsonLd(site, store, product, canonicalUrl) {
+  const policies = offerPolicyJsonLd(store);
   const offers = (product.variants || [])
     .map((variant) => {
       const amount = Number(variant.price);
@@ -351,6 +403,7 @@ function productJsonLd(site, store, product, canonicalUrl) {
                 : "https://schema.org/InStock",
             }
           : {}),
+        ...policies,
       };
     })
     .filter(Boolean);

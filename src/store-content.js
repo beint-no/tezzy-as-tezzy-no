@@ -15,6 +15,16 @@ export const storeContent = {
   // Google Search Console ownership check for https://tezzy.no/ (HTML tag
   // method). Keep it: removing it makes Google drop the verification.
   googleSiteVerification: "flVPW0QArPY7wtvFJc_00vWURFVTyYvUHdxqP6ZLuDY",
+  // Shipping and returns in product structured data (Google merchant listings).
+  // Keep in step with the checkout's cheapest shipping price, the returns page
+  // and Google Merchant Center.
+  offerPolicies: {
+    country: "NO",
+    shippingRate: 99,
+    handlingDays: [1, 3],
+    transitDays: [1, 3],
+    returnDays: 14,
+  },
   newsletterEnabled: true,
   // Enable only after configuring the merchant's ReAI back-in-stock flow.
   stockNotificationsEnabled: false,
