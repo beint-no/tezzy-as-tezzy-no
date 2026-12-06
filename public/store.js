@@ -723,3 +723,12 @@ document
       }
     }),
   );
+
+// Mobile: slide the sticky header away once the footer is on screen.
+const siteHeader = document.querySelector(".site-header");
+const siteFooter = document.querySelector(".site-footer");
+if (siteHeader && siteFooter && "IntersectionObserver" in window) {
+  new IntersectionObserver(([entry]) => {
+    siteHeader.classList.toggle("footer-in-view", entry.isIntersecting);
+  }).observe(siteFooter);
+}
