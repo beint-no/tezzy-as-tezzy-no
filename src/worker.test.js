@@ -1127,7 +1127,11 @@ test("shows the campaign button and home block only while the campaign collectio
   assert.match(home, /class="shell campaign-section"/);
   assert.match(home, /Ukens tilbud/);
   const listing = await (await worker.fetch(new Request("https://store.example/collections"), active)).text();
-  assert.doesNotMatch(listing.replace(/<header[\s\S]*?<\/header>/, ""), /\/collections\/kampanje/);
+  assert.match(listing, /class="menu-campaign" href="\/collections\/kampanje[?"]/);
+  assert.doesNotMatch(
+    listing.replace(/<header[\s\S]*?<\/header>/, "").replace(/<a class="menu-campaign"[^>]*>/, ""),
+    /\/collections\/kampanje/,
+  );
   const page = await worker.fetch(new Request("https://store.example/collections/kampanje"), active);
   assert.equal(page.status, 200);
   context.mock.restoreAll();
