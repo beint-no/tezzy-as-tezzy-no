@@ -79,7 +79,6 @@ export const storeContent = {
     tagline: "Trygg betaling med Vipps · Levering i hele Norge · Henting i Stokke",
     // Short reassurances under the buy button on product pages.
     productAssurances: [
-      "Ny og uåpnet",
       "Trygg betaling med Vipps",
       "Levering i hele Norge eller henting i Stokke",
     ],
