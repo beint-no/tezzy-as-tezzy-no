@@ -199,6 +199,7 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
   .product-grid { gap: 2rem .7rem; }
   .product-meta { display: block; }
   .product-meta span { display: block; padding-top: .25rem; }
+  .product-meta .reference-price { display: block; }
   .detail-image { min-height: 380px; }
   .cart-row { grid-template-columns: 1fr auto; }
   .story-panel { grid-template-columns: 1fr; gap: 1rem; }
