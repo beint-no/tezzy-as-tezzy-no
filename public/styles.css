@@ -1080,11 +1080,18 @@ body, .site-header { background: var(--page-bg); }
 /* Cart icon beside the Handlekurv label in the header. */
 .cart-link { display: inline-flex; align-items: center; gap: .45rem; }
 .cart-icon { flex: none; }
-/* The header cart stands out: navy button with a yellow count bubble. */
-.site-header .cart-link { border-color: var(--navy); background: var(--navy); color: #fff; font-weight: 700; }
-.site-header .cart-link:hover { border-color: #034ea2; background: #034ea2; color: #fff; }
-.site-header .cart-link:focus-visible { outline: 3px solid #f9a8f8; outline-offset: 2px; }
-.site-header [data-cart-count] { display: inline-grid; place-items: center; min-width: 1.45rem; height: 1.45rem; padding: 0 .35rem; border-radius: 999px; background: #fff8b5; color: var(--navy); font-size: .8rem; font-weight: 800; line-height: 1; }
+/* Navy header band across the full width, like a shop-front sign. The band
+   colour is painted with a wide box-shadow so the content keeps the .shell width. */
+.site-header { border-bottom: 0; background: var(--navy); color: #fff; box-shadow: 0 0 0 100vmax var(--navy); clip-path: inset(0 -100vmax); backdrop-filter: none; }
+.site-header .wordmark-logo img { filter: brightness(0) invert(1); }
+.site-header .menu-button { border-color: rgb(255 255 255 / 22%); background: rgb(255 255 255 / 8%); color: #fff; }
+.site-header .menu-button:hover { border-color: #fff; background: rgb(255 255 255 / 16%); color: #fff; }
+.site-header .header-search { border-color: transparent; }
+.site-header .header-search:focus-within { border-color: #f9a8f8; box-shadow: 0 0 0 3px rgb(249 168 248 / 35%); }
+.site-header .cart-link { border-color: #fff8b5; background: #fff8b5; color: var(--navy); font-weight: 700; }
+.site-header .cart-link:hover { border-color: #fff; background: #fff; color: var(--navy); }
+.site-header a:focus-visible, .site-header button:focus-visible { outline: 3px solid #f9a8f8; outline-offset: 2px; }
+.site-header [data-cart-count] { display: inline-grid; place-items: center; min-width: 1.45rem; height: 1.45rem; padding: 0 .35rem; border-radius: 999px; background: var(--navy); color: #fff; font-size: .8rem; font-weight: 800; line-height: 1; }
 
 /* Category tiles: the product photo blends into the tile colour (white
    becomes the tone) and sits below the title so they never overlap. */
