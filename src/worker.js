@@ -596,7 +596,7 @@ function page(site, store, title, body, status = 200, options = {}) {
     <div><h2>${t.shop}</h2><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a><a href="/cart">${t.yourCart}</a></div>
     <div><h2>${t.help}</h2><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/returns">${t.returns}</a>${config.withdrawalFormUrl ? `<a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm}</a>` : ""}</div>
     <div><h2>${t.about}</h2><a href="/pages/about">${t.ourStory}</a>${contact}<a href="/policies/privacy">${t.privacy}</a><a href="/policies/terms">${t.terms}</a></div>
-  </div>${paymentBadges(config, t)}<div class="shell footer-bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(legalName)}${config.organizationNumber && !Array.isArray(config.companyDetailsPages) ? ` · ${escapeHtml(config.organizationNumber)}` : ""}</span><span>${t.poweredBy} <a href="https://reai.no" rel="external">ReAI</a></span></div></footer>
+  </div>${paymentBadges(config, t)}${deliveryBadges(config, t)}<div class="shell footer-bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(legalName)}${config.organizationNumber && !Array.isArray(config.companyDetailsPages) ? ` · ${escapeHtml(config.organizationNumber)}` : ""}</span><span>${t.poweredBy} <a href="https://reai.no" rel="external">ReAI</a></span></div></footer>
   <dialog class="menu-panel" id="site-menu" data-menu-dialog aria-labelledby="site-menu-title"><div class="menu-panel-inner"><div class="menu-panel-head"><h2 id="site-menu-title">${t.menu}</h2><button type="button" data-close-menu aria-label="${t.closeMenu}">×</button></div><nav aria-labelledby="site-menu-title">${store?.campaign ? `<a class="menu-campaign" href="/collections/${encodeURIComponent(store.campaign.handle)}"><span class="campaign-dot" aria-hidden="true"></span>${escapeHtml(store.campaign.title)}</a>` : ""}<a class="menu-link" href="/collections/all">${t.allProducts}</a><details class="menu-accordion" name="site-menu-section" open><summary>${t.collections}</summary><div>${menuCollections}<a href="/collections">${t.allCollections}</a></div></details><details class="menu-accordion" name="site-menu-section"><summary>${t.help}</summary><div><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/policies/returns">${t.returns}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/terms">${t.terms}</a></div></details><a class="menu-link" href="/pages/about">${t.ourStory}</a></nav></div></dialog>
   ${site && store.pagePath !== "/cart" ? `<dialog class="cart-drawer" data-cart-dialog aria-labelledby="cart-drawer-title"><div class="drawer-heading"><h2 id="cart-drawer-title">${t.yourCart}</h2><button type="button" data-close-cart aria-label="${t.close}">×</button></div>${cartContents(store)}<button class="button button-secondary" type="button" data-continue-shopping>${t.continueToStore}</button><a class="text-link" href="/cart">${t.viewCart} ↗</a></dialog>` : ""}
   ${scripts}
@@ -827,6 +827,22 @@ const PAYMENT_LOGOS = { vipps: "vipps", visa: "visa", mastercard: "mc", "apple p
 function paymentLogo(name) {
   const key = PAYMENT_LOGOS[String(name).toLowerCase()];
   return key ? `<img class="payment-logo" src="https://checkoutshopper-live.cdn.adyen.com/checkoutshopper/images/logos/${key}.svg" alt="" width="34" height="22" loading="lazy" decoding="async">` : "";
+}
+
+// Carrier logos carry their own name, so the image alt text is the label.
+// Methods without a logo (pickup) get a small pin icon and their name.
+function deliveryBadges(config, t) {
+  const methods = Array.isArray(config.deliveryMethods) ? config.deliveryMethods : [];
+  if (!methods.length) return "";
+  const pin = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" fill="currentColor"/></svg>';
+  const badges = methods
+    .map((method) =>
+      method.logo
+        ? `<li class="payment-badge delivery-badge"><img class="delivery-logo delivery-${escapeHtml(method.name.toLowerCase().replace(/[^a-z]+/g, "-"))}" src="${escapeHtml(method.logo)}" alt="${escapeHtml(method.name)}" width="${Number(method.width) || ""}" height="${Number(method.height) || ""}" loading="lazy" decoding="async"></li>`
+        : `<li class="payment-badge delivery-badge delivery-pickup">${pin}${escapeHtml(method.name)}</li>`,
+    )
+    .join("");
+  return `<div class="shell footer-payments footer-delivery"><span>${t.deliveryWith}</span><ul aria-label="${t.deliveryWith}">${badges}</ul></div>`;
 }
 
 function paymentBadges(config, t) {
