@@ -69,11 +69,15 @@ for (const form of document.querySelectorAll(".header-search")) {
 }
 const route = (path) =>
   `${document.body.dataset.storeBase || ""}${path}${context.size ? "?" + context : ""}`;
-const money = (amount, formatContext) =>
-  new Intl.NumberFormat(formatContext.locale, {
+const money = (amount, formatContext) => {
+  const digits = Number.isInteger(Number(amount)) ? 0 : 2;
+  return new Intl.NumberFormat(formatContext.locale, {
     style: "currency",
     currency: formatContext.currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(amount);
+};
 
 function analyticsSessionId() {
   try {
@@ -281,6 +285,9 @@ variantSelect?.addEventListener("change", () => {
   document.querySelector("[data-variant-sku]").textContent = option.dataset.sku
     ? `SKU: ${option.dataset.sku}`
     : "";
+  // Stock status and delivery time only apply to a variant that can be bought.
+  const availability = document.querySelector("[data-availability]");
+  if (availability) availability.hidden = option.dataset.outOfStock === "true";
 });
 const galleryButtons = [...document.querySelectorAll("[data-gallery-image]")];
 const showGalleryImage = (button) => {
