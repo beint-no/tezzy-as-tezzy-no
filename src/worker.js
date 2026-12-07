@@ -1,4 +1,4 @@
-import { ReaiSiteClient } from "../packages/reai-site-client/client.mjs";
+import { ReaiSiteClient } from "../reai/client/index.mjs";
 import { renderCheckoutPage } from "./checkout-view.js";
 import { storeContent } from "./store-content.js";
 import { language, ui } from "./ui-copy.js";
@@ -1759,7 +1759,7 @@ async function handle(request, env, url, ctx) {
       "/checkout.js",
       "/storefront-mark.svg",
       "/storefront-hero.avif",
-      "/tezzy-logo.png",
+      "/tezzy-logo.avif",
       "/angrerettskjema.pdf",
     ].includes(url.pathname)
   )

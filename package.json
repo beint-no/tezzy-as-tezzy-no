@@ -11,12 +11,15 @@
     "workerd@1.20261201.1": true
   },
   "scripts": {
+    "lint": "node tools/lint.mjs",
+    "predev": "npm run lint",
     "dev": "wrangler dev",
-    "check": "node --check src/worker.js && node --check src/checkout-view.js && node --check public/store.js && node --check public/checkout.js && node --check public/assets/catalog-filters.js && node --check public/assets/catalog-context.js && node --check public/assets/cart-controls.js && node --test src/*.test.js packages/reai-site-client/*.test.mjs && wrangler deploy --dry-run",
+    "check": "npm run lint && node --check src/worker.js && node --check src/checkout-view.js && node --check public/store.js && node --check public/checkout.js && node --check public/assets/catalog-filters.js && node --check public/assets/catalog-context.js && node --check public/assets/cart-controls.js && node --test src/*.test.js reai/client/*.test.mjs reai/sdk/*.test.mjs && wrangler deploy --dry-run",
     "deploy": "npm run check && wrangler deploy",
     "deploy:local": "node tools/worker.mjs deploy",
     "preview:deploy": "node tools/worker.mjs preview",
-    "preview:remove": "node tools/worker.mjs remove"
+    "preview:remove": "node tools/worker.mjs remove",
+    "sync:sdk": "node tools/sync-sdk.mjs"
   },
   "devDependencies": {
     "wrangler": "4.171.0"

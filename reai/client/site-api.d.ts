@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Record anonymous storefront events
-         * @description Up to 25 events per batch, deduplicated by Site and event UUID. No email, address, arbitrary properties or URL query strings. Server receipt time is authoritative. Browser events are untrusted funnel signals; checkout/order counts come from ReAI sessions. Never send personal data. Raw events retained 180 days. A page_view may include campaignRecipient, the opaque UUID from an email link, to record the original recipient’s first landing visit within this tenant; it does not identify the visitor or link their browsing history. emailVisitTracking=true advertises client support and automatically enables direct campaign links after a live batch. Preview/unknown origins do not record email clicks or enable this capability.
+         * @description Up to 25 events per batch, deduplicated by Site and event UUID. No email, address, click IDs, arbitrary properties or raw URL query strings. Server receipt time is authoritative. Browser events are untrusted funnel signals; checkout/order counts come from ReAI sessions. Never send personal data. Raw events retained 180 days. A page_view may include standard UTM parameters (utmSource, utmMedium, utmCampaign, utmContent, utmTerm) and an external referrerHost (domain only, no path/query) for aggregate traffic-source reporting, as well as campaignRecipient (the opaque UUID from an email link) to record the original recipient’s first landing visit within this tenant. emailVisitTracking=true advertises client support and automatically enables direct campaign links after a live batch. Preview/unknown origins do not record email clicks or enable this capability.
          */
         post: operations["siteAnalyticsApi_record"];
         delete?: never;
@@ -219,6 +219,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site/v1/commerce/checkout-sessions/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get checkout status
+         * @description Works for hosted and merchant checkouts and contains no personal data. ReAI sends no webhooks, so poll this from the trusted backend, also when the shopper never returns to returnUrl. phase is details, payment, processing, complete, expired or failed. When complete, orderNumber is the ReAI order and payment is paid (charged, or covered by a gift card) or invoice (business purchase the store invoices later).
+         */
+        get: operations["siteCheckoutDetailsApi_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/site/v1/commerce/collections": {
         parameters: {
             query?: never;
@@ -287,6 +307,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site/v1/commerce/products/{handle}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read published product reviews
+         * @description Newest first. Total and averageRating cover all published ratings. Limit is 1–50. An unrated product has a null average.
+         */
+        get: operations["siteProductReviewApi_list"];
+        put?: never;
+        /**
+         * Submit a product review for moderation
+         * @description Live credentials only. New reviews are pending and unverified. Protect shopper-facing forms against abuse.
+         */
+        post: operations["siteProductReviewApi_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/site/v1/commerce/stock-subscriptions": {
         parameters: {
             query?: never;
@@ -324,6 +368,224 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site/v1/customer/gift-card-deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email a purchased gift card to a recipient
+         * @description Requires a session created through a one-time email link. Send the verified session in X-Customer-Session. Queues one email per active purchased card, with optional names and a personal message. Repeating the same code and recipient returns 202 without queuing again. The buyer retains access to the same redeemable code.
+         */
+        post: operations["siteCustomerApi_emailGiftCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/gift-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List gift cards bought by the signed-in customer
+         * @description Requires a session created through a one-time email link. Send the verified session in X-Customer-Session. Lists cards issued from paid checkouts on this Site matching the verified buyer email, newest first. Codes can spend the balance. Keep the response private and use nextOffset to load additional cards.
+         */
+        get: operations["siteCustomerApi_listGiftCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/login-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email a one-time customer sign-in link
+         * @description Fallback login when a customer does not have an order number handy. Always returns accepted=true without revealing whether the email exists. Appends ?token=... to returnUrl on the site's registered domain.
+         */
+        post: operations["siteCustomerApi_requestLoginLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the signed-in customer's orders
+         * @description Returns the customer's non-draft orders with returnable quantities, published variant handles for exchanges, outbound tracking, and submitted returns with live lifecycle status, refund/store-credit outcomes, and replacement order tracking.
+         */
+        get: operations["siteCustomerApi_listOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a return, exchange, or mixed return/exchange request for an order
+         * @description Idempotent by Idempotency-Key. Supports per-item resolutions (REFUND, EXCHANGE, STORE_CREDIT) in a single parcel, automatically books a carrier return label/QR code when configured in tenant shipping settings, and sends confirmation emails.
+         */
+        post: operations["siteCustomerApi_createReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/returns/{returnId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel an unused customer return request
+         * @description Cancels a return request while its status is still REQUESTED (before carrier scan or warehouse receipt), freeing the item quantities so the customer can submit a corrected request.
+         */
+        delete: operations["siteCustomerApi_cancelReturn"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/returns/{returnId}/customs-invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the PDF return customs invoice for an international customer return
+         * @description Streams the PDF commercial/return customs invoice for an international return shipment belonging to the signed-in customer.
+         */
+        get: operations["siteCustomerApi_downloadReturnCustomsInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/returns/{returnId}/label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the PDF return label or QR return sheet for a customer return
+         * @description Streams the PDF return label or printable QR return sheet for a return belonging to the signed-in customer.
+         */
+        get: operations["siteCustomerApi_downloadReturnLabel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the signed-in customer profile */
+        get: operations["siteCustomerApi_currentSession"];
+        put?: never;
+        post?: never;
+        /** Sign out the current customer session */
+        delete: operations["siteCustomerApi_deleteSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in a customer with email and order number
+         * @description Verifies that the email matches an existing non-draft order with the supplied order number and creates a customer session token. Store the returned token in an HttpOnly cookie on the storefront Worker and forward it in X-Customer-Session.
+         */
+        post: operations["siteCustomerApi_createSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/v1/customer/sessions/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange a one-time email sign-in link token for a customer session
+         * @description Atomically consumes a single-use login link token and returns a customer session token.
+         */
+        post: operations["siteCustomerApi_createSessionFromLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/site/v1/newsletter/subscriptions": {
         parameters: {
             query?: never;
@@ -335,7 +597,7 @@ export interface paths {
         put?: never;
         /**
          * Subscribe to the Site owner's newsletter
-         * @description Accepts an email and optional name with explicit newsletter consent. Reuses the tenant's customer consent records without changing existing customer details. Repeated submissions are idempotent. Returns the same receipt for new and existing contacts; ensures enrollment in the configured welcome flow at most once per email and store, including existing subscribers. Explicit welcomeDiscount=true selects the separately enabled welcome_discount flow instead, at most once per email and store even for existing subscribers. An unavailable offer rejects the request without saving consent. Does not create a discount.
+         * @description Accepts an email and optional name with explicit newsletter consent. Reuses the tenant's customer consent records without changing existing customer details. Repeated submissions are idempotent. Returns the same receipt for new and existing contacts; ensures enrollment in the configured welcome flow at most once per email and store, including existing subscribers. Explicit welcomeDiscount=true selects the separately enabled welcome_discount flow instead, at most once per email and store even for existing subscribers. An unavailable offer rejects the request without saving consent. Does not create a discount. Double opt-in by default: unless the site sets humanVerified after its own server-side bot check, and the address or the site shows no sign of signup abuse (the address joined another store recently, its inbox is being flooded, or signups surge far above the site's normal), ReAI emails the address a confirmation link and records nothing else until it is confirmed. At most one confirmation per address and week is sent across all sites. The receipt is the same either way.
          */
         post: operations["siteDeliveryApi_subscribeNewsletter"];
         delete?: never;
@@ -451,9 +713,14 @@ export interface components {
             /** Format: int32 */
             width: number;
         };
+        ProductSpecificationDto: {
+            name: string;
+            value: string;
+        };
         SiteAnalyticsBatchDto: {
             emailVisitTracking?: boolean;
             events: components["schemas"]["SiteAnalyticsEventDto"][];
+            marketingContext?: components["schemas"]["SiteMarketingContextDto"] | null;
             origin?: string | null;
         };
         SiteAnalyticsEventDto: {
@@ -468,8 +735,14 @@ export interface components {
             productId?: string | null;
             /** Format: int32 */
             quantity?: number | null;
+            referrerHost?: string | null;
             /** Format: uuid */
             sessionId: string;
+            utmCampaign?: string | null;
+            utmContent?: string | null;
+            utmMedium?: string | null;
+            utmSource?: string | null;
+            utmTerm?: string | null;
             /** Format: uuid */
             variantId?: string | null;
         };
@@ -659,9 +932,23 @@ export interface components {
             /** @description ISO 3166-1 alpha-2 delivery country within the selected market. Defaults to its first country when omitted. */
             countryCode?: string | null;
             lines: components["schemas"]["SiteCheckoutLineReq"][];
+            /** @description Optional server-forwarded browser attribution metadata for conversions integrations (such as Meta Conversions API). */
+            marketingContext?: components["schemas"]["SiteMarketingContextDto"] | null;
             /** @description Optional HTTPS details-page URL on the registered site domain. Opts into merchant checkout; ReAI appends the opaque checkout parameter. Omit for complete hosted checkout. */
             merchantCheckoutUrl?: string | null;
+            /** @description Optional external referring hostname (domain only, no path or query) for anonymous store analytics attribution. */
+            referrerHost?: string | null;
             returnUrl?: string | null;
+            /** @description Optional first-touch utm_campaign for anonymous store analytics attribution. */
+            utmCampaign?: string | null;
+            /** @description Optional first-touch utm_content for anonymous store analytics attribution. */
+            utmContent?: string | null;
+            /** @description Optional first-touch utm_medium for anonymous store analytics attribution. */
+            utmMedium?: string | null;
+            /** @description Optional first-touch utm_source for anonymous store analytics attribution. */
+            utmSource?: string | null;
+            /** @description Optional first-touch utm_term for anonymous store analytics attribution. */
+            utmTerm?: string | null;
         };
         /** @description Created checkout session. Open checkoutUrl in the shopper's browser. Do not expose the Site credential to the browser. */
         SiteCheckoutSessionRes: {
@@ -675,6 +962,12 @@ export interface components {
             /** Format: uuid */
             marketId: string;
             total: components["schemas"]["SiteCheckoutTotalRes"];
+        };
+        SiteCheckoutStatusDto: {
+            id: string;
+            orderNumber?: string | null;
+            payment?: string | null;
+            phase: string;
         };
         SiteCheckoutTotalRes: {
             gross: number;
@@ -693,6 +986,221 @@ export interface components {
             revision: number;
             /** Format: uuid */
             shippingMethodId?: string | null;
+        };
+        SiteCustomerGiftCardDeliveryDto: {
+            code: string;
+            /** @description Language tag for the email. Supports English and Norwegian. Defaults to the Site locale. */
+            locale?: string | null;
+            message?: string | null;
+            recipientEmail: string;
+            recipientName?: string | null;
+            senderName?: string | null;
+        };
+        SiteCustomerGiftCardDto: {
+            balance: number;
+            /** @description Redeemable code, present while the gift card is active. Treat as a secret. */
+            code?: string | null;
+            currency: components["schemas"]["CurrencyCode"];
+            /** @description An email was queued for this card. Delivery and retries are handled by ReAI. */
+            emailQueued: boolean;
+            initialAmount: number;
+            /** Format: date-time */
+            issuedAt: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "SPENT" | "CANCELLED";
+        };
+        SiteCustomerGiftCardPageDto: {
+            giftCards: components["schemas"]["SiteCustomerGiftCardDto"][];
+            /** Format: int32 */
+            nextOffset?: number | null;
+        };
+        SiteCustomerIdentityRes: {
+            email: string;
+            /** Format: date-time */
+            expiresAt: string;
+            name?: string | null;
+        };
+        SiteCustomerLoginLinkReq: {
+            email: string;
+            locale?: string | null;
+            /** @description HTTPS URL on the site's registered domain where the sign-in link sends the customer; ReAI appends ?token=... */
+            returnUrl: string;
+        };
+        SiteCustomerLoginLinkRes: {
+            accepted: boolean;
+        };
+        SiteCustomerLogoutRes: {
+            ok: boolean;
+        };
+        SiteCustomerOrderLineRes: {
+            /** Format: int32 */
+            lineNumber: number;
+            lineTotal: number;
+            options: components["schemas"]["SiteDeliveryOptionRes"][];
+            /** @description Published Site product handle when this item is currently published on the site. */
+            productHandle?: string | null;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int32 */
+            returnableQuantity: number;
+            /** Format: int32 */
+            returnedQuantity: number;
+            sku?: string | null;
+            title: string;
+            unitPrice: number;
+            /**
+             * Format: uuid
+             * @description Published Site variant UUID when this item is currently published on the site.
+             */
+            variantId?: string | null;
+        };
+        SiteCustomerOrderRes: {
+            canReturn: boolean;
+            currency: components["schemas"]["CurrencyCode"];
+            /** @description Stable site-scoped order identifier to submit when creating a return. */
+            id: string;
+            lines: components["schemas"]["SiteCustomerOrderLineRes"][];
+            /** @description Human-readable order number shown to the customer. */
+            orderNumber: string;
+            /** Format: date-time */
+            orderedAt: string;
+            returnBlockedReason?: string | null;
+            returns: components["schemas"]["SiteCustomerReturnRes"][];
+            shipments: components["schemas"]["SiteCustomerOrderShipmentRes"][];
+            shippingCountryCode?: string | null;
+            status: string;
+            total: number;
+        };
+        SiteCustomerOrderShipmentRes: {
+            carrier: string;
+            carrierName: string;
+            /** Format: date-time */
+            createdAt: string;
+            trackingNumber?: string | null;
+            trackingStatus: string;
+            trackingUrl?: string | null;
+        };
+        SiteCustomerOrdersRes: {
+            orders: components["schemas"]["SiteCustomerOrderRes"][];
+        };
+        SiteCustomerProfileRes: {
+            email: string;
+            name?: string | null;
+        };
+        SiteCustomerReturnCreateReq: {
+            comment?: string | null;
+            items: components["schemas"]["SiteCustomerReturnItemReq"][];
+            locale?: string | null;
+            orderId: string;
+            /**
+             * @description Optional default resolution fallback when items omit resolution: RETURN defaults items to REFUND, EXCHANGE defaults items to EXCHANGE.
+             * @enum {string}
+             */
+            type?: "RETURN" | "EXCHANGE" | "MIXED" | null;
+        };
+        SiteCustomerReturnItemReq: {
+            /**
+             * Format: uuid
+             * @description Optional published Site variant UUID requested as the replacement when resolution is EXCHANGE.
+             */
+            exchangeVariantId?: string | null;
+            /** Format: int32 */
+            lineNumber: number;
+            /** Format: int32 */
+            quantity: number;
+            reason?: string | null;
+            /**
+             * @description Per-item requested resolution: REFUND, EXCHANGE, or STORE_CREDIT.
+             * @enum {string}
+             */
+            resolution?: "REFUND" | "EXCHANGE" | "STORE_CREDIT" | null;
+        };
+        SiteCustomerReturnItemRes: {
+            exchangeSku?: string | null;
+            exchangeTitle?: string | null;
+            /** Format: uuid */
+            exchangeVariantId?: string | null;
+            /** Format: int32 */
+            lineNumber: number;
+            /** Format: int32 */
+            quantity: number;
+            reason?: string | null;
+            resolution: string;
+            sku?: string | null;
+            title: string;
+            /** Format: uuid */
+            variantId?: string | null;
+        };
+        SiteCustomerReturnRefundRes: {
+            amount: number;
+            currency: components["schemas"]["CurrencyCode"];
+            /** @description PENDING, COMPLETED, or REVIEW_REQUIRED. */
+            status: string;
+        };
+        SiteCustomerReturnReplacementOrderRes: {
+            orderNumber: string;
+            status: string;
+            trackingNumber?: string | null;
+            trackingStatus?: string | null;
+            trackingUrl?: string | null;
+        };
+        SiteCustomerReturnRes: {
+            /** @description True while the customer can cancel this return request before carrier scan or warehouse receipt. */
+            canCancel: boolean;
+            comment?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["SiteCustomerReturnItemRes"][];
+            orderId: string;
+            orderNumber: string;
+            /** Format: date-time */
+            receivedAt?: string | null;
+            refund?: components["schemas"]["SiteCustomerReturnRefundRes"] | null;
+            replacementOrder?: components["schemas"]["SiteCustomerReturnReplacementOrderRes"] | null;
+            shipping: components["schemas"]["SiteCustomerReturnShippingRes"];
+            /** @description Live return lifecycle status: REQUESTED, IN_TRANSIT, RECEIVED, COMPLETED, or CANCELLED. */
+            status: string;
+            storeCredit?: components["schemas"]["SiteCustomerReturnStoreCreditRes"] | null;
+            /** @description RETURN, EXCHANGE, or MIXED derived from the requested item resolutions. */
+            type: string;
+        };
+        SiteCustomerReturnShippingRes: {
+            carrier?: string | null;
+            carrierName?: string | null;
+            /** @description True when an international return shipment also includes a downloadable customs invoice PDF. */
+            customsInvoiceAvailable: boolean;
+            /** @description QR or PDF when a carrier return shipment was booked. */
+            format?: string | null;
+            labelAvailable: boolean;
+            /** @description Carrier print code / QR payload (e.g. PostNord 6-character code) when format is QR. */
+            printCode?: string | null;
+            /** @description Ready-to-render SVG data URL of the QR code while status is REQUESTED and printCode is present. */
+            qrCodeDataUrl?: string | null;
+            /** @description READY when a carrier return label/QR code was booked, MANUAL when merchant handles return shipping, FAILED if carrier booking could not complete. */
+            status: string;
+            trackingNumber?: string | null;
+            trackingStatus?: string | null;
+            trackingUrl?: string | null;
+        };
+        SiteCustomerReturnStoreCreditRes: {
+            amount: number;
+            code?: string | null;
+            currency: components["schemas"]["CurrencyCode"];
+        };
+        SiteCustomerSessionLinkReq: {
+            token: string;
+        };
+        SiteCustomerSessionOrderReq: {
+            email: string;
+            orderNumber: string;
+        };
+        SiteCustomerSessionRes: {
+            customer: components["schemas"]["SiteCustomerProfileRes"];
+            /** Format: date-time */
+            expiresAt: string;
+            token: string;
         };
         SiteDeliveryBundleItemRes: {
             options: components["schemas"]["SiteDeliveryOptionRes"][];
@@ -730,6 +1238,7 @@ export interface components {
             handle: string;
             /** Format: uuid */
             id: string;
+            modelName?: string | null;
             price: number;
             title: string;
         };
@@ -759,12 +1268,12 @@ export interface components {
         SiteDeliveryMarketRes: {
             countries: string[];
             currency: string;
+            /** @description The site's default market. Markets are listed default first, so the first market is the default. */
+            default: boolean;
             defaultLocale: string;
             handle: string;
             /** Format: uuid */
             id: string;
-            /** @description The site's default market. Markets are listed default first, so the first market is the default. */
-            default: boolean;
             locales: string[];
             name: string;
             /** @description Configured delivery prices in this market currency for storefront shipping information. Excludes store pickup. Country restrictions and optional weight tiers apply; checkout remains authoritative. Free-shipping threshold uses product total after discounts, before gift-card payment. */
@@ -774,6 +1283,13 @@ export interface components {
             name: string;
             value: string;
         };
+        SiteDeliveryProductCustomFieldRes: {
+            key: string;
+            name: string;
+            value: string;
+            /** @enum {string} */
+            valueType: "text" | "select" | "integer" | "decimal" | "boolean" | "date";
+        };
         SiteDeliveryProductDetailRes: {
             attributes: components["schemas"]["ProductAttributeDto"][];
             brand?: string | null;
@@ -781,6 +1297,8 @@ export interface components {
             catalogVersion: number;
             category?: components["schemas"]["SiteProductCategoryRecord"] | null;
             currency: components["schemas"]["CurrencyCode"];
+            /** @description Storefront-visible custom fields configured on the product. Internal-only custom fields are excluded. */
+            customFields: components["schemas"]["SiteDeliveryProductCustomFieldRes"][];
             /** @description Plain text for cards and previews, derived from the stored description in the selected locale. HTML markup is removed. Common HTML entities and numeric character references are decoded; other named entities remain literal text. */
             description?: string | null;
             /** @description Sanitized HTML body fragment for product or collection content. Plain descriptions are escaped and line breaks are preserved. Supports paragraphs, headings, lists, emphasis, links and simple tables; scripts, styles and event handlers are removed. Insert only into an HTML body container, never an attribute or script. */
@@ -793,9 +1311,13 @@ export interface components {
             marketHandle: string;
             /** Format: uuid */
             marketId: string;
+            /** @description Name of the model or product line without brand, type or colour, e.g. Vortex for Vortex leggings. */
+            modelName?: string | null;
             productType?: string | null;
             seoDescription?: string | null;
             seoTitle: string;
+            /** @description Free-form product facts in display order, such as dimensions or weight. Not used for filtering; see attributes. */
+            specifications: components["schemas"]["ProductSpecificationDto"][];
             title: string;
             variants: components["schemas"]["SiteDeliveryVariantRes"][];
         };
@@ -804,6 +1326,8 @@ export interface components {
             attributes: components["schemas"]["ProductAttributeDto"][];
             brand?: string | null;
             category?: components["schemas"]["SiteProductCategoryRecord"] | null;
+            /** @description Storefront-visible custom fields configured on the product. Internal-only custom fields are excluded. */
+            customFields: components["schemas"]["SiteDeliveryProductCustomFieldRes"][];
             /** @description Plain text for cards and previews, derived from the stored description in the selected locale. HTML markup is removed. Common HTML entities and numeric character references are decoded; other named entities remain literal text. */
             description?: string | null;
             /** @description Sanitized HTML body fragment for product or collection content. Plain descriptions are escaped and line breaks are preserved. Supports paragraphs, headings, lists, emphasis, links and simple tables; scripts, styles and event handlers are removed. Insert only into an HTML body container, never an attribute or script. */
@@ -812,9 +1336,13 @@ export interface components {
             /** Format: uuid */
             id: string;
             images: components["schemas"]["ProductImage"][];
+            /** @description Name of the model or product line without brand, type or colour, e.g. Vortex for Vortex leggings. */
+            modelName?: string | null;
             productType?: string | null;
             seoDescription?: string | null;
             seoTitle: string;
+            /** @description Free-form product facts in display order, such as dimensions or weight. Not used for filtering; see attributes. */
+            specifications: components["schemas"]["ProductSpecificationDto"][];
             title: string;
             variants: components["schemas"]["SiteDeliveryVariantRes"][];
         };
@@ -853,11 +1381,23 @@ export interface components {
             sku: string;
             vatRate: number;
         };
+        SiteMarketingContextDto: {
+            /** @description Optional shopper IP address observed by the storefront Worker. */
+            clientIpAddress?: string | null;
+            /** @description Optional shopper User-Agent header observed by the storefront Worker. */
+            clientUserAgent?: string | null;
+            /** @description Optional Meta _fbc click cookie value forwarded server-side for conversion attribution. */
+            fbc?: string | null;
+            /** @description Optional Meta _fbp browser cookie value forwarded server-side for conversion attribution. */
+            fbp?: string | null;
+        };
         SiteNewsletterSubscriptionReq: {
             /** @description Must be true. The shopper explicitly requested newsletter email from this business. */
             consent: boolean;
             /** Format: email */
             email: string;
+            /** @description Set to true only when the site verified on its server that a person submitted this signup, for example by checking a Cloudflare Turnstile token. Unverified signups, and verified ones that look like signup abuse, are recorded only after the address owner confirms by email; until then no customer or consent exists. Defaults to false. */
+            humanVerified?: boolean;
             locale?: string | null;
             name?: string | null;
             /** @description Explicitly request the enabled welcome_discount flow instead of the ordinary welcome. Defaults to false. Sends at most once per email and store, including existing subscribers. Its editable template must refer to an existing discount code; no codes are created. */
@@ -869,6 +1409,33 @@ export interface components {
         SiteProductCategoryRecord: {
             id: string;
             name?: string | null;
+        };
+        SiteProductReview: {
+            author: string;
+            body: string;
+            /** Format: uuid */
+            id: string;
+            merchantReply: string;
+            photoUrls: string[];
+            /** Format: int32 */
+            rating: number;
+            /** Format: date-time */
+            reviewedAt: string;
+            title: string;
+            verifiedPurchase: boolean;
+        };
+        SiteProductReviewPage: {
+            averageRating?: number | null;
+            items: components["schemas"]["SiteProductReview"][];
+            /** Format: int64 */
+            total: number;
+        };
+        SiteProductReviewSubmission: {
+            author: string;
+            body?: string;
+            /** Format: int32 */
+            rating: number;
+            title?: string;
         };
         SiteStockSubscriptionReq: {
             consent: boolean;
@@ -1895,6 +2462,80 @@ export interface operations {
             };
         };
     };
+    siteCheckoutDetailsApi_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCheckoutStatusDto"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     siteDeliveryApi_collections: {
         parameters: {
             query?: {
@@ -2271,6 +2912,159 @@ export interface operations {
             };
         };
     };
+    siteProductReviewApi_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteProductReviewPage"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteProductReviewApi_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteProductReviewSubmission"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     siteDeliveryApi_subscribeStock: {
         parameters: {
             query?: never;
@@ -2385,6 +3179,911 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_emailGiftCard: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Customer-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteCustomerGiftCardDeliveryDto"];
+            };
+        };
+        responses: {
+            /** @description Email queued or already queued for this recipient */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Email-link sign-in or live Site credential required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No matching gift card was purchased by the customer on this Site */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_listGiftCards: {
+        parameters: {
+            query?: {
+                offset?: number;
+            };
+            header?: {
+                "X-Customer-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerGiftCardPageDto"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Email-link sign-in or live Site credential required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_requestLoginLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteCustomerLoginLinkReq"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerLoginLinkRes"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_listOrders: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Customer-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerOrdersRes"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_createReturn: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Customer-Session"?: string | null;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteCustomerReturnCreateReq"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerReturnRes"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_cancelReturn: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Customer-Session"?: string | null;
+            };
+            path: {
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerReturnRes"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_downloadReturnCustomsInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Customer-Session"?: string | null;
+            };
+            path: {
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_downloadReturnLabel: {
+        parameters: {
+            query?: {
+                locale?: string | null;
+            };
+            header?: {
+                "X-Customer-Session"?: string | null;
+            };
+            path: {
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_currentSession: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Customer-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerIdentityRes"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_deleteSession: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Customer-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerLogoutRes"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_createSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteCustomerSessionOrderReq"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerSessionRes"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_createSessionFromLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteCustomerSessionLinkReq"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerSessionRes"];
+                };
             };
             /** @description Bad request */
             400: {

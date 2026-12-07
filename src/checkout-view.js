@@ -108,7 +108,7 @@ export function renderCheckoutPage(s, { completed = false, basePath = "" } = {})
   <div class="co-ribbon" aria-hidden="true"></div>
   <header class="co-header">
     <div class="co-header-inner">
-      <a href="${local("/")}" class="co-logo" aria-label="Tezzy – ${t("home", "til forsiden")}"><img src="${local("/tezzy-logo.png")}" alt="Tezzy" width="494" height="240"></a>
+      <a href="${local("/")}" class="co-logo" aria-label="Tezzy – ${t("home", "til forsiden")}"><img src="${local("/tezzy-logo.avif")}" alt="Tezzy" width="494" height="240"></a>
       <a href="${local("/cart")}" class="co-bag" aria-label="${t("Back to cart", "Tilbake til handlekurven")}">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7Z M8 8V6a4 4 0 0 1 8 0v2"/></svg>
         <span>${t("Cart", "Handlekurv")}</span>

@@ -48,6 +48,28 @@ const ANALYTICS_EVENTS_PATH = "/site/v1/analytics/events";
 const NEWSLETTER_PATH = "/site/v1/newsletter/subscriptions";
 /** @type {keyof SiteApiPaths} */
 const STOCK_SUBSCRIPTION_PATH = "/site/v1/commerce/stock-subscriptions";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_SESSIONS_PATH = "/site/v1/customer/sessions";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_LOGIN_LINKS_PATH = "/site/v1/customer/login-links";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_SESSION_LINK_PATH = "/site/v1/customer/sessions/link";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_SESSION_PATH = "/site/v1/customer/session";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_ORDERS_PATH = "/site/v1/customer/orders";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_GIFT_CARDS_PATH = "/site/v1/customer/gift-cards";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_GIFT_CARD_DELIVERIES_PATH = "/site/v1/customer/gift-card-deliveries";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_RETURNS_PATH = "/site/v1/customer/returns";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_RETURN_PATH = "/site/v1/customer/returns/{returnId}";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_RETURN_LABEL_PATH = "/site/v1/customer/returns/{returnId}/label";
+/** @type {keyof SiteApiPaths} */
+const CUSTOMER_RETURN_CUSTOMS_INVOICE_PATH = "/site/v1/customer/returns/{returnId}/customs-invoice";
 
 /**
  * @param {string} template
@@ -124,7 +146,7 @@ export class ReaiSiteClient {
       for (const value of values) url.searchParams.append(name, String(value));
     }
     const headers = new Headers(init.headers);
-    headers.set("Accept", "application/json");
+    if (!headers.has("Accept")) headers.set("Accept", "application/json");
     headers.set("Authorization", `Bearer ${this.#token}`);
     const signal =
       init.signal ??
@@ -284,30 +306,6 @@ export class ReaiSiteClient {
     );
   }
 
-  /** @param {string} id @param {import("./site-api.d.ts").components["schemas"]["SiteCheckoutCountryReq"]} body @param {string} idempotencyKey @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCheckoutSessionRes"]>>} */
-  async changeCheckoutCountry(id, body, idempotencyKey) {
-    return new SiteApiResponse(
-      await this.#request(expandPath("/site/v1/commerce/checkout-sessions/{id}/change-country", { id }), undefined, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": idempotencyKey,
-        },
-        body: JSON.stringify(body),
-      }),
-    );
-  }
-
-  /** @param {string} id @param {string} query @param {string} countryCode */
-  async checkoutAddressSuggestions(id, query, countryCode) {
-    return new SiteApiResponse(
-      await this.#request(
-        expandPath("/site/v1/commerce/checkout-sessions/{id}/address-suggestions", { id }),
-        { query, countryCode },
-      ),
-    );
-  }
-
   /** @param {string} id @param {import("./site-api.d.ts").components["schemas"]["SiteCheckoutPrepareReq"]} body @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCheckoutDetailsDto"]>>} */
   async prepareCheckoutPayment(id, body) {
     return new SiteApiResponse(
@@ -333,8 +331,8 @@ export class ReaiSiteClient {
     const headers = new Headers({
       ...operationHeaders,
       "Content-Type": "application/json",
-      ...(context?.locale ? { "Accept-Language": context.locale } : {}),
     });
+    if (context?.locale) headers.set("Accept-Language", context.locale);
     return new SiteApiResponse(
       await this.#request(CHECKOUT_PATH, query, {
         method: "POST",
@@ -399,5 +397,201 @@ export class ReaiSiteClient {
         body: JSON.stringify(body),
       }),
     );
+  }
+
+  /** @param {SiteAnalyticsBatch} body @returns {Promise<SiteApiResponse<void>>} */
+  analyticsEvents(body) {
+    return this.recordAnalyticsEvents(body);
+  }
+
+  /** @param {SiteCartQuoteRequest} body @param {DeliveryContext} [context] @returns {Promise<SiteApiResponse<SiteCartQuote>>} */
+  quoteCart(body, context) {
+    return this.cartQuote(body, context);
+  }
+
+  /** @param {string} handle @param {number} [offset] */
+  async productReviews(handle, offset = 0) {
+    const path = `${expandPath(PRODUCT_PATH, { handle })}/reviews`;
+    return new SiteApiResponse(await this.#request(path, { limit: "5", offset: String(offset) }));
+  }
+
+  /** @param {string} handle @param {{ author: string, rating: number, body: string }} review */
+  async submitReview(handle, review) {
+    const path = `${expandPath(PRODUCT_PATH, { handle })}/reviews`;
+    return new SiteApiResponse(
+      await this.#request(path, undefined, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(review),
+      }),
+    );
+  }
+
+  /** @param {string} id @param {import("./site-api.d.ts").components["schemas"]["SiteCheckoutCountryReq"]} body @param {string} idempotencyKey */
+  async changeCheckoutCountry(id, body, idempotencyKey) {
+    return new SiteApiResponse(
+      await this.#request(expandPath("/site/v1/commerce/checkout-sessions/{id}/change-country", { id }), undefined, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  /** @param {string} id @param {string} query @param {string} countryCode */
+  async checkoutAddressSuggestions(id, query, countryCode) {
+    return new SiteApiResponse(
+      await this.#request(expandPath("/site/v1/commerce/checkout-sessions/{id}/address-suggestions", { id }), {
+        query,
+        countryCode,
+      }),
+    );
+  }
+
+  /** @param {string} checkoutUrl @param {string} code */
+  async applyHostedCheckoutDiscount(checkoutUrl, code) {
+    const url = new URL(checkoutUrl);
+    if (url.origin !== new URL(this.#baseUrl).origin || !/^\/checkout\/session\/[a-f0-9]{32}$/.test(url.pathname) || url.search || url.hash) {
+      throw new TypeError("Invalid hosted checkout URL");
+    }
+    /** @type {RequestInit} */
+    const requestInit = {
+      method: "POST",
+      redirect: "manual",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "text/html" },
+      body: new URLSearchParams({ code }).toString(),
+    };
+    if (this.#timeoutMs > 0) requestInit.signal = AbortSignal.timeout(this.#timeoutMs);
+    return this.#fetch(`${url.href}/discount`, requestInit);
+  }
+
+  /** @param {import("./site-api.d.ts").components["schemas"]["SiteCustomerSessionOrderReq"]} body
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCustomerSessionRes"]>>} */
+  async createCustomerSession(body) {
+    return new SiteApiResponse(await this.#request(CUSTOMER_SESSIONS_PATH, undefined, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }));
+  }
+
+  /** @param {import("./site-api.d.ts").components["schemas"]["SiteCustomerLoginLinkReq"]} body
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCustomerLoginLinkRes"]>>} */
+  async requestCustomerLoginLink(body) {
+    return new SiteApiResponse(await this.#request(CUSTOMER_LOGIN_LINKS_PATH, undefined, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }));
+  }
+
+  /** @param {import("./site-api.d.ts").components["schemas"]["SiteCustomerSessionLinkReq"]} body
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCustomerSessionRes"]>>} */
+  async createCustomerSessionFromLink(body) {
+    return new SiteApiResponse(await this.#request(CUSTOMER_SESSION_LINK_PATH, undefined, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }));
+  }
+
+  /** @param {string} sessionToken
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCustomerIdentityRes"]>>} */
+  async customerSession(sessionToken) {
+    return new SiteApiResponse(await this.#request(CUSTOMER_SESSION_PATH, undefined, {
+      headers: { "X-Customer-Session": sessionToken },
+    }));
+  }
+
+  /** @param {string} sessionToken
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCustomerLogoutRes"]>>} */
+  async deleteCustomerSession(sessionToken) {
+    return new SiteApiResponse(await this.#request(CUSTOMER_SESSION_PATH, undefined, {
+      method: "DELETE",
+      headers: { "X-Customer-Session": sessionToken },
+    }));
+  }
+
+  /** @param {string} sessionToken
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCustomerOrdersRes"]>>} */
+  async customerOrders(sessionToken) {
+    return new SiteApiResponse(await this.#request(CUSTOMER_ORDERS_PATH, undefined, {
+      headers: { "X-Customer-Session": sessionToken },
+    }));
+  }
+
+  /** @param {string} sessionToken @param {number} [offset]
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCustomerGiftCardPageDto"]>>} */
+  async customerGiftCards(sessionToken, offset = 0) {
+    return new SiteApiResponse(await this.#request(CUSTOMER_GIFT_CARDS_PATH, { offset }, {
+      headers: { "X-Customer-Session": sessionToken },
+    }));
+  }
+
+  /** @param {string} sessionToken
+   * @param {import("./site-api.d.ts").components["schemas"]["SiteCustomerGiftCardDeliveryDto"]} body */
+  async emailCustomerGiftCard(sessionToken, body) {
+    return new SiteApiResponse(await this.#request(CUSTOMER_GIFT_CARD_DELIVERIES_PATH, undefined, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Customer-Session": sessionToken },
+      body: JSON.stringify(body),
+    }));
+  }
+
+  /** @param {string} sessionToken
+   * @param {import("./site-api.d.ts").components["schemas"]["SiteCustomerReturnCreateReq"]} body
+   * @param {string} idempotencyKey
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCustomerReturnRes"]>>} */
+  async createCustomerReturn(sessionToken, body, idempotencyKey) {
+    return new SiteApiResponse(await this.#request(CUSTOMER_RETURNS_PATH, undefined, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Customer-Session": sessionToken,
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify(body),
+    }));
+  }
+
+  /** @param {string} sessionToken @param {string} returnId
+   * @returns {Promise<SiteApiResponse<import("./site-api.d.ts").components["schemas"]["SiteCustomerReturnRes"]>>} */
+  async cancelCustomerReturn(sessionToken, returnId) {
+    return new SiteApiResponse(await this.#request(
+      expandPath(CUSTOMER_RETURN_PATH, { returnId }),
+      undefined,
+      {
+        method: "DELETE",
+        headers: { "X-Customer-Session": sessionToken },
+      },
+    ));
+  }
+
+  /** @param {string} sessionToken @param {string} returnId @param {string} [locale] */
+  async customerReturnLabel(sessionToken, returnId, locale) {
+    return new SiteApiResponse(await this.#request(
+      expandPath(CUSTOMER_RETURN_LABEL_PATH, { returnId }),
+      locale ? { locale } : undefined,
+      {
+        headers: {
+          Accept: "application/pdf",
+          "X-Customer-Session": sessionToken,
+        },
+      },
+    ));
+  }
+
+  /** @param {string} sessionToken @param {string} returnId */
+  async customerReturnCustomsInvoice(sessionToken, returnId) {
+    return new SiteApiResponse(await this.#request(
+      expandPath(CUSTOMER_RETURN_CUSTOMS_INVOICE_PATH, { returnId }),
+      undefined,
+      {
+        headers: {
+          Accept: "application/pdf",
+          "X-Customer-Session": sessionToken,
+        },
+      },
+    ));
   }
 }
