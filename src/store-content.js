@@ -14,7 +14,7 @@ export const storeContent = {
   // Delivery options shown under the payment badges. Keep in step with checkout.
   deliveryMethods: [
     { name: "Bring", logo: "/assets/logos/bring.svg", width: 126, height: 48 },
-    { name: "PostNord", logo: "/assets/logos/postnord.png", width: 886, height: 167 },
+    { name: "PostNord", logo: "/assets/logos/postnord.svg", width: 142, height: 27 },
     { name: "Henting i Stokke" },
   ],
   // Logo shown in the header and footer instead of the store name.
