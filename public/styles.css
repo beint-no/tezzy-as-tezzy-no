@@ -1080,6 +1080,11 @@ body, .site-header { background: var(--page-bg); }
 /* Cart icon beside the Handlekurv label in the header. */
 .cart-link { display: inline-flex; align-items: center; gap: .45rem; }
 .cart-icon { flex: none; }
+/* The header cart stands out: navy button with a yellow count bubble. */
+.site-header .cart-link { border-color: var(--navy); background: var(--navy); color: #fff; font-weight: 700; }
+.site-header .cart-link:hover { border-color: #034ea2; background: #034ea2; color: #fff; }
+.site-header .cart-link:focus-visible { outline: 3px solid #f9a8f8; outline-offset: 2px; }
+.site-header [data-cart-count] { display: inline-grid; place-items: center; min-width: 1.45rem; height: 1.45rem; padding: 0 .35rem; border-radius: 999px; background: #fff8b5; color: var(--navy); font-size: .8rem; font-weight: 800; line-height: 1; }
 
 /* Category tiles: the product photo blends into the tile colour (white
    becomes the tone) and sits below the title so they never overlap. */
