@@ -578,7 +578,7 @@ function page(site, store, title, body, status = 200, options = {}) {
     <div><h2>${t.shop}</h2><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a>${footerCollections}<a href="/cart">${t.yourCart}</a></div>
     <div><h2>${t.help}</h2><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/returns">${t.returns}</a>${config.withdrawalFormUrl ? `<a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm}</a>` : ""}</div>
     <div><h2>${t.about}</h2><a href="/pages/about">${t.ourStory}</a>${contact}<a href="/policies/privacy">${t.privacy}</a><a href="/policies/terms">${t.terms}</a></div>
-  </div><div class="shell footer-bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(legalName)}${config.organizationNumber && !Array.isArray(config.companyDetailsPages) ? ` · ${escapeHtml(config.organizationNumber)}` : ""}</span><span>${t.poweredBy} <a href="https://reai.no" rel="external">ReAI</a></span></div></footer>
+  </div>${paymentBadges(config, t)}<div class="shell footer-bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(legalName)}${config.organizationNumber && !Array.isArray(config.companyDetailsPages) ? ` · ${escapeHtml(config.organizationNumber)}` : ""}</span><span>${t.poweredBy} <a href="https://reai.no" rel="external">ReAI</a></span></div></footer>
   <dialog class="menu-drawer" id="site-menu" data-menu-dialog aria-labelledby="site-menu-title"><div class="menu-inner"><div class="drawer-heading"><h2 id="site-menu-title">${t.menu}</h2><button type="button" data-close-menu aria-label="${t.closeMenu}">×</button></div><nav aria-labelledby="site-menu-title"><div class="menu-group"><h3>${t.shop}</h3><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a>${menuCollections}</div><div class="menu-group"><h3>${t.help}</h3><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/policies/returns">${t.returns}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/terms">${t.terms}</a></div><div class="menu-group"><h3>${t.about}</h3><a href="/pages/about">${t.ourStory}</a></div></nav></div></dialog>
   ${site && store.pagePath !== "/cart" ? `<dialog class="cart-drawer" data-cart-dialog aria-labelledby="cart-drawer-title"><div class="drawer-heading"><h2 id="cart-drawer-title">${t.yourCart}</h2><button type="button" data-close-cart aria-label="${t.close}">×</button></div>${cartContents(store)}<button class="button button-secondary" type="button" data-continue-shopping>${t.continueToStore}</button><a class="text-link" href="/cart">${t.viewCart} ↗</a></dialog>` : ""}
   ${scripts}
@@ -803,6 +803,15 @@ function campaignLink(store) {
   return campaign
     ? `<a class="campaign-link" href="/collections/${encodeURIComponent(campaign.handle)}"><span class="campaign-dot" aria-hidden="true"></span>${escapeHtml(campaign.title)}</a>`
     : "";
+}
+
+function paymentBadges(config, t) {
+  const methods = Array.isArray(config.paymentMethods) ? config.paymentMethods : [];
+  if (!methods.length) return "";
+  const badges = methods
+    .map((name) => `<li class="payment-badge payment-${escapeHtml(name.toLowerCase().replace(/[^a-z]+/g, "-"))}">${escapeHtml(name)}</li>`)
+    .join("");
+  return `<div class="shell footer-payments"><span>${t.securePayment}</span><ul aria-label="${t.securePayment}">${badges}</ul></div>`;
 }
 
 function campaignSection(store) {
