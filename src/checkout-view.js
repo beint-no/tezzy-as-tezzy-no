@@ -41,11 +41,15 @@ export function renderCheckoutPage(s, { completed = false, basePath = "" } = {})
   const no = !s.locale || /^(?:no|nb|nn)/i.test(s.locale);
   const t = (en, nb) => (no ? nb : en);
   const lang = no ? "nb" : "en";
-  const money = (v) =>
-    new Intl.NumberFormat(no ? "nb-NO" : "en-GB", {
+  const money = (v) => {
+    const digits = Number.isInteger(Number(v)) ? 0 : 2;
+    return new Intl.NumberFormat(no ? "nb-NO" : "en-GB", {
       style: "currency",
       currency: s.currency || "NOK",
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     }).format(Number(v));
+  };
   const local = (path) => `${basePath}${path === "/" ? "/" : path}`;
 
   const field = (name, label, autocomplete, type = "text", required = true, extra = "") =>

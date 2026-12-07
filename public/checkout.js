@@ -5,11 +5,15 @@ let state = JSON.parse(root.dataset.checkout);
 
 const no = !state.locale || /^(?:no|nb|nn)/i.test(state.locale);
 const t = (en, nb) => (no ? nb : en);
-const money = (v) =>
-  new Intl.NumberFormat(no ? "nb-NO" : "en-GB", {
+const money = (v) => {
+  const digits = Number.isInteger(Number(v)) ? 0 : 2;
+  return new Intl.NumberFormat(no ? "nb-NO" : "en-GB", {
     style: "currency",
     currency: state.currency || "NOK",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(Number(v));
+};
 
 const form = document.querySelector("[data-details-form]");
 const errorBox = document.querySelector("[data-error]");

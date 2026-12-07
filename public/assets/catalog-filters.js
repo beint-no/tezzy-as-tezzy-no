@@ -37,8 +37,8 @@ if (root) {
     new Intl.NumberFormat(nb ? "nb-NO" : "en", {
       style: "currency",
       currency,
-      maximumFractionDigits: 2,
-      minimumFractionDigits: 0,
+      maximumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2,
+      minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2,
     }).format(value);
   const languageLinks = [
     ...document.querySelectorAll('a.language, a[data-language-link]'),

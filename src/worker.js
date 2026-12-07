@@ -93,12 +93,26 @@ function withFullNameNote(product) {
 
 // "På lager", "På fjernlager" or "Utsolgt" above the description.
 function stockBadge(product, soldOut, t) {
-  const [kind, text] = soldOut
-    ? ["out", t.outOfStock]
-    : onRemoteStock(product)
-      ? ["remote", t.remoteStock]
-      : ["in", t.inStock];
+  if (soldOut) return "";
+  const [kind, text] = onRemoteStock(product)
+    ? ["remote", t.remoteStock]
+    : ["in", t.inStock];
   return `<p class="stock-badge stock-${kind}"><span aria-hidden="true"></span>${escapeHtml(text)}</p>`;
+}
+
+// Delivery estimate and short reassurances under the stock badge.
+function productAssurances(product, soldOut, store, t) {
+  const config = store.content || storeContent;
+  const days = config.offerPolicies?.handlingDays;
+  const delivery =
+    !onRemoteStock(product) && Array.isArray(days)
+      ? `<p class="delivery-estimate"><span aria-hidden="true">🚚</span> ${escapeHtml(t.shipsWithin.replace("{days}", days[0] === days[1] ? String(days[0]) : `${days[0]}–${days[1]}`))}</p>`
+      : "";
+  const items = config[language(store.locale)]?.productAssurances || [];
+  const list = items.length
+    ? `<ul class="assurances">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
+    : "";
+  return { delivery, list };
 }
 
 function descriptionHtml(item) {
@@ -122,9 +136,12 @@ function price(value, currency, locale) {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "";
   try {
+    const digits = Number.isInteger(amount) ? 0 : 2;
     return new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     }).format(amount);
   } catch {
     return `${amount.toFixed(2)} ${currency}`;
@@ -1098,7 +1115,7 @@ function productPage(site, store, product, requestedVariant) {
           <button class="button" type="submit"${soldOut ? " disabled" : ""}>${soldOut ? t.outOfStock : t.addToCart}</button><p data-add-message role="status"></p></form>`
             : ""
         }${notification}
-        ${stockBadge(product, soldOut, t)}
+        <div data-availability${soldOut || selected?.outOfStock ? " hidden" : ""}>${stockBadge(product, soldOut, t)}${productAssurances(product, soldOut, store, t).delivery}</div>${productAssurances(product, soldOut, store, t).list}
         ${descriptionHtml(withFullNameNote(withoutRemoteStockLine(product)))}
       </div>
     </div>${matchSection}${relatedSection}
