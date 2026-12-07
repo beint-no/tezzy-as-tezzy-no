@@ -823,11 +823,17 @@ function campaignLink(store) {
     : "";
 }
 
+const PAYMENT_LOGOS = { vipps: "vipps", visa: "visa", mastercard: "mc", "apple pay": "applepay", "google pay": "googlepay" };
+function paymentLogo(name) {
+  const key = PAYMENT_LOGOS[String(name).toLowerCase()];
+  return key ? `<img class="payment-logo" src="https://checkoutshopper-live.cdn.adyen.com/checkoutshopper/images/logos/${key}.svg" alt="" width="34" height="22" loading="lazy" decoding="async">` : "";
+}
+
 function paymentBadges(config, t) {
   const methods = Array.isArray(config.paymentMethods) ? config.paymentMethods : [];
   if (!methods.length) return "";
   const badges = methods
-    .map((name) => `<li class="payment-badge payment-${escapeHtml(name.toLowerCase().replace(/[^a-z]+/g, "-"))}">${escapeHtml(name)}</li>`)
+    .map((name) => `<li class="payment-badge payment-${escapeHtml(name.toLowerCase().replace(/[^a-z]+/g, "-"))}">${escapeHtml(name)}${paymentLogo(name)}</li>`)
     .join("");
   return `<div class="shell footer-payments"><span>${t.securePayment}</span><ul aria-label="${t.securePayment}">${badges}</ul></div>`;
 }

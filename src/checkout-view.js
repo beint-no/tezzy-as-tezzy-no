@@ -21,6 +21,12 @@ function safeImageUrl(value) {
   }
 }
 
+const PAYMENT_LOGOS = { vipps: "vipps", visa: "visa", mastercard: "mc", "apple pay": "applepay", "google pay": "googlepay" };
+function paymentLogo(name) {
+  const key = PAYMENT_LOGOS[String(name).toLowerCase()];
+  return key ? `<img class="payment-logo" src="https://checkoutshopper-live.cdn.adyen.com/checkoutshopper/images/logos/${key}.svg" alt="" width="34" height="22" loading="lazy" decoding="async">` : "";
+}
+
 function renderPaymentMarks(isNorway) {
   const badges = [
     ...(isNorway ? ["Vipps"] : []),
@@ -30,7 +36,7 @@ function renderPaymentMarks(isNorway) {
     "Google Pay",
   ];
   return `<div class="co-payment-marks" aria-label="${isNorway ? "Støttede betalingsmåter" : "Supported payment methods"}">${badges
-    .map((label) => `<span class="co-pay-pill">${escapeHtml(label)}</span>`)
+    .map((label) => `<span class="co-pay-pill">${escapeHtml(label)}${paymentLogo(label)}</span>`)
     .join("")}</div>`;
 }
 
