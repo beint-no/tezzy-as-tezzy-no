@@ -76,7 +76,7 @@ export const storeContent = {
       heading: "Følg oss gjerne på sosiale medier!",
       text: "Vi deler nyheter, gode tilbud og giveaways på sosiale medier. Følg med så du ikke går glipp av noe.",
     },
-    tagline: "Trygg betaling med Vipps · Henting i Stokke",
+    tagline: "Trygg betaling med Vipps · Levering i hele Norge · Henting i Stokke",
     heroEyebrow: "",
     heroTitle: "Ting som er verdt pengene",
     heroDescription:
