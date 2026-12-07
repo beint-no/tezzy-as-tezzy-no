@@ -387,10 +387,24 @@ if (galleryMain && galleryMain.querySelector("img")) {
   const dialog = document.createElement("dialog");
   dialog.className = "lightbox";
   dialog.setAttribute("aria-label", text.photos);
-  dialog.innerHTML = `<button type="button" class="lightbox-close" data-lightbox-close aria-label="${text.close}">×</button><div class="lightbox-stage" data-lightbox-stage><img alt=""></div><button type="button" class="lightbox-nav lightbox-prev" data-lightbox-step="-1" aria-label="${text.previousPhoto}">‹</button><button type="button" class="lightbox-nav lightbox-next" data-lightbox-step="1" aria-label="${text.nextPhoto}">›</button><p class="lightbox-count" data-lightbox-count></p>`;
+  const element = (tag, className, attributes = {}, content = "") => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    node.textContent = content;
+    return node;
+  };
+  const closeButton = element("button", "lightbox-close", { type: "button", "aria-label": text.close }, "×");
+  const stage = element("div", "lightbox-stage");
+  const large = element("img", "", { alt: "" });
+  stage.append(large);
+  const stepButtons = [
+    element("button", "lightbox-nav lightbox-prev", { type: "button", "aria-label": text.previousPhoto, "data-lightbox-step": "-1" }, "‹"),
+    element("button", "lightbox-nav lightbox-next", { type: "button", "aria-label": text.nextPhoto, "data-lightbox-step": "1" }, "›"),
+  ];
+  const counter = element("p", "lightbox-count");
+  dialog.append(closeButton, stage, ...stepButtons, counter);
   document.body.append(dialog);
-  const stage = dialog.querySelector("[data-lightbox-stage]");
-  const large = stage.querySelector("img");
   let current = 0;
   const show = (index) => {
     const list = photos();
@@ -399,8 +413,8 @@ if (galleryMain && galleryMain.querySelector("img")) {
     stage.classList.remove("zoomed");
     large.src = largestSource(source);
     large.alt = source.alt || "";
-    dialog.querySelector("[data-lightbox-count]").textContent = list.length > 1 ? `${current + 1} / ${list.length}` : "";
-    dialog.querySelectorAll("[data-lightbox-step]").forEach((button) => (button.hidden = list.length < 2));
+    counter.textContent = list.length > 1 ? `${current + 1} / ${list.length}` : "";
+    stepButtons.forEach((button) => (button.hidden = list.length < 2));
   };
   const open = () => {
     const pressed = galleryButtons.findIndex((button) => button.getAttribute("aria-pressed") === "true");
@@ -418,8 +432,8 @@ if (galleryMain && galleryMain.querySelector("img")) {
       open();
     }
   });
-  dialog.querySelector("[data-lightbox-close]").addEventListener("click", () => dialog.close());
-  dialog.querySelectorAll("[data-lightbox-step]").forEach((button) =>
+  closeButton.addEventListener("click", () => dialog.close());
+  stepButtons.forEach((button) =>
     button.addEventListener("click", () => show(current + Number(button.dataset.lightboxStep))),
   );
   dialog.addEventListener("click", (event) => {
