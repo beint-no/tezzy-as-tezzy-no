@@ -23,7 +23,7 @@ if (root) {
   const byId = new Map(products.map((p) => [p.id, p])),
     statuses = new Map(fixtureStock || []);
   const originalPrices = new Map(
-    cards.map((c) => [c, c.querySelector("[data-product-price]").innerHTML]),
+    cards.map((c) => [c, [...c.querySelector("[data-product-price]").childNodes].map((n) => n.cloneNode(true))]),
   );
   const search = root.querySelector("[data-catalog-search]"),
     min = root.querySelector("[data-filter-min]"),
@@ -259,7 +259,7 @@ if (root) {
             values.length &&
             (key.startsWith("attribute:") || key.startsWith("option:")),
         );
-      price.innerHTML = originalPrices.get(card);
+      price.replaceChildren(...originalPrices.get(card).map((n) => n.cloneNode(true)));
       if (constrained && variants.length) {
         const prices = [
           ...new Set(

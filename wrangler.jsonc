@@ -1,1 +1,30 @@
-{"name":"tezzy-as","main":"./src/worker.js","compatibility_date":"2026-12-01","workers_dev":true,"preview_urls":true,"keep_vars":true,"assets":{"directory":"./public","binding":"ASSETS","run_worker_first":true},"vars":{"REAI_API_BASE_URL":"https://app.reai.no","REAI_MANAGED_PREVIEWS":"true"},"previews":{"vars":{"REAI_API_BASE_URL":"https://app.reai.no"}}}
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "tezzy-as",
+  "main": "./src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "REAI_API_BASE_URL": "https://app.reai.no",
+    "REAI_MANAGED_PREVIEWS": "true"
+  },
+  "previews": {
+    "vars": {
+      "REAI_API_BASE_URL": "https://app.reai.no",
+      "CHECKOUT_ENABLED": "false"
+    }
+  },
+  "observability": {
+    "enabled": true
+  },
+  "build": {
+    "command": "node tools/lint.mjs"
+  }
+}

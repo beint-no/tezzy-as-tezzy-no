@@ -11,7 +11,7 @@ export const storeContent = {
   // Printable withdrawal form linked from the footer and the returns page.
   withdrawalFormUrl: "/angrerettskjema.pdf",
   // Logo shown in the header and footer instead of the store name.
-  logo: { src: "/tezzy-logo.png", width: 494, height: 240 },
+  logo: { src: "/tezzy-logo.avif", width: 494, height: 240 },
   // Google Search Console ownership check for https://tezzy.no/ (HTML tag
   // method). Keep it: removing it makes Google drop the verification.
   googleSiteVerification: "flVPW0QArPY7wtvFJc_00vWURFVTyYvUHdxqP6ZLuDY",

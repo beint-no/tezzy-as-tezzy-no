@@ -837,9 +837,9 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .catalog-mobile-dialog summary {
   padding: 16px 0;
   cursor: pointer;
-}
-.catalog-mobile-dialog summary span:last-child {
-  float: right;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 .catalog-mobile-dialog small {
   margin-left: auto;

@@ -1,0 +1,26 @@
+{
+  "package": "@reai/site-sdk",
+  "version": "2.2.0",
+  "files": {
+    "reai/client/index.mjs": "2130b7622fed3a67a490d4a642150e0710f1e2311600fa0a55c7582c41e1697f",
+    "reai/client/package.json": "9d1ad83e9633653840c42e4ee7ab91d5b095dfe5a3244f813232f23cbdd94957",
+    "reai/client/site-api.d.ts": "e7259840b536621c0024476462a6e252d3a62db303c176eb98478046d01d0fbd",
+    "reai/sdk/browser/analytics.mjs": "d48cf863145d8daff0159b8630181e3ebc7031d23ee4a0fd97dae15b03b67778",
+    "reai/sdk/browser/dom.mjs": "80076a6486cfcdf22e61f47e68bf08def6cdae59035178662f2e61f0d3d8b287",
+    "reai/sdk/browser/turnstile.mjs": "63a004273eb1ad944b57095e3e1a37f9c402df1d08762b50f4ab76a539502ff5",
+    "reai/sdk/index.mjs": "c282349ee10c658133ce7da10cab4ed748a5f2b272c18ae86a8863c0c254379f",
+    "reai/sdk/shared/search.mjs": "0144037aa3634f56315493275e22eb862392828620ea4b839959080267d72182",
+    "reai/sdk/version.mjs": "638c09fe9b280073db160f6890a09ecb196bea99e8cbee1132df732d54b66528",
+    "reai/sdk/worker/analytics.mjs": "1c77f29c8555a829557f83a935cd332a7a6c516e94a7034f38d5200c42f84453",
+    "reai/sdk/worker/cache.mjs": "1797ff38f73d67f4de1d6d2859a6a4153047b812e0ff8d15137e2cfad2122b3e",
+    "reai/sdk/worker/checkout.mjs": "a333193a659a6ecf6c8f23424be0e96988afb8b3ac5e4da69be3be8e15560057",
+    "reai/sdk/worker/clients.mjs": "df2b805257c34f3ce310aaf9c2ad5a88dddbc0746734112df397a1a49f69d244",
+    "reai/sdk/worker/html.mjs": "99486d5e3f0de24ba4c9602e96a42fc31334d54462a1aca4541b9433137b64c4",
+    "reai/sdk/worker/public-api.mjs": "fbb3404dc58116c5cd2e21d74bb0a2f01a9aaee8d99ae081dc4f5dea62f0a32c",
+    "reai/sdk/worker/response.mjs": "287d8d7b76db0343b1a8215dfc5a975d617c96ca63cff98ac9844d816e7e41b2",
+    "reai/sdk/worker/security.mjs": "1fede1a70a50b15c5b72d0b388c88111c2a1a967ffae387a944c2f66e8e3029c",
+    "reai/sdk/worker/static.mjs": "36d336bce653db1bb78b77736a3f8eb9c23894cc8fb322caa841c5de43c46ee5",
+    "reai/sdk/worker/storefront.mjs": "ec329974f1d8f8451b09ecb5f7f1a245cf5f7d5d39d03016a3f07141542ad68f",
+    "reai/sdk/worker/turnstile.mjs": "f2d83b9a795271aff6461c8e9ced83914b53c3546d132b64d91a03159a9d89ef"
+  }
+}
