@@ -163,7 +163,7 @@ export function renderCheckoutPage(s, { completed = false, basePath = "" } = {})
               </div>
               <fieldset class="co-delivery" data-carrier-delivery ${storePickup || s.shippingRequired === false ? "hidden" : ""}>
                 <legend>${t("Delivery method", "Leveringsmåte")}</legend>
-                <p class="co-hint">${t("Shipped from Tezzy AS in Melsomvik with Bring and PostNord.", "Sendes fra Tezzy AS i Melsomvik med Bring og PostNord.")}</p>
+                <p class="co-hint">${t("Shipped from Tezzy in Stokke with Bring and PostNord.", "Sendes fra Tezzy i Stokke med Bring og PostNord.")}</p>
                 <div data-delivery-options><p>${t("Enter your address to see delivery options.", "Oppgi adressen for å se leveringsalternativer.")}</p></div>
               </fieldset>
               <p class="co-error" data-error role="alert" tabindex="-1" hidden></p>
