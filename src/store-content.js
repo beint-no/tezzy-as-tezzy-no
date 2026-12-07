@@ -10,6 +10,8 @@ export const storeContent = {
   companyDetailsPages: ["about"],
   // Printable withdrawal form linked from the footer and the returns page.
   withdrawalFormUrl: "/angrerettskjema.pdf",
+  // Payment methods shown as badges in the footer. Keep in step with checkout.
+  paymentMethods: ["Vipps", "Visa", "Mastercard", "Apple Pay", "Google Pay"],
   // Logo shown in the header and footer instead of the store name.
   logo: { src: "/tezzy-logo.avif", width: 494, height: 240 },
   // Google Search Console ownership check for https://tezzy.no/ (HTML tag
@@ -74,7 +76,7 @@ export const storeContent = {
       heading: "Følg oss gjerne på sosiale medier!",
       text: "Vi deler nyheter, gode tilbud og giveaways på sosiale medier. Følg med så du ikke går glipp av noe.",
     },
-    tagline: "Ny norsk nettbutikk · Følg med, vi har så vidt begynt",
+    tagline: "Trygg betaling med Vipps · Levering i hele Norge · Henting i Stokke",
     heroEyebrow: "",
     heroTitle: "Ting som er verdt pengene",
     heroDescription:
@@ -85,7 +87,7 @@ export const storeContent = {
     brandLinks: {
       heading: "Mobil etter merke",
       collection: "mobil",
-      brands: ["iPhone", "Samsung", "Xiaomi", "Honor", "Oppo"],
+      brands: ["iPhone", "Samsung", "Xiaomi", "Honor"],
     },
     pages: {
       about: {
