@@ -1188,6 +1188,13 @@ body, .site-header { background: var(--page-bg); }
 .footer-payments ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
 .payment-badge { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .4rem .3rem .75rem; border-radius: 8px; background: #fff; color: var(--navy); font-size: .8rem; font-weight: 800; letter-spacing: -.01em; }
 .payment-logo { display: block; width: 34px; height: 22px; flex: none; border-radius: 4px; }
+.footer-delivery { padding-top: 0; border-top: 0; }
+.footer-payments > span { flex-basis: 100%; }
+.delivery-badge { min-height: 2.15rem; padding: .3rem .75rem; }
+.delivery-logo { display: block; width: auto; height: 20px; }
+.delivery-logo.delivery-postnord { height: 13px; }
+.delivery-pickup { gap: .35rem; }
+.delivery-pickup svg { flex: none; color: #e0218a; }
 
 /* Delivery estimate and reassurances on product pages. */
 .delivery-estimate { margin: .9rem 0 0; color: var(--navy); font-size: .95rem; font-weight: 700; }

@@ -11,6 +11,12 @@ export const storeContent = {
   withdrawalFormUrl: "/angrerettskjema.pdf",
   // Payment methods shown as badges in the footer. Keep in step with checkout.
   paymentMethods: ["Vipps", "Visa", "Mastercard", "Apple Pay", "Google Pay"],
+  // Delivery options shown under the payment badges. Keep in step with checkout.
+  deliveryMethods: [
+    { name: "Bring", logo: "/assets/logos/bring.svg", width: 126, height: 48 },
+    { name: "PostNord", logo: "/assets/logos/postnord.png", width: 886, height: 167 },
+    { name: "Henting i Stokke" },
+  ],
   // Logo shown in the header and footer instead of the store name.
   logo: { src: "/tezzy-logo.avif", width: 494, height: 240 },
   // Google Search Console ownership check for https://tezzy.no/ (HTML tag
