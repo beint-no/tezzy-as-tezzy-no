@@ -475,13 +475,6 @@ function page(site, store, title, body, status = 200, options = {}) {
   const content = config[language(resolvedLocale)];
   const name = site?.name || config.legalName || "Storefront";
   const legalName = config.legalName || name;
-  const footerCollections = (store?.collections || [])
-    .slice(0, 3)
-    .map(
-      (collection) =>
-        `<a href="/collections/${encodeURIComponent(collection.handle)}">${escapeHtml(collection.title)}</a>`,
-    )
-    .join("");
   const menuCollections = (store?.collections || [])
     .map(
       (collection) =>
@@ -600,7 +593,7 @@ function page(site, store, title, body, status = 200, options = {}) {
   ${socialBand(store)}
   <footer class="site-footer"><div class="shell footer-grid">
     <div class="footer-brand">${wordmark}<p>${escapeHtml(content.aboutIntro)}</p></div>
-    <div><h2>${t.shop}</h2><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a>${footerCollections}<a href="/cart">${t.yourCart}</a></div>
+    <div><h2>${t.shop}</h2><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a><a href="/cart">${t.yourCart}</a></div>
     <div><h2>${t.help}</h2><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/returns">${t.returns}</a>${config.withdrawalFormUrl ? `<a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm}</a>` : ""}</div>
     <div><h2>${t.about}</h2><a href="/pages/about">${t.ourStory}</a>${contact}<a href="/policies/privacy">${t.privacy}</a><a href="/policies/terms">${t.terms}</a></div>
   </div>${paymentBadges(config, t)}<div class="shell footer-bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(legalName)}${config.organizationNumber && !Array.isArray(config.companyDetailsPages) ? ` · ${escapeHtml(config.organizationNumber)}` : ""}</span><span>${t.poweredBy} <a href="https://reai.no" rel="external">ReAI</a></span></div></footer>
