@@ -32,6 +32,11 @@ const text = nb
       signupSuccess: "Påmeldingen er mottatt.",
       signupError: "Påmelding er midlertidig utilgjengelig. Prøv igjen senere.",
       subscribe: "Meld meg på",
+      photos: "Produktbilder",
+      close: "Lukk",
+      enlargePhoto: "Forstørr bildet",
+      previousPhoto: "Forrige bilde",
+      nextPhoto: "Neste bilde",
     }
   : {
       outOfStock: "Out of stock",
@@ -54,6 +59,11 @@ const text = nb
       signupSuccess: "Your signup has been received.",
       signupError: "Signup is temporarily unavailable. Please try again later.",
       subscribe: "Subscribe",
+      photos: "Product photos",
+      close: "Close",
+      enlargePhoto: "Enlarge photo",
+      previousPhoto: "Previous photo",
+      nextPhoto: "Next photo",
     };
 const context = new URLSearchParams();
 for (const key of ["market", "locale"]) {
@@ -357,6 +367,91 @@ variantSelect?.addEventListener("change", () => {
   const index = variantSelect.selectedOptions[0]?.dataset.imageIndex;
   if (index !== undefined) showGalleryImage(galleryButtons[Number(index)]);
 });
+// Tap the main product photo to see it full screen. Tap the photo again to
+// zoom in and pan; arrows, swipes and the keyboard move between photos.
+const galleryMain = document.querySelector("[data-gallery-main]");
+if (galleryMain && galleryMain.querySelector("img")) {
+  const largestSource = (image) => {
+    const candidates = (image.getAttribute("srcset") || "")
+      .split(",")
+      .map((entry) => entry.trim().split(/\s+/))
+      .filter(([url, width]) => url && /^\d+w$/.test(width || ""))
+      .map(([url, width]) => ({ url, width: parseInt(width, 10) }));
+    candidates.sort((a, b) => b.width - a.width);
+    return candidates[0]?.url || image.currentSrc || image.src;
+  };
+  const photos = () => {
+    const thumbs = galleryButtons.map((button) => button.querySelector("img")).filter(Boolean);
+    return thumbs.length ? thumbs : [galleryMain.querySelector("img")];
+  };
+  const dialog = document.createElement("dialog");
+  dialog.className = "lightbox";
+  dialog.setAttribute("aria-label", text.photos);
+  dialog.innerHTML = `<button type="button" class="lightbox-close" data-lightbox-close aria-label="${text.close}">×</button><div class="lightbox-stage" data-lightbox-stage><img alt=""></div><button type="button" class="lightbox-nav lightbox-prev" data-lightbox-step="-1" aria-label="${text.previousPhoto}">‹</button><button type="button" class="lightbox-nav lightbox-next" data-lightbox-step="1" aria-label="${text.nextPhoto}">›</button><p class="lightbox-count" data-lightbox-count></p>`;
+  document.body.append(dialog);
+  const stage = dialog.querySelector("[data-lightbox-stage]");
+  const large = stage.querySelector("img");
+  let current = 0;
+  const show = (index) => {
+    const list = photos();
+    current = (index + list.length) % list.length;
+    const source = list[current];
+    stage.classList.remove("zoomed");
+    large.src = largestSource(source);
+    large.alt = source.alt || "";
+    dialog.querySelector("[data-lightbox-count]").textContent = list.length > 1 ? `${current + 1} / ${list.length}` : "";
+    dialog.querySelectorAll("[data-lightbox-step]").forEach((button) => (button.hidden = list.length < 2));
+  };
+  const open = () => {
+    const pressed = galleryButtons.findIndex((button) => button.getAttribute("aria-pressed") === "true");
+    show(Math.max(pressed, 0));
+    dialog.showModal();
+  };
+  galleryMain.classList.add("zoomable");
+  galleryMain.tabIndex = 0;
+  galleryMain.setAttribute("role", "button");
+  galleryMain.setAttribute("aria-label", text.enlargePhoto);
+  galleryMain.addEventListener("click", open);
+  galleryMain.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      open();
+    }
+  });
+  dialog.querySelector("[data-lightbox-close]").addEventListener("click", () => dialog.close());
+  dialog.querySelectorAll("[data-lightbox-step]").forEach((button) =>
+    button.addEventListener("click", () => show(current + Number(button.dataset.lightboxStep))),
+  );
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog || event.target === stage) dialog.close();
+  });
+  large.addEventListener("click", (event) => {
+    const zoomed = stage.classList.toggle("zoomed");
+    if (zoomed) {
+      const box = large.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      requestAnimationFrame(() => {
+        stage.scrollLeft = x * stage.scrollWidth - stage.clientWidth / 2;
+        stage.scrollTop = y * stage.scrollHeight - stage.clientHeight / 2;
+      });
+    }
+  });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") show(current - 1);
+    if (event.key === "ArrowRight") show(current + 1);
+  });
+  let touchStart = null;
+  stage.addEventListener("touchstart", (event) => {
+    touchStart = event.touches.length === 1 ? event.touches[0].clientX : null;
+  }, { passive: true });
+  stage.addEventListener("touchend", (event) => {
+    if (touchStart === null || stage.classList.contains("zoomed")) return;
+    const distance = event.changedTouches[0].clientX - touchStart;
+    if (Math.abs(distance) > 50) show(current + (distance < 0 ? 1 : -1));
+    touchStart = null;
+  });
+}
 // Clickable option boxes. Choosing a value selects the variant that keeps as
 // many of the other choices as possible, preferring variants in stock.
 const optionPickers = document.querySelector("[data-option-pickers]");

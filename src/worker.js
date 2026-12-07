@@ -268,7 +268,7 @@ function newsletter(site, store) {
   const config = store.content || storeContent;
   if (config.newsletterEnabled === false || !site) return "";
   const t = ui(store.locale);
-  return `<section class="shell newsletter" aria-labelledby="newsletter-title"><div><h2 id="newsletter-title">${t.newsletterTitle}</h2><p>${t.newsletterText}</p></div><form data-newsletter><label for="newsletter-email">${t.email}</label><div class="newsletter-fields"><input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="${t.emailPlaceholder}"><button class="button" type="submit">${t.subscribe}</button></div><label class="newsletter-consent"><input type="checkbox" name="consent" required><span>${t.newsletterConsent} ${escapeHtml(config.legalName || site.name)}. <a href="/policies/privacy">${t.privacy}</a></span></label><label class="newsletter-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p data-newsletter-status role="status"></p></form></section>`;
+  return `<section class="shell newsletter" aria-labelledby="newsletter-title"><div><h2 id="newsletter-title">${t.newsletterTitle}</h2><p>${t.newsletterText}</p></div><form data-newsletter><label for="newsletter-email">${t.email}</label><div class="newsletter-fields"><input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="${t.emailPlaceholder}"><button class="button" type="submit">${t.subscribe}</button></div><label class="newsletter-consent"><input type="checkbox" name="consent" required><span>${t.newsletterConsent} ${escapeHtml(site.name || config.legalName)}. <a href="/policies/privacy">${t.privacy}</a></span></label><label class="newsletter-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p data-newsletter-status role="status"></p></form></section>`;
 }
 
 const socialIcons = {
@@ -1007,7 +1007,7 @@ function matchingProducts(store, product) {
       .filter((collection) => (collection.products || []).some((entry) => entry.id === product.id))
       .map((collection) => collection.handle),
   );
-  return (store.products || []).filter((other) => {
+  const byModel = (store.products || []).filter((other) => {
     if (other.id === product.id) return false;
     const shared = (store.collections || []).some(
       (collection) => own.has(collection.handle) && (collection.products || []).some((entry) => entry.id === other.id),
@@ -1015,7 +1015,31 @@ function matchingProducts(store, product) {
     if (shared) return false;
     for (const model of productModels(other)) if (models.has(model)) return true;
     return false;
-  }).slice(0, 8);
+  });
+  return [...byModel, ...phoneAccessories(store, product, byModel)].slice(0, 8);
+}
+
+// Phones also get the chargers, cables and power banks that work with any
+// USB-C phone. Model-specific items (cases, Lightning) only come via the
+// model match above, and wireless/MagSafe chargers only go with iPhones.
+function phoneAccessories(store, product, already) {
+  const byHandle = (handle) => (store.collections || []).find((collection) => collection.handle === handle);
+  const phones = byHandle("mobil");
+  const accessories = byHandle("tilbehor");
+  if (!phones || !accessories) return [];
+  if (!(phones.products || []).some((entry) => entry.id === product.id)) return [];
+  const iphone = /iphone/i.test(product.title || "");
+  const taken = new Set(already.map((item) => item.id));
+  // Same-brand chargers first, e.g. Samsung chargers on Samsung phones.
+  const brand = (product.brand || (product.title || "").split(" ")[0]).toLowerCase();
+  const sameBrand = (item) => Number((item.brand || item.title || "").toLowerCase().startsWith(brand));
+  return resolveCollectionProducts(store, accessories).filter((item) => {
+    const title = item.title || "";
+    if (item.id === product.id || taken.has(item.id)) return false;
+    if (/iphone|lightning|deksel|hub/i.test(title)) return false;
+    if (!iphone && /maggo|magsafe|trådløs/i.test(title)) return false;
+    return true;
+  }).sort((a, b) => sameBrand(b) - sameBrand(a));
 }
 
 function productPage(site, store, product, requestedVariant) {
@@ -1410,12 +1434,17 @@ function routeHandle(pathname, segment) {
   }
 }
 
+// Tezzy only sells in Norwegian, so pages rendered before the store is
+// loaded (404, maintenance) use Norwegian unless a locale is asked for.
 function inferredLocale(request, url) {
-  const param = url.searchParams.get("locale");
-  if (param) return param;
-  const accept = request.headers.get("Accept-Language") || "";
-  if (/\b(?:nb|nn|no)\b/i.test(accept)) return "nb";
-  return "en";
+  return url.searchParams.get("locale") || "nb";
+}
+
+function notFoundBody(t, store) {
+  const picks = store
+    ? frontPageMix(store, 4)
+    : [];
+  return `<section class="shell inner-page not-found"><span class="eyebrow">404</span><h1>${t.notFoundHeading}</h1><p>${t.notFoundText}</p><form class="not-found-search" action="/collections/all" method="get" role="search"><label class="visually-hidden" for="not-found-search">${t.searchPlaceholder}</label><input id="not-found-search" type="search" name="q" placeholder="${t.searchPlaceholder}" enterkeyhint="search"><button class="button" type="submit">${t.searchButton}</button></form><div class="not-found-links"><a class="button button-secondary" href="/collections/all">${t.allProducts}</a><a class="button button-secondary" href="/collections">${t.collections}</a></div></section>${picks.length ? `<section class="shell product-section"><div class="section-heading"><h2>${t.ourProducts}</h2></div><div class="product-grid">${picks.map((product) => card(product, store)).join("")}</div></section>` : ""}`;
 }
 
 function isKnownGetRoute(pathname) {
@@ -1870,7 +1899,7 @@ async function handle(request, env, url, ctx) {
         pagePath: url.pathname,
       },
       t.notFound,
-      `<section class="shell inner-page"><span class="eyebrow">404</span><h1>${t.notFoundHeading}</h1><a class="button" href="/">${t.backToStore}</a></section>`,
+      notFoundBody(t),
       404,
       { cacheable: false },
     );
@@ -2285,7 +2314,7 @@ async function handle(request, env, url, ctx) {
       site,
       store,
       t.notFound,
-      `<section class="shell inner-page"><span class="eyebrow">404</span><h1>${t.notFoundHeading}</h1><a class="button" href="/">${t.backToStore}</a></section>`,
+      notFoundBody(t, store),
       404,
       { cacheable: false },
     );

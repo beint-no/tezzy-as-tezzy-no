@@ -87,7 +87,7 @@ test("shows setup page without making an upstream request when configuration is 
     {},
   );
   assert.equal(response.status, 503);
-  assert.match(await response.text(), /being set up/);
+  assert.match(await response.text(), /under oppsett/);
 });
 
 test("renders editable information pages and linked footer without exposing credentials", async (context) => {
