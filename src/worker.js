@@ -1019,6 +1019,12 @@ function matchingProducts(store, product) {
   return [...byModel, ...phoneAccessories(store, product, byModel)].slice(0, 8);
 }
 
+// Products in the "mobil" collection count as phones.
+function isPhone(store, product) {
+  const phones = (store.collections || []).find((collection) => collection.handle === "mobil");
+  return Boolean(phones && (phones.products || []).some((entry) => entry.id === product.id));
+}
+
 // Phones also get the chargers, cables and power banks that work with any
 // USB-C phone. Model-specific items (cases, Lightning) only come via the
 // model match above, and wireless/MagSafe chargers only go with iPhones.
@@ -1060,7 +1066,7 @@ function productPage(site, store, product, requestedVariant) {
     : (store.products || []).filter((p) => p.id !== product.id).slice(0, 4);
   const matches = matchingProducts(store, product);
   const matchSection = matches.length
-    ? `<section class="product-section"><div class="section-heading"><h2>${t.fitsWith}</h2></div><div class="product-grid">${matches.map((p) => card(p, store)).join("")}</div></section>`
+    ? `<section class="product-section"><div class="section-heading"><h2>${isPhone(store, product) ? t.accessoriesThatFit : t.fitsWith}</h2></div><div class="product-grid">${matches.map((p) => card(p, store)).join("")}</div></section>`
     : "";
   const relatedSection = related.length
     ? `<section class="product-section"><div class="section-heading"><h2>${category ? escapeHtml(t.moreFromCategory.replace("{name}", category.collection.title)) : t.moreProducts}</h2>${category ? `<a class="text-link" href="/collections/${encodeURIComponent(category.collection.handle)}">${t.viewCategory} ↗</a>` : ""}</div><div class="product-grid">${related.map((p) => card(p, store)).join("")}</div></section>`
