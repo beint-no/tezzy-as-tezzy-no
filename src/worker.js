@@ -101,6 +101,14 @@ function stockBadge(product, soldOut, t) {
 }
 
 // Delivery estimate and short reassurances under the stock badge.
+// A plain e-mail link for questions, with the product name as the subject.
+function askUs(product, store, t) {
+  const email = (store.content || storeContent).contactEmail;
+  if (!email) return "";
+  const href = `mailto:${email}?subject=${encodeURIComponent(`${t.askUsSubject} ${product.title}`)}`;
+  return `<p class="ask-us">${escapeHtml(t.askUsQuestion)} <a href="${escapeHtml(href)}">${escapeHtml(email)}</a></p>`;
+}
+
 function productAssurances(product, soldOut, store, t) {
   const config = store.content || storeContent;
   const days = config.offerPolicies?.handlingDays;
@@ -1112,10 +1120,11 @@ function productPage(site, store, product, requestedVariant) {
           options
             ? `<form data-add-to-cart>${pickers}<div class="variant-select" data-variant-select-wrap><label for="variant">${t.options}</label><select id="variant" name="variantId" required${soldOut ? " disabled" : ""}>${options}</select></div>
           <input type="hidden" name="quantity" value="1">
-          <button class="button" type="submit"${soldOut ? " disabled" : ""}>${soldOut ? t.outOfStock : t.addToCart}</button><p data-add-message role="status"></p></form>`
+          <button class="button" type="submit" data-add-button data-label-add="${escapeHtml(t.addToCart)}" data-label-out="${escapeHtml(t.outOfStock)}"${soldOut || selected?.outOfStock ? " disabled" : ""}>${soldOut || selected?.outOfStock ? t.outOfStock : t.addToCart}</button><p data-add-message role="status"></p></form>
+          <div class="sticky-buy" data-sticky-buy hidden><div><span class="sticky-buy-title">${escapeHtml(product.title)}</span><strong data-sticky-price>${escapeHtml(price(selected?.price, store.currency, store.locale))}</strong></div><button class="button" type="button" data-sticky-add${soldOut || selected?.outOfStock ? " disabled" : ""}>${soldOut || selected?.outOfStock ? t.outOfStock : t.addToCart}</button></div>`
             : ""
         }${notification}
-        <div data-availability${soldOut || selected?.outOfStock ? " hidden" : ""}>${stockBadge(product, soldOut, t)}${productAssurances(product, soldOut, store, t).delivery}</div>${productAssurances(product, soldOut, store, t).list}
+        <div data-availability${soldOut || selected?.outOfStock ? " hidden" : ""}>${stockBadge(product, soldOut, t)}${productAssurances(product, soldOut, store, t).delivery}</div>${productAssurances(product, soldOut, store, t).list}${askUs(product, store, t)}
         ${descriptionHtml(withFullNameNote(withoutRemoteStockLine(product)))}
       </div>
     </div>${matchSection}${relatedSection}

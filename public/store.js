@@ -285,10 +285,32 @@ variantSelect?.addEventListener("change", () => {
   document.querySelector("[data-variant-sku]").textContent = option.dataset.sku
     ? `SKU: ${option.dataset.sku}`
     : "";
-  // Stock status and delivery time only apply to a variant that can be bought.
+  // Stock status, delivery time and the buy buttons follow the chosen variant.
+  const unavailable = option.dataset.outOfStock === "true";
   const availability = document.querySelector("[data-availability]");
-  if (availability) availability.hidden = option.dataset.outOfStock === "true";
+  if (availability) availability.hidden = unavailable;
+  const addButton = document.querySelector("[data-add-button]");
+  if (addButton) {
+    const label = unavailable ? addButton.dataset.labelOut : addButton.dataset.labelAdd;
+    for (const button of [addButton, document.querySelector("[data-sticky-add]")]) {
+      if (!button) continue;
+      button.disabled = unavailable;
+      button.textContent = label;
+    }
+  }
+  const stickyPrice = document.querySelector("[data-sticky-price]");
+  if (stickyPrice) stickyPrice.textContent = option.dataset.price;
 });
+// On phones, keep price and buy button at the bottom once the real button
+// has scrolled out of view above.
+const stickyBuy = document.querySelector("[data-sticky-buy]");
+const mainAddButton = document.querySelector("[data-add-button]");
+if (stickyBuy && mainAddButton && "IntersectionObserver" in window) {
+  new IntersectionObserver(([entry]) => {
+    stickyBuy.hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
+  }).observe(mainAddButton);
+  stickyBuy.querySelector("[data-sticky-add]")?.addEventListener("click", () => mainAddButton.click());
+}
 const galleryButtons = [...document.querySelectorAll("[data-gallery-image]")];
 const showGalleryImage = (button) => {
   const image = button?.querySelector("img");

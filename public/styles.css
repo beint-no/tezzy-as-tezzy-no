@@ -1163,3 +1163,15 @@ body, .site-header { background: var(--page-bg); }
 .assurances { display: grid; gap: .35rem; margin: .9rem 0 0; padding: 0; list-style: none; color: #3d3d48; font-size: .92rem; }
 .assurances li { display: flex; gap: .5rem; align-items: baseline; }
 .assurances li::before { content: "✓"; color: #1a7f37; font-weight: 800; }
+
+.ask-us { margin: .9rem 0 0; color: #3d3d48; font-size: .92rem; }
+.ask-us a { color: var(--navy); font-weight: 700; }
+.sticky-buy { display: none; }
+@media (max-width: 700px) {
+  .sticky-buy:not([hidden]) { position: fixed; z-index: 40; right: 0; bottom: 0; left: 0; display: flex; gap: .8rem; align-items: center; justify-content: space-between; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid rgba(0,0,0,.1); box-shadow: 0 -6px 18px rgba(0,0,0,.08); }
+  .sticky-buy > div { display: grid; min-width: 0; }
+  .sticky-buy-title { overflow: hidden; color: #3d3d48; font-size: .8rem; white-space: nowrap; text-overflow: ellipsis; }
+  .sticky-buy strong { color: var(--navy); font-size: 1.05rem; }
+  .sticky-buy .button { flex: none; }
+  body:has(.sticky-buy:not([hidden])) { padding-bottom: 5.5rem; }
+}
