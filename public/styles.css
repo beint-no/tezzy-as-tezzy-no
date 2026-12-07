@@ -1175,3 +1175,7 @@ body, .site-header { background: var(--page-bg); }
   .sticky-buy .button { flex: none; }
   body:has(.sticky-buy:not([hidden])) { padding-bottom: 5.5rem; }
 }
+
+.cart-bump { animation: cart-bump .45s ease; }
+@keyframes cart-bump { 40% { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .cart-bump { animation: none; } }

@@ -199,6 +199,27 @@ menuDialog?.addEventListener("click", (event) => {
 
 const dialog = document.querySelector("[data-cart-dialog]");
 let opener;
+// Adding to the cart keeps the shopper on the page: the button briefly says
+// it worked and the cart count in the header goes up.
+function confirmAdded(button) {
+  const buttons = [button];
+  if (button.matches("[data-add-button]")) buttons.push(document.querySelector("[data-sticky-add]"));
+  for (const target of buttons.filter(Boolean)) {
+    if (!target.dataset.labelBefore) target.dataset.labelBefore = target.textContent;
+    target.textContent = `✓ ${text.added.replace(/.$/, "")}`;
+    clearTimeout(target.addedTimer);
+    target.addedTimer = setTimeout(() => {
+      if (!target.disabled) target.textContent = target.dataset.labelBefore;
+      delete target.dataset.labelBefore;
+    }, 2000);
+  }
+  document.querySelectorAll(".cart-link").forEach((link) => {
+    link.classList.remove("cart-bump");
+    void link.offsetWidth;
+    link.classList.add("cart-bump");
+  });
+}
+
 async function openCart(source) {
   if (!dialog) {
     location.assign(route("/cart"));
@@ -266,8 +287,10 @@ document.querySelectorAll("[data-add-to-cart]").forEach((form) =>
       saveCart(cart);
       trackEvent("add_to_cart", { variantId, quantity });
       message.textContent = text.added;
-      openCart(button);
+      message.classList.add("visually-hidden");
+      confirmAdded(button);
     } catch {
+      message.classList.remove("visually-hidden");
       message.textContent = text.saveError;
     }
   }),
