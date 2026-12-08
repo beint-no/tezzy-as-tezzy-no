@@ -1082,8 +1082,14 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 
 /* Page background: a soft version of the announcement bar's
    yellow-peach-pink gradient. Products sit on white. */
-:root { --page-bg: linear-gradient(135deg, #fffbe0, #fff0ec 50%, #fdeafd) fixed; }
-body, .site-header { background: var(--page-bg); }
+:root { --page-bg: linear-gradient(135deg, #fffbe0, #fff0ec 50%, #fdeafd); }
+/* The gradient sits on a layer fixed to the screen. iPhone Safari ignores
+   "background-attachment: fixed", which stretched the gradient over the
+   whole page and left phones with a flat yellow background. */
+:root { background: #fff0ec; }
+body { background: transparent; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--page-bg); pointer-events: none; }
+.site-header { background: var(--page-bg); }
 .product-image, .detail-image { background: #fff; border-color: #f1dbe9; }
 .product-card:hover .product-image { border-color: #e9a6df; }
 
