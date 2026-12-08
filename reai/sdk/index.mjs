@@ -25,6 +25,12 @@ export {
 } from "./worker/security.mjs";
 export { buildSitemapXml, escapeHtml, escapeJsonLd, html, rawHtml } from "./worker/html.mjs";
 export {
+  buildBreadcrumbJsonLd,
+  buildOrganizationJsonLd,
+  buildProductJsonLd,
+  renderJsonLdScript,
+} from "./worker/jsonld.mjs";
+export {
   DEFAULT_PUBLIC_ASSET_CACHE,
   handlePublicAssetRoutes,
   htmlResponse,
