@@ -1,7 +1,6 @@
 # ReAI storefront source
 
-In the operational beint-no/reai-storefront-starter repository, refresh generic
-code from the public beint-no/reai-site-examples exporter. In a customer repository
+Shared platform code lives in `beint-no/reai-site` (`npm run sync:sdk` upgrades `reai/`). In a customer repository
 generated from this template, maintain merchant design and editorial content in
 that customer repository; ReAI remains the catalog and checkout source of truth.
 The GitHub template is public; keep the provisioning App's repository access and
