@@ -1,4 +1,5 @@
 import { ReaiSiteClient } from "../reai/client/index.mjs";
+import { verifyTurnstileToken } from "../reai/sdk/index.mjs";
 import { renderCheckoutPage } from "./checkout-view.js";
 import { storeContent } from "./store-content.js";
 import { language, ui } from "./ui-copy.js";
@@ -2047,11 +2048,22 @@ async function handle(request, env, url, ctx) {
           400,
         );
       if (body.website) return json({ accepted: true });
+      if (env.TURNSTILE_SECRET_KEY) {
+        const verified = await verifyTurnstileToken({
+          token: body?.turnstileToken,
+          secret: env.TURNSTILE_SECRET_KEY,
+          remoteIp: request.headers.get("CF-Connecting-IP"),
+          expectedHostname: url.hostname,
+          expectedAction: stock ? "stock_subscribe" : "newsletter",
+        });
+        if (!verified.ok) return json({ error: "Signup verification failed" }, 403);
+      }
       const input = {
         email: body.email.trim(),
         consent: true,
         ...(body.name?.trim() ? { name: body.name.trim() } : {}),
         ...(body.locale ? { locale: body.locale } : {}),
+        ...(env.TURNSTILE_SECRET_KEY ? { humanVerified: true } : {}),
       };
       const result = await (stock
         ? client.subscribeStock({ ...input, variantId: body.variantId })
