@@ -1088,7 +1088,7 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
    whole page and left phones with a flat yellow background. */
 :root { background: #fff0ec; }
 body { background: transparent; }
-body::before { content: ""; position: fixed; top: 0; right: 0; left: 0; z-index: -1; height: 100vh; height: 100lvh; background: var(--page-bg); pointer-events: none; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--page-bg); pointer-events: none; }
 .site-header { background: var(--page-bg); }
 .product-image, .detail-image { background: #fff; border-color: #f1dbe9; }
 .product-card:hover .product-image { border-color: #e9a6df; }
