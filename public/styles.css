@@ -1312,6 +1312,17 @@ body, .site-header { background: var(--page-bg); }
   color: var(--navy, #0b1f4b);
   font-weight: 700;
 }
+/* − and + already change the amount, so hide the browser's arrows. */
+.cart-quantity-control input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.cart-quantity-control input::-webkit-inner-spin-button,
+.cart-quantity-control input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
 .cart-row .cart-remove {
   width: 44px;
   height: 44px;
