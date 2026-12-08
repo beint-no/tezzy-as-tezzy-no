@@ -563,6 +563,7 @@ function buildVariantLookup() {
         title: meta?.title || text.unavailable,
         handle: meta?.handle || null,
         options: meta?.options || [],
+        image: meta?.image?.url || null,
         lineTotal: Number(line.total),
         outOfStock: false,
       });
@@ -582,6 +583,7 @@ function buildVariantLookup() {
             title: p.title,
             handle: p.handle,
             options: v.options || [],
+            image: p.images?.[0]?.url || null,
             unitPrice: Number(v.price),
             outOfStock: Boolean(v.outOfStock),
           },
@@ -595,6 +597,16 @@ function buildVariantLookup() {
     };
   }
   return null;
+}
+
+// Only https photo addresses are shown in the cart.
+function cartPhoto(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 function renderCart() {
@@ -709,7 +721,24 @@ function renderCart() {
     remove.setAttribute("aria-label", `${text.remove} ${title.textContent}`);
     remove.dataset.cartFocus = item.variantId + ":remove";
     remove.addEventListener("click", removeLine);
-    row.append(name, detail, quantity, remove);
+    // A small photo beside the name. The name next to it already says what
+    // it shows, so screen readers skip the image.
+    const line = document.createElement("div");
+    line.className = "cart-line";
+    const photo = cartPhoto(found?.image);
+    if (photo) {
+      const image = document.createElement("img");
+      image.className = "cart-thumb";
+      image.src = photo;
+      image.alt = "";
+      image.width = 64;
+      image.height = 64;
+      image.loading = "lazy";
+      image.decoding = "async";
+      line.append(image);
+    }
+    line.append(name);
+    row.append(line, detail, quantity, remove);
     const issue = stockIssues.get(item.variantId);
     if (found?.outOfStock || issue) {
       const warning = document.createElement("p");
