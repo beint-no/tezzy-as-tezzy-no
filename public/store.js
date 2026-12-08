@@ -256,10 +256,6 @@ document.querySelectorAll("[data-open-cart]").forEach((link) =>
 document
   .querySelector("[data-close-cart]")
   ?.addEventListener("click", () => dialog.close());
-// "Fortsett å handle" closes the drawer and keeps the shopper on the page.
-document
-  .querySelector("[data-continue-shopping]")
-  ?.addEventListener("click", () => dialog.close());
 dialog?.addEventListener("close", () => opener?.focus());
 dialog?.addEventListener("click", (event) => {
   const box = dialog.getBoundingClientRect();

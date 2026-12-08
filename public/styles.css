@@ -1158,8 +1158,6 @@ body, .site-header { background: var(--page-bg); }
 .stock-out { background: #fde7e7; color: #a12727; }
 
 /* "Fortsett å handle" in the cart drawer. */
-.cart-drawer [data-continue-shopping] { margin-top: .75rem; background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
-.cart-drawer [data-continue-shopping]:hover { background: #f2f4fa; }
 
 /* Search field in the site header; submits to the catalog's ?q= search. */
 .header-search { flex: 1 1 auto; max-width: 520px; display: flex; align-items: center; gap: .5rem; padding: .3rem .3rem .3rem .9rem; border: 1.5px solid #d9d9e3; border-radius: 999px; background: #fff; color: #5d5d68; }
@@ -1354,8 +1352,9 @@ body, .site-header { background: var(--page-bg); }
 [data-cart-total] { transition: opacity .15s ease; }
 [data-cart-total].is-updating { opacity: .55; }
 
-/* Phones: total and checkout stay in view at the bottom of the cart while
-   the lines scroll, and the cart page heading leaves room for the items. */
+/* Phones: total and checkout always sit at the bottom of the screen, in the
+   drawer and on the cart page, and the cart page heading leaves room for
+   the items. */
 @media (max-width: 700px) {
   .cart-checkout-bar {
     position: sticky;
@@ -1374,11 +1373,33 @@ body, .site-header { background: var(--page-bg); }
     -webkit-backdrop-filter: blur(14px) saturate(180%);
     backdrop-filter: blur(14px) saturate(180%);
   }
-  /* The drawer has 1.5rem padding; stick to its very bottom edge. */
+  /* The drawer has 1.5rem padding; stick to its very bottom edge. As a
+     column, the bar goes last and is pushed down even with one item. */
+  .cart-drawer[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .cart-drawer > * {
+    flex: none;
+  }
   .cart-drawer .cart-checkout-bar {
+    order: 1;
     bottom: -1.5rem;
-    margin-inline: -1.5rem;
+    margin: auto -1.5rem -1.5rem;
     padding-inline: 1.5rem;
+    padding-bottom: calc(.8rem + env(safe-area-inset-bottom));
+  }
+  /* On the cart page the bar is fixed to the bottom of the screen, and the
+     page leaves room for it. */
+  .inner-page > .cart-checkout-bar {
+    position: fixed;
+    right: 0;
+    left: 0;
+    z-index: 30;
+    margin: 0;
+  }
+  body:has(.inner-page > .cart-checkout-bar) {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
   }
   .cart-checkout-bar .cart-total {
     margin: 0;
