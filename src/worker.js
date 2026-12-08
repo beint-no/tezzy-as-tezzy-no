@@ -957,6 +957,20 @@ function colourImageIndex(images, variant) {
   );
 }
 
+// A small photo for a cart line: the photo matching the variant's colour,
+// otherwise the product's first photo. Uses the smallest copy that is still
+// sharp at twice the 64 px thumbnail size.
+function cartImage(product, variant) {
+  const images = (product.images || []).filter((image) => imageUrl(image.url));
+  if (!images.length) return null;
+  const index = colourImageIndex(images, variant);
+  const image = images[index >= 0 ? index : 0];
+  const small = (image.renditions || [])
+    .filter((copy) => imageUrl(copy.url) && copy.width >= 128)
+    .sort((a, b) => a.width - b.width)[0];
+  return { url: imageUrl((small || image).url), alt: image.alt || product.title };
+}
+
 // The most specific category a product belongs to (the one with the fewest
 // products), with the other products in it, for the product page.
 function productCategory(store, product) {
@@ -2157,6 +2171,7 @@ async function handle(request, env, url, ctx) {
                 title: product.title,
                 handle: product.handle,
                 options: variant.options || [],
+                image: cartImage(product, variant),
               };
             }
           }
