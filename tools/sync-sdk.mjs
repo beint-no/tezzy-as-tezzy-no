@@ -7,7 +7,8 @@
  * Usage:
  *   node tools/sync-sdk.mjs [--version X.Y.Z] [--dir /path/to/site] [--repo owner/name]
  *
- * When `--version` is omitted, automatically resolves the latest `sdk-v*` GitHub Release.
+ * When `--version` is omitted, automatically resolves the latest release containing
+ * `reai-site-sdk-v<version>.tar.gz` (supporting unified `vX.Y.Z` and legacy `sdk-vX.Y.Z` tags).
  */
 
 import { execFileSync } from "node:child_process";
@@ -32,8 +33,11 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
-/** @param {string} targetRepo */
-async function resolveLatestSdkVersion(targetRepo) {
+/**
+ * @param {string} targetRepo
+ * @returns {Promise<{ version: string, tag: string }>}
+ */
+async function resolveLatestSdkRelease(targetRepo) {
   /** @type {Record<string, string>} */
   const headers = {
     Accept: "application/vnd.github+json",
@@ -46,20 +50,28 @@ async function resolveLatestSdkVersion(targetRepo) {
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) {
-    throw new Error(`Failed to query latest sdk-v* release for ${targetRepo}: HTTP ${res.status} (pass --version X.Y.Z explicitly)`);
+    throw new Error(`Failed to query latest release for ${targetRepo}: HTTP ${res.status} (pass --version X.Y.Z explicitly)`);
   }
-  const releases = /** @type {Array<{ tag_name?: string, draft?: boolean, prerelease?: boolean }>} */ (await res.json());
-  const match = releases.find(
-    (r) => !r.draft && !r.prerelease && typeof r.tag_name === "string" && /^sdk-v\d+\.\d+\.\d+$/.test(r.tag_name),
-  );
-  if (!match?.tag_name) {
-    throw new Error(`No published sdk-v* release found in ${targetRepo} (pass --version X.Y.Z explicitly)`);
+  const releases = /** @type {Array<{ tag_name?: string, draft?: boolean, prerelease?: boolean, assets?: Array<{ name?: string }> }>} */ (await res.json());
+  for (const r of releases) {
+    if (r.draft || r.prerelease || typeof r.tag_name !== "string") continue;
+    const match = /^(?:sdk-)?v(\d+\.\d+\.\d+)$/.exec(r.tag_name);
+    if (!match) continue;
+    const ver = /** @type {string} */ (match[1]);
+    const expectedArchive = `reai-site-sdk-v${ver}.tar.gz`;
+    if (Array.isArray(r.assets) && r.assets.length > 0 && !r.assets.some((a) => a.name === expectedArchive)) {
+      continue;
+    }
+    return { version: ver, tag: r.tag_name };
   }
-  return match.tag_name.slice("sdk-v".length);
+  throw new Error(`No published SDK release found in ${targetRepo} (pass --version X.Y.Z explicitly)`);
 }
 
+let tag = "";
 if (!version) {
-  version = await resolveLatestSdkVersion(repo);
+  const resolved = await resolveLatestSdkRelease(repo);
+  version = resolved.version;
+  tag = resolved.tag;
 }
 
 if (!/^\d+\.\d+\.\d+$/.test(version)) {
@@ -67,20 +79,36 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) {
   process.exit(2);
 }
 
-const tag = `sdk-v${version}`;
 const archiveName = `reai-site-sdk-v${version}.tar.gz`;
-const base = `https://github.com/${repo}/releases/download/${tag}`;
+const candidateTags = tag ? [tag] : [`v${version}`, `sdk-v${version}`];
 
-const [archiveRes, shaRes] = await Promise.all([
-  fetch(`${base}/${archiveName}`, { signal: AbortSignal.timeout(30_000) }),
-  fetch(`${base}/${archiveName}.sha256`, { signal: AbortSignal.timeout(15_000) }),
-]);
-
-if (!archiveRes.ok) {
-  throw new Error(`Failed to download ${archiveName}: HTTP ${archiveRes.status}`);
+/** @type {Response | null} */
+let archiveRes = null;
+/** @type {Response | null} */
+let shaRes = null;
+for (const candidate of candidateTags) {
+  const base = `https://github.com/${repo}/releases/download/${candidate}`;
+  const [aRes, sRes] = await Promise.all([
+    fetch(`${base}/${archiveName}`, { signal: AbortSignal.timeout(30_000) }),
+    fetch(`${base}/${archiveName}.sha256`, { signal: AbortSignal.timeout(15_000) }),
+  ]);
+  if (aRes.ok && sRes.ok) {
+    archiveRes = aRes;
+    shaRes = sRes;
+    break;
+  }
+  if (aRes.status !== 404 && sRes.status !== 404) {
+    archiveRes = aRes;
+    shaRes = sRes;
+    break;
+  }
 }
-if (!shaRes.ok) {
-  throw new Error(`Failed to download ${archiveName}.sha256: HTTP ${shaRes.status}`);
+
+if (!archiveRes || !archiveRes.ok) {
+  throw new Error(`Failed to download ${archiveName}: HTTP ${archiveRes?.status ?? 404}`);
+}
+if (!shaRes || !shaRes.ok) {
+  throw new Error(`Failed to download ${archiveName}.sha256: HTTP ${shaRes?.status ?? 404}`);
 }
 
 const archiveBytes = new Uint8Array(await archiveRes.arrayBuffer());
