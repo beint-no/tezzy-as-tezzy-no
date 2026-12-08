@@ -17,30 +17,30 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSy
 import os from "node:os";
 import path from "node:path";
 
-const LINT_VERSION = "2.4.0";
+const LINT_VERSION = "2.5.0";
 const LINT_REPO = "beint-no/reai-site";
 
 /** @type {Record<string, { asset: string, sha256: string }>} */
 const TARGETS = {
   "darwin-arm64": {
     asset: "reai-site-lint-darwin-arm64",
-    sha256: "0fdd48775f1476a4e75bb288b809a0a47e7254ca6b82583912aca759e5477f41",
+    sha256: "4a91b65ad7c94a14bfae54b289a34d39843639598c52cbf5e0c63e07d7bf927a",
   },
   "darwin-x64": {
     asset: "reai-site-lint-darwin-amd64",
-    sha256: "a803360662f21c931f0031d1c9fb869a93f9bcfad8e9c53777c3fcab8d5cd959",
+    sha256: "36dc1677d096c71b9dbebe1a11d2c13ebb58e3230c0ba03cb2243e19355757aa",
   },
   "linux-x64": {
     asset: "reai-site-lint-linux-amd64",
-    sha256: "b4d68ef8d9f9f8cb6403a088b3dcd4eee5b17d63478035b460ab4a71d86bcd30",
+    sha256: "e3d7e8a1614a971d42940371fef9165ddea493e0b801ea9157ed5d7906870258",
   },
   "linux-arm64": {
     asset: "reai-site-lint-linux-arm64",
-    sha256: "f8c7a66b7e7105e0aa11a65fe32337079b05794e74e73ee24fa641e66c42f8fa",
+    sha256: "6e16dc3a756a3b03875759fa0096f2cc10d202cc7a1c58e157c3baf7245e4169",
   },
   "win32-x64": {
     asset: "reai-site-lint-windows-amd64.exe",
-    sha256: "ede403eb9b5ce13d24bf96d43a037b21537acb514fddee320ca1221f238e1387",
+    sha256: "7a6c24512586e9eeb83fdc3a88329a8a56595dd530e866873b72e13e7be493b3",
   },
 };
 
@@ -101,7 +101,7 @@ if (existsSync(binPath)) {
 }
 
 if (!ready) {
-  const url = `https://github.com/${LINT_REPO}/releases/download/lint-v${LINT_VERSION}/${target.asset}`;
+  const url = `https://github.com/${LINT_REPO}/releases/download/v${LINT_VERSION}/${target.asset}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) {
     throw new Error(`Failed to download ${url}: HTTP ${response.status}`);
