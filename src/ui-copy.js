@@ -67,8 +67,7 @@ const copy = {
     continueShopping: "← Fortsett å handle",
     loadingCart: "Laster handlekurven…",
     checkout: "Gå til kassen",
-    cartNote:
-      "Frakt, henting i Stokke og sikker betaling med Vipps, kort, Apple Pay og Google Pay velges i kassen.",
+    cartNote: "Frakt regnes i kassen.",
     orderComplete: "Tilbake fra kassen",
     thankYou: "Din bestilling",
     orderCompleteHeading: "Se etter ordrebekreftelsen.",
@@ -178,8 +177,7 @@ const copy = {
     continueShopping: "← Continue shopping",
     loadingCart: "Loading cart…",
     checkout: "Continue to checkout",
-    cartNote:
-      "ReAI confirms prices, availability, shipping and payment on the secure checkout page.",
+    cartNote: "Shipping is calculated at checkout.",
     orderComplete: "Back from checkout",
     thankYou: "Your order",
     orderCompleteHeading: "Look for your order confirmation.",

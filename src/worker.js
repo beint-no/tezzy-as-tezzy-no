@@ -301,7 +301,7 @@ function socialBand(store) {
 
 function cartContents(store) {
   const t = ui(store.locale);
-  return `<div data-cart-items><p>${t.loadingCart}</p></div><div class="cart-checkout-bar"><p data-cart-total class="cart-total"></p><button class="button" type="button" data-start-checkout disabled>${t.checkout}</button></div><p data-checkout-error role="alert" tabindex="-1" hidden></p><p class="cart-note">${t.cartNote}</p>`;
+  return `<div data-cart-items><p>${t.loadingCart}</p></div><div class="cart-checkout-bar"><p data-cart-total class="cart-total"></p><button class="button" type="button" data-start-checkout disabled>${t.checkout}</button><p class="cart-note">${t.cartNote}</p></div><p data-checkout-error role="alert" tabindex="-1" hidden></p>`;
 }
 
 function defaultSiteMarket(site) {
