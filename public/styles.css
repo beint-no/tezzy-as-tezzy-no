@@ -1349,3 +1349,7 @@ body, .site-header { background: var(--page-bg); }
 @media (prefers-reduced-motion: reduce) {
   .cart-quantity-control, .cart-row .cart-remove, .drawer-heading button { transition: none; }
 }
+
+/* The total dims briefly while ReAI confirms new amounts. */
+[data-cart-total] { transition: opacity .15s ease; }
+[data-cart-total].is-updating { opacity: .55; }

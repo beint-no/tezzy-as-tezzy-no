@@ -533,7 +533,8 @@ let catalog = null,
   stockIssues = new Map(),
   loading = null,
   starting = false,
-  removed = null;
+  removed = null,
+  requoteAgain = false;
 function report(message) {
   checkoutError.textContent = message;
   checkoutError.hidden = false;
@@ -550,6 +551,9 @@ function mutate(cart) {
     quote = null;
     renderCart();
   } else {
+    // Show the new amounts straight away from the prices we already have,
+    // then confirm them with ReAI in the background.
+    if (quote || catalog) renderCart();
     loadCart();
   }
 }
@@ -557,21 +561,27 @@ function mutate(cart) {
 function buildVariantLookup() {
   if (quote) {
     const map = new Map();
+    const wanted = new Map(readCart().map((i) => [i.variantId, i.quantity]));
+    // The quote's totals only count once it covers exactly this cart.
+    let current = wanted.size === (quote.lines || []).length;
     for (const line of quote.lines || []) {
       const meta = quote.items?.[line.variantId];
+      const same = wanted.get(line.variantId) === Number(line.quantity);
+      if (!same) current = false;
       map.set(line.variantId, {
         title: meta?.title || text.unavailable,
         handle: meta?.handle || null,
         options: meta?.options || [],
         image: meta?.image?.url || null,
-        lineTotal: Number(line.total),
+        lineTotal: same ? Number(line.total) : NaN,
+        unitPrice: Number(line.unitPrice),
         outOfStock: false,
       });
     }
     return {
       formatContext: { locale: quote.locale, currency: quote.currency },
       variants: map,
-      authoritativeTotal: Number(quote.total),
+      authoritativeTotal: current ? Number(quote.total) : null,
     };
   }
   if (catalog) {
@@ -793,7 +803,13 @@ function renderCart() {
   restoreCartFocus(cartRoot, focus);
 }
 async function loadCart() {
-  if (!cartRoot || loading) return loading;
+  if (!cartRoot) return;
+  if (loading) {
+    // Ask again once the current request is done, so quick taps on + and −
+    // all end up in the final prices.
+    requoteAgain = true;
+    return loading;
+  }
   const cart = readCart();
   if (!cart.length) {
     quote = null;
@@ -802,8 +818,15 @@ async function loadCart() {
     return;
   }
   checkoutButton.disabled = true;
-  cartRoot.textContent = text.loading;
-  cartTotal.textContent = "";
+  // Keep the lines on screen while prices are refreshed; only an empty
+  // cart area shows the loading text.
+  if (cartRoot.querySelector(".cart-row")) {
+    cartRoot.setAttribute("aria-busy", "true");
+    cartTotal.classList.add("is-updating");
+  } else {
+    cartRoot.textContent = text.loading;
+    cartTotal.textContent = "";
+  }
   checkoutError.hidden = true;
   loading = (async () => {
     try {
@@ -844,6 +867,12 @@ async function loadCart() {
       checkoutButton.disabled = true;
     } finally {
       loading = null;
+      cartRoot.removeAttribute("aria-busy");
+      cartTotal.classList.remove("is-updating");
+      if (requoteAgain) {
+        requoteAgain = false;
+        loadCart();
+      }
     }
   })();
   return loading;
