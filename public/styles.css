@@ -1353,3 +1353,50 @@ body, .site-header { background: var(--page-bg); }
 /* The total dims briefly while ReAI confirms new amounts. */
 [data-cart-total] { transition: opacity .15s ease; }
 [data-cart-total].is-updating { opacity: .55; }
+
+/* Phones: total and checkout stay in view at the bottom of the cart while
+   the lines scroll, and the cart page heading leaves room for the items. */
+@media (max-width: 700px) {
+  .cart-checkout-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin: 1rem -1rem 0;
+    padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom));
+    border-top: 1px solid rgb(11 31 75 / 10%);
+    background: rgb(255 255 255 / 88%);
+    box-shadow: 0 -8px 20px rgb(11 31 75 / 8%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+  }
+  /* The drawer has 1.5rem padding; stick to its very bottom edge. */
+  .cart-drawer .cart-checkout-bar {
+    bottom: -1.5rem;
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+  }
+  .cart-checkout-bar .cart-total {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .cart-checkout-bar .button {
+    flex: 1 1 100%;
+    justify-content: center;
+    margin: 0;
+  }
+  .inner-page:has(> .cart-page-title) {
+    padding-top: 1.25rem;
+  }
+  .inner-page:has(> .cart-page-title) > .breadcrumb {
+    margin-bottom: .5rem;
+  }
+  .inner-page > h1.cart-page-title {
+    margin: .6rem 0 1rem;
+    font-size: 2.3rem;
+  }
+}

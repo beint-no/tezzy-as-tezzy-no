@@ -300,7 +300,7 @@ function socialBand(store) {
 
 function cartContents(store) {
   const t = ui(store.locale);
-  return `<div data-cart-items><p>${t.loadingCart}</p></div><p data-cart-total class="cart-total"></p><button class="button" type="button" data-start-checkout disabled>${t.checkout}</button><p data-checkout-error role="alert" tabindex="-1" hidden></p><p class="cart-note">${t.cartNote}</p>`;
+  return `<div data-cart-items><p>${t.loadingCart}</p></div><div class="cart-checkout-bar"><p data-cart-total class="cart-total"></p><button class="button" type="button" data-start-checkout disabled>${t.checkout}</button></div><p data-checkout-error role="alert" tabindex="-1" hidden></p><p class="cart-note">${t.cartNote}</p>`;
 }
 
 function defaultSiteMarket(site) {
@@ -1205,7 +1205,7 @@ function cartPage(site, store) {
     store,
     t.cart,
     `<section class="shell inner-page"><a class="breadcrumb" href="/collections/all">${t.continueShopping}</a>
-    <h1>${t.yourCart}</h1>${cartContents(store)}</section>`,
+    <h1 class="cart-page-title">${t.yourCart}</h1>${cartContents(store)}</section>`,
     200,
     { cacheable: false },
   );
