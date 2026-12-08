@@ -2,7 +2,7 @@
  * Composable Cloudflare Worker factory for static HTML/asset sites (e.g. brochure,
  * restaurant, and service sites without ReAI Site API commerce).
  *
- * Built on ./worker-security.mjs so every static site gets identical:
+ * Built on ./security.mjs so every static site gets identical:
  * - www -> apex 301 canonical redirects (preserving path and query string)
  * - *.workers.dev X-Robots-Tag noindex and Disallow-all /robots.txt
  * - HTTPS-only HSTS, CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
@@ -75,8 +75,13 @@ export function createStaticSiteWorker({
       const early = await beforeRequest?.({ request, env, context, url });
       if (early) {
         const headers = new Headers(early.headers);
-        if (url.protocol === "https:") headers.set("Strict-Transport-Security", hsts);
-        if (url.hostname.endsWith(".workers.dev")) headers.set("X-Robots-Tag", "noindex, nofollow");
+        applySecurityHeaders(headers, {
+          url,
+          csp: headers.get("Content-Security-Policy") ?? contentSecurityPolicy,
+          permissionsPolicy: headers.get("Permissions-Policy") ?? permissionsPolicy,
+          referrerPolicy: headers.get("Referrer-Policy") ?? referrerPolicy,
+          hsts,
+        });
         return new Response(early.body, {
           status: early.status,
           statusText: early.statusText,

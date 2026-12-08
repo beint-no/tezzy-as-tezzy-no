@@ -597,7 +597,7 @@ export interface paths {
         put?: never;
         /**
          * Subscribe to the Site owner's newsletter
-         * @description Accepts an email and optional name with explicit newsletter consent. Reuses the tenant's customer consent records without changing existing customer details. Repeated submissions are idempotent. Returns the same receipt for new and existing contacts; ensures enrollment in the configured welcome flow at most once per email and store, including existing subscribers. Explicit welcomeDiscount=true selects the separately enabled welcome_discount flow instead, at most once per email and store even for existing subscribers. An unavailable offer rejects the request without saving consent. Does not create a discount. Double opt-in by default: unless the site sets humanVerified after its own server-side bot check, and the address or the site shows no sign of signup abuse (the address joined another store recently, its inbox is being flooded, or signups surge far above the site's normal), ReAI emails the address a confirmation link and records nothing else until it is confirmed. At most one confirmation per address and week is sent across all sites. The receipt is the same either way.
+         * @description Accepts an email and optional name with explicit newsletter consent, plus optional email marketing list handles (lists and removeLists) to record or update topic preferences for lists with website signup enabled. Reuses the tenant's customer consent records without changing existing customer details. Repeated submissions are idempotent; omitting lists leaves existing memberships unchanged. Returns the same receipt for new and existing contacts; ensures enrollment in the configured welcome flow at most once per email and store, including existing subscribers. Explicit welcomeDiscount=true selects the separately enabled welcome_discount flow instead, at most once per email and store even for existing subscribers. An unavailable offer or disallowed list rejects the request without saving consent. Does not create a discount. Double opt-in by default: unless the site sets humanVerified after its own server-side bot check, and the address or the site shows no sign of signup abuse (the address joined another store recently, its inbox is being flooded, or signups surge far above the site's normal), ReAI emails the address a confirmation link and records nothing else (including list changes) until it is confirmed. At most one confirmation per address and week is sent across all sites. The receipt is the same either way.
          */
         post: operations["siteDeliveryApi_subscribeNewsletter"];
         delete?: never;
@@ -720,6 +720,7 @@ export interface components {
         SiteAnalyticsBatchDto: {
             emailVisitTracking?: boolean;
             events: components["schemas"]["SiteAnalyticsEventDto"][];
+            /** @description Optional marketing consent and server-forwarded browser attribution metadata for conversions integrations (such as Meta Conversions API). Server-side marketing events are sent only when consent is true. */
             marketingContext?: components["schemas"]["SiteMarketingContextDto"] | null;
             origin?: string | null;
         };
@@ -932,7 +933,7 @@ export interface components {
             /** @description ISO 3166-1 alpha-2 delivery country within the selected market. Defaults to its first country when omitted. */
             countryCode?: string | null;
             lines: components["schemas"]["SiteCheckoutLineReq"][];
-            /** @description Optional server-forwarded browser attribution metadata for conversions integrations (such as Meta Conversions API). */
+            /** @description Optional marketing consent and server-forwarded browser attribution metadata for conversions integrations (such as Meta Conversions API). Server-side marketing events are sent only when consent is true. */
             marketingContext?: components["schemas"]["SiteMarketingContextDto"] | null;
             /** @description Optional HTTPS details-page URL on the registered site domain. Opts into merchant checkout; ReAI appends the opaque checkout parameter. Omit for complete hosted checkout. */
             merchantCheckoutUrl?: string | null;
@@ -980,6 +981,8 @@ export interface components {
             customer?: components["schemas"]["SiteCheckoutCustomerDto"] | null;
             discountCode?: string | null;
             giftCardCode?: string | null;
+            /** @description Optional update to marketing consent and browser attribution metadata for this checkout. Set consent=true after opt-in or consent=false on withdrawal; omit to leave unchanged. */
+            marketingContext?: components["schemas"]["SiteMarketingContextDto"] | null;
             optionToken?: string | null;
             pickupToken?: string | null;
             /** Format: int32 */
@@ -1279,6 +1282,10 @@ export interface components {
             /** @description Configured delivery prices in this market currency for storefront shipping information. Excludes store pickup. Country restrictions and optional weight tiers apply; checkout remains authoritative. Free-shipping threshold uses product total after discounts, before gift-card payment. */
             shippingMethods: components["schemas"]["SiteDeliveryShippingMethodRes"][];
         };
+        SiteDeliveryNewsletterListRes: {
+            handle: string;
+            name: string;
+        };
         SiteDeliveryOptionRes: {
             name: string;
             value: string;
@@ -1352,6 +1359,8 @@ export interface components {
             id: string;
             markets: components["schemas"]["SiteDeliveryMarketRes"][];
             name: string;
+            /** @description Active email marketing lists with website signup enabled. Pass their handle values in POST /site/v1/newsletter/subscriptions. */
+            newsletterLists: components["schemas"]["SiteDeliveryNewsletterListRes"][];
             sourceLocale: string;
             /** @enum {string} */
             status: "enabled" | "disabled";
@@ -1386,6 +1395,8 @@ export interface components {
             clientIpAddress?: string | null;
             /** @description Optional shopper User-Agent header observed by the storefront Worker. */
             clientUserAgent?: string | null;
+            /** @description Must be true to allow server-side marketing conversion events (such as Meta Conversions API). Omit or set false when the shopper has not opted into marketing. */
+            consent?: boolean;
             /** @description Optional Meta _fbc click cookie value forwarded server-side for conversion attribution. */
             fbc?: string | null;
             /** @description Optional Meta _fbp browser cookie value forwarded server-side for conversion attribution. */
@@ -1398,8 +1409,12 @@ export interface components {
             email: string;
             /** @description Set to true only when the site verified on its server that a person submitted this signup, for example by checking a Cloudflare Turnstile token. Unverified signups, and verified ones that look like signup abuse, are recorded only after the address owner confirms by email; until then no customer or consent exists. Defaults to false. */
             humanVerified?: boolean;
+            /** @description Optional email marketing list handles to add the subscriber to (for example ["men"] or ["men", "women"]). Only active lists with site signup enabled are accepted. Omitting lists leaves existing memberships unchanged. Applied only after email confirmation when double opt-in is required. */
+            lists?: string[] | null;
             locale?: string | null;
             name?: string | null;
+            /** @description Optional email marketing list handles to remove the subscriber from (for example when switching a mutually exclusive choice on a signup form). Must not overlap with lists. Only active lists with site signup enabled are accepted. Applied only after email confirmation when double opt-in is required. */
+            removeLists?: string[] | null;
             /** @description Explicitly request the enabled welcome_discount flow instead of the ordinary welcome. Defaults to false. Sends at most once per email and store, including existing subscribers. Its editable template must refer to an existing discount code; no codes are created. */
             welcomeDiscount?: boolean;
         };

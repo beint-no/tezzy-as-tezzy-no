@@ -6,7 +6,7 @@
  * - Tenant-isolated `caches.default` storefront/site loader (`createStorefrontLoader`) with ETag/304, SWR, and stale-if-error
  */
 
-import { deriveCacheScope } from "./cache.mjs";
+import { createIsolatedSiteCache } from "./cache.mjs";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -297,154 +297,60 @@ export async function loadVariantAvailability(client, products, context) {
  * }} options
  */
 export function createStorefrontLoader(options) {
-  const freshMs = options.freshMs ?? 60_000;
-  const swrMs = options.swrMs ?? 300_000;
-  const retentionSeconds = options.retentionSeconds ?? 86_400;
-  const retentionMs = retentionSeconds * 1000;
-
-  /** @type {Promise<string> | null} */
-  let prefixPromise = null;
-
-  function getPrefix() {
-    if (!prefixPromise) {
-      prefixPromise = deriveCacheScope({
-        origin: options.origin,
-        apiBaseUrl: options.apiBaseUrl,
-        credential: options.credential,
-        version: options.version ?? "v1",
-      }).then((hex) => `https://reai-site-cache.invalid/${hex}`);
-    }
-    return prefixPromise;
-  }
-
-  function getCache() {
-    if (options.cache) return options.cache;
-    const cacheStorage = /** @type {{ default?: Cache } | undefined} */ (
-      /** @type {unknown} */ (typeof caches !== "undefined" ? caches : undefined)
-    );
-    return cacheStorage?.default ?? null;
-  }
-
-  /** @param {string} cacheKey */
-  async function readEntry(cacheKey) {
-    const store = getCache();
-    if (!store) return null;
-    try {
-      const cached = await store.match(new Request(cacheKey));
-      if (!cached) return null;
-      return {
-        data: await cached.json(),
-        etag: cached.headers.get("ETag"),
-        cachedAt: Number(cached.headers.get("X-ReAI-Cached-At")) || 0,
-      };
-    } catch (error) {
-      console.error("Cache read failed", error);
-      return null;
-    }
-  }
-
-  /**
-   * @param {string} cacheKey
-   * @param {unknown} data
-   * @param {string | null} [etag]
-   */
-  async function writeEntry(cacheKey, data, etag = null) {
-    const store = getCache();
-    if (!store) return;
-    try {
-      await store.put(
-        new Request(cacheKey),
-        new Response(JSON.stringify(data), {
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": `public, max-age=${retentionSeconds}`,
-            "X-ReAI-Cached-At": String(Date.now()),
-            ...(etag ? { ETag: etag } : {}),
-          },
-        }),
-      );
-    } catch (error) {
-      console.error("Cache write failed", error);
-    }
-  }
+  const siteCache = createIsolatedSiteCache({
+    origin: options.origin,
+    apiBaseUrl: options.apiBaseUrl,
+    credential: options.credential,
+    ...(options.cache ? { cache: options.cache } : {}),
+    version: options.version ?? "v1",
+    freshMs: options.freshMs ?? 60_000,
+    swrMs: options.swrMs ?? 300_000,
+    retentionSeconds: options.retentionSeconds ?? 86_400,
+    clone: true,
+    onRefreshError(error, key) {
+      console.error(`Storefront cache refresh failed for ${key}`, error);
+    },
+  });
 
   /**
    * @param {{ waitUntil?: (promise: Promise<unknown>) => void }} [ctx]
    */
-  async function getSite(ctx) {
-    const cacheKey = `${await getPrefix()}/site`;
-    const cached = await readEntry(cacheKey);
-    const refresh = async () => {
-      const site = await unwrapSiteDelivery(options.client.site());
-      await writeEntry(cacheKey, site);
-      return site;
-    };
-    if (cached) {
-      const age = Date.now() - cached.cachedAt;
-      if (age < freshMs) return structuredClone(cached.data);
-      if (age <= freshMs + swrMs && ctx?.waitUntil) {
-        ctx.waitUntil(refresh().catch(console.error));
-        return structuredClone(cached.data);
-      }
-      try {
-        return await refresh();
-      } catch (error) {
-        if (age <= retentionMs) {
-          console.error("Site refresh failed, serving stale cache", error);
-          return structuredClone(cached.data);
-        }
-        throw error;
-      }
-    }
-    return refresh();
+  function getSite(ctx) {
+    return siteCache.getOrFetch(
+      "site",
+      async () => ({ status: 200, data: await unwrapSiteDelivery(options.client.site()), etag: null }),
+      ctx,
+    );
   }
 
   /**
    * @param {{ market: string, locale: string }} context
    * @param {{ waitUntil?: (promise: Promise<unknown>) => void }} [ctx]
    */
-  async function getStorefront(context, ctx) {
-    const cacheKey = `${await getPrefix()}/storefront/${encodeURIComponent(context.market)}/${encodeURIComponent(context.locale)}`;
-    const cached = await readEntry(cacheKey);
-    const refresh = async () => {
-      const result = await options.client.storefront(
-        context,
-        cached?.etag || null,
-      );
-      const { response } = result;
-      if (response.status === 304 && cached) {
-        await writeEntry(cacheKey, cached.data, cached.etag);
-        return structuredClone(cached.data);
-      }
-      if (!response.ok) {
-        /** @type {Error & { status?: number, response?: Response }} */
-        const error = new Error(`Site API returned ${response.status}`);
-        error.status = response.status;
-        error.response = response;
-        throw error;
-      }
-      const data = await response.json();
-      await writeEntry(cacheKey, data, response.headers.get("ETag"));
-      return structuredClone(data);
-    };
-    if (cached) {
-      const age = Date.now() - cached.cachedAt;
-      if (age < freshMs) return structuredClone(cached.data);
-      if (age <= freshMs + swrMs && ctx?.waitUntil) {
-        ctx.waitUntil(refresh().catch(console.error));
-        return structuredClone(cached.data);
-      }
-      try {
-        return await refresh();
-      } catch (error) {
-        if (age <= retentionMs) {
-          console.error("Storefront refresh failed, serving stale cache", error);
-          return structuredClone(cached.data);
+  function getStorefront(context, ctx) {
+    const key = `storefront/${encodeURIComponent(context.market)}/${encodeURIComponent(context.locale)}`;
+    return siteCache.getOrFetch(
+      key,
+      async (etag) => {
+        const { response } = await options.client.storefront(context, etag);
+        if (response.status === 304) {
+          return { status: 304, etag: response.headers.get("ETag") };
         }
-        throw error;
-      }
-    }
-    return refresh();
+        if (!response.ok) {
+          /** @type {Error & { status?: number, response?: Response }} */
+          const error = new Error(`Site API returned ${response.status}`);
+          error.status = response.status;
+          error.response = response;
+          throw error;
+        }
+        return {
+          status: 200,
+          data: await response.json(),
+          etag: response.headers.get("ETag"),
+        };
+      },
+      ctx,
+    );
   }
 
   return { getSite, getStorefront };

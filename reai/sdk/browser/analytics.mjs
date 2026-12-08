@@ -11,7 +11,13 @@
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_KINDS = new Set(["page_view", "product_view", "add_to_cart", "remove_from_cart", "checkout_view"]);
-const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+const UTM_PARAM_FIELDS = [
+  ["utm_source", "utmSource", 100],
+  ["utm_medium", "utmMedium", 100],
+  ["utm_campaign", "utmCampaign", 150],
+  ["utm_content", "utmContent", 150],
+  ["utm_term", "utmTerm", 150],
+];
 const SESSION_TTL_MS = 30 * 60 * 1000;
 
 /**
@@ -199,9 +205,9 @@ export function createStorefrontAnalytics(options = {}) {
         if (recipient && UUID_RE.test(recipient)) {
           event.campaignRecipient = recipient;
         }
-        for (const key of UTM_KEYS) {
-          const val = parsed.searchParams.get(key);
-          if (val) event[key] = val.slice(0, 128);
+        for (const [param, field, maxLen] of UTM_PARAM_FIELDS) {
+          const val = parsed.searchParams.get(param);
+          if (val) event[field] = val.trim().slice(0, maxLen);
         }
         const refHost = extractReferrerHost(getDoc()?.referrer || "", loc.hostname || "");
         if (refHost) event.referrerHost = refHost;
