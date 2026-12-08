@@ -599,6 +599,29 @@ function buildVariantLookup() {
   return null;
 }
 
+// A rubbish-bin icon for the remove button. The button's label names it.
+function binIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  for (const d of [
+    "M4 7h16",
+    "M10 11v6",
+    "M14 11v6",
+    "M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12",
+    "M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3",
+  ]) {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
+}
+
 // Only https photo addresses are shown in the cart.
 function cartPhoto(value) {
   try {
@@ -717,7 +740,9 @@ function renderCart() {
     );
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.textContent = text.remove;
+    remove.className = "cart-remove";
+    remove.title = text.remove;
+    remove.append(binIcon());
     remove.setAttribute("aria-label", `${text.remove} ${title.textContent}`);
     remove.dataset.cartFocus = item.variantId + ":remove";
     remove.addEventListener("click", removeLine);

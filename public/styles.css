@@ -964,6 +964,29 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .cart-row {
   grid-template-columns: minmax(100px, 1fr) auto auto auto;
 }
+.cart-row .cart-remove {
+  display: grid;
+  place-items: center;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  color: #6b6b76;
+  text-decoration: none;
+}
+.cart-row .cart-remove:hover,
+.cart-row .cart-remove:focus-visible {
+  background: #fbeceb;
+  color: #b42318;
+}
+.cart-remove svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 @media (max-width: 700px) {
   .cart-row {
     grid-template-columns: 1fr auto;
