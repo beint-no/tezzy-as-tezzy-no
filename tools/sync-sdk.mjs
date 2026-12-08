@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Checksum-verified GitHub Release installer/upgrader for @reai/site-sdk.
- * Downloads `reai-site-sdk-v<version>.tar.gz` and `.sha256` from beint-no/reai-site-examples,
+ * Downloads `reai-site-sdk-v<version>.tar.gz` and `.sha256` from beint-no/reai-site,
  * verifies SHA-256 before extraction, and extracts cleanly into the target site directory.
  *
  * Usage:
@@ -19,7 +19,7 @@ import path from "node:path";
 const args = process.argv.slice(2);
 let version = "";
 let targetDir = process.cwd();
-let repo = "beint-no/reai-site-examples";
+let repo = "beint-no/reai-site";
 
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
