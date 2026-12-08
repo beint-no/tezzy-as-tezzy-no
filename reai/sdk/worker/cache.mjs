@@ -34,16 +34,32 @@ export async function deriveCacheScope({ origin, apiBaseUrl, credential, version
  *   cache?: Cache,
  *   version?: string,
  *   freshSeconds?: number,
+ *   freshMs?: number,
+ *   swrMs?: number,
  *   staleSeconds?: number,
+ *   retentionSeconds?: number,
+ *   clone?: boolean,
  *   onRefreshError?: (error: unknown, key: string) => void,
  * }} options
  */
 export function createIsolatedSiteCache(options) {
-  const freshMs = (options.freshSeconds ?? DEFAULT_FRESH_SECONDS) * 1000;
-  const staleSeconds = options.staleSeconds ?? DEFAULT_STALE_SECONDS;
+  const freshMs = options.freshMs ?? (options.freshSeconds ?? DEFAULT_FRESH_SECONDS) * 1000;
+  const staleSeconds = options.retentionSeconds ?? options.staleSeconds ?? DEFAULT_STALE_SECONDS;
+  const retentionMs = staleSeconds * 1000;
+  const swrWindowMs = options.swrMs === undefined ? retentionMs : freshMs + options.swrMs;
+  const shouldClone = options.clone === true;
   const onRefreshError = options.onRefreshError ?? ((err, key) => console.error(`Site cache refresh failed for ${key}`, err));
   /** @type {Promise<string> | null} */
   let scopePromise = null;
+
+  /**
+   * @template T
+   * @param {T} value
+   * @returns {T}
+   */
+  function maybeClone(value) {
+    return shouldClone ? structuredClone(value) : value;
+  }
 
   function getScope() {
     if (!scopePromise) {
@@ -86,16 +102,16 @@ export function createIsolatedSiteCache(options) {
     /** @type {{ data: T, etag: string | null, cachedAt: number } | null} */
     let cached = null;
     if (cache) {
-      const hit = await cache.match(cacheReq);
-      if (hit) {
-        try {
+      try {
+        const hit = await cache.match(cacheReq);
+        if (hit) {
           const parsed = await hit.json();
           if (parsed && typeof parsed.cachedAt === "number" && "data" in parsed) {
             cached = parsed;
           }
-        } catch {
-          cached = null;
         }
+      } catch {
+        cached = null;
       }
     }
 
@@ -112,36 +128,43 @@ export function createIsolatedSiteCache(options) {
               cachedAt: Date.now(),
             };
       if (cache) {
-        const stored = new Response(JSON.stringify(nextEntry), {
-          status: 200,
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": `public, max-age=${staleSeconds}`,
-          },
-        });
-        await cache.put(cacheReq, stored);
+        try {
+          const stored = new Response(JSON.stringify(nextEntry), {
+            status: 200,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": `public, max-age=${staleSeconds}`,
+            },
+          });
+          await cache.put(cacheReq, stored);
+        } catch (err) {
+          onRefreshError(err, key);
+        }
       }
-      return nextEntry.data;
+      return maybeClone(nextEntry.data);
     };
 
     if (cached) {
       const ageMs = now - cached.cachedAt;
       if (ageMs < freshMs) {
-        return cached.data;
+        return maybeClone(cached.data);
       }
-      if (ctx?.waitUntil) {
+      if (ageMs <= swrWindowMs && ctx?.waitUntil) {
         ctx.waitUntil(
           refresh().catch((err) => {
             onRefreshError(err, key);
           }),
         );
-        return cached.data;
+        return maybeClone(cached.data);
       }
       try {
         return await refresh();
       } catch (err) {
-        onRefreshError(err, key);
-        return cached.data;
+        if (ageMs <= retentionMs) {
+          onRefreshError(err, key);
+          return maybeClone(cached.data);
+        }
+        throw err;
       }
     }
 

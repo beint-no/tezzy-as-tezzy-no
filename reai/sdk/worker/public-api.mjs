@@ -14,6 +14,8 @@
  * OpenAPI specification: https://app.reai.no/openapi/public
  */
 
+import { SDK_VERSION } from "../version.mjs";
+
 const DEFAULT_BASE_URL = "https://app.reai.no";
 const DEFAULT_TIMEOUT_MS = 10_000;
 const SAFE_RETRY_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -161,7 +163,7 @@ export class ReaiPublicApiClient {
     this.#timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.#maxRetries = Math.max(0, Math.min(3, options.maxRetries ?? 1));
     this.#fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
-    this.#userAgent = options.userAgent || "reai-site-sdk/2.0";
+    this.#userAgent = options.userAgent || `reai-site-sdk/${SDK_VERSION}`;
   }
 
   get baseUrl() {
