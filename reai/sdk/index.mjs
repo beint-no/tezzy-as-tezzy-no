@@ -22,7 +22,14 @@ export {
   finalizeResponse,
   handleCanonicalRedirect,
   handleWorkersDevRobots,
+  withHsts,
 } from "./worker/security.mjs";
+export {
+  normalizePathPrefix,
+  selectDestination,
+  selectMarket,
+  stripPathPrefix,
+} from "./worker/markets.mjs";
 export { buildSitemapXml, escapeHtml, escapeJsonLd, html, rawHtml } from "./worker/html.mjs";
 export {
   buildBreadcrumbJsonLd,
@@ -39,6 +46,13 @@ export {
 } from "./worker/response.mjs";
 export { assertSafeCheckoutUrl, isCheckoutEnabled, isSameOriginRequest } from "./worker/checkout.mjs";
 export { verifyTurnstileToken } from "./worker/turnstile.mjs";
+export {
+  parseListHandles,
+  parseSubscribeBody,
+  validateNewsletterPayload,
+  validateStockSubscribePayload,
+  validateSubscribeIdentity,
+} from "./worker/subscribe.mjs";
 export { handleAnalyticsIngest } from "./worker/analytics.mjs";
 export { DEFAULT_STATIC_CSP, createStaticSiteWorker } from "./worker/static.mjs";
 export {
