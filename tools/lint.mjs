@@ -4,9 +4,9 @@
  *
  * Resolution order:
  *   1. REAI_SITE_LINT_BIN env var (explicit binary override)
- *   2. Local Go source at reai/lint/main.go (when inside reai-site-examples)
+ *   2. Local Go source at reai/lint/main.go (when inside reai-site)
  *   3. Cached SHA-256-verified static binary in ~/.cache/reai-site-lint/v<version>/
- *   4. Auto-download pinned binary from beint-no/reai-site-examples GitHub Releases (SHA-256 verified)
+ *   4. Auto-download pinned binary from beint-no/reai-site GitHub Releases (SHA-256 verified)
  *
  * No Go toolchain or vendored linter code is required in customer site repos.
  */
@@ -17,30 +17,30 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSy
 import os from "node:os";
 import path from "node:path";
 
-const LINT_VERSION = "2.3.0";
-const LINT_REPO = "beint-no/reai-site-examples";
+const LINT_VERSION = "2.4.0";
+const LINT_REPO = "beint-no/reai-site";
 
 /** @type {Record<string, { asset: string, sha256: string }>} */
 const TARGETS = {
   "darwin-arm64": {
     asset: "reai-site-lint-darwin-arm64",
-    sha256: "686c294a06c3f1545e219ab579c736ba301277ade91e4f378478a470e227454a",
+    sha256: "0fdd48775f1476a4e75bb288b809a0a47e7254ca6b82583912aca759e5477f41",
   },
   "darwin-x64": {
     asset: "reai-site-lint-darwin-amd64",
-    sha256: "d09827345e7fd0f19223e9b1acc5c2445d1e6da71428cacdf3d73e90b25e0b4d",
+    sha256: "a803360662f21c931f0031d1c9fb869a93f9bcfad8e9c53777c3fcab8d5cd959",
   },
   "linux-x64": {
     asset: "reai-site-lint-linux-amd64",
-    sha256: "86d1551fa624a844740912d37e53d2422d02c08f576ba6a93da443b1a7e80462",
+    sha256: "b4d68ef8d9f9f8cb6403a088b3dcd4eee5b17d63478035b460ab4a71d86bcd30",
   },
   "linux-arm64": {
     asset: "reai-site-lint-linux-arm64",
-    sha256: "f397632a301b152637011dbe114a25d1933ebaa44e5d32a1c7efe2d023874690",
+    sha256: "f8c7a66b7e7105e0aa11a65fe32337079b05794e74e73ee24fa641e66c42f8fa",
   },
   "win32-x64": {
     asset: "reai-site-lint-windows-amd64.exe",
-    sha256: "3df30e26b6231ee3927ffb4e1865c12c0f08942fe53ce2ce7a54fc67268d35e3",
+    sha256: "ede403eb9b5ce13d24bf96d43a037b21537acb514fddee320ca1221f238e1387",
   },
 };
 
