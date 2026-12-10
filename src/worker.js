@@ -532,7 +532,7 @@ function page(site, store, title, body, status = 200, options = {}) {
   const resolvedOgImage =
     ogImage ||
     (store?.origin
-      ? `${store.origin}${store.basePath || ""}/storefront-hero.avif`
+      ? `${store.origin}${store.basePath || ""}/og-image.jpg`
       : null);
   const seoHead = [
     canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">` : "",
@@ -655,7 +655,7 @@ function home(site, store) {
   return page(
     site,
     store,
-    t.shop,
+    t.homeTitle,
     `
     <section class="shell intro">
       <div class="intro-card${featuredCard ? " has-showcase" : ""}">
@@ -1859,6 +1859,7 @@ async function handle(request, env, url, ctx) {
       "/checkout.js",
       "/storefront-mark.svg",
       "/storefront-hero.avif",
+      "/og-image.jpg",
       "/tezzy-logo.avif",
       "/angrerettskjema.pdf",
     ].includes(url.pathname)
