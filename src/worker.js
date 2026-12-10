@@ -555,6 +555,20 @@ function page(site, store, title, body, status = 200, options = {}) {
     status === 200 && resolvedOgImage
       ? `<meta property="og:image" content="${escapeHtml(resolvedOgImage)}">`
       : "",
+    // The default share image is a known 1200×630 JPG; giving its size lets
+    // Facebook and Messenger show it the first time a link is shared.
+    status === 200 && resolvedOgImage && !ogImage
+      ? `<meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${escapeHtml(name)}">`
+      : "",
+    status === 200 && store?.locale
+      ? `<meta property="og:locale" content="${escapeHtml(String(store.locale).replace("-", "_"))}">`
+      : "",
+    status === 200 && resolvedOgImage
+      ? `<meta name="twitter:card" content="summary_large_image">`
+      : "",
     jsonLd,
   ]
     .filter(Boolean)

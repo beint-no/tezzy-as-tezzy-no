@@ -135,6 +135,9 @@ test("renders editable information pages and linked footer without exposing cred
   assert.doesNotMatch(html, /<img src="\/storefront-hero\.avif"/);  assert.match(html, /href="\/pages\/about\?[^"]*"/);
   assert.match(html, /href="\/policies\/returns\?[^"]*"/);
   assert.match(html, /<meta property="og:image" content="https:\/\/store\.example\/og-image\.jpg">/);
+  assert.match(html, /<meta property="og:image:width" content="1200">/);
+  assert.match(html, /<meta property="og:image:height" content="630">/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
   assert.match(html, /<meta property="og:title" content="Phones, PCs and accessories · /);
 });
 
