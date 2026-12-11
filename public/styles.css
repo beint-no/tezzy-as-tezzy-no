@@ -166,6 +166,7 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .detail-copy form .button { justify-content: center; }
 .cart-row { display: grid; grid-template-columns: minmax(10rem, 1fr) auto 5rem auto; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #e6e6eb; }
 .cart-stock-error { grid-column: 1 / -1; margin: 0; color: #8d3f2f; }
+.cart-stock-note { grid-column: 1 / -1; margin: 0; color: #5f6170; font-size: .9rem; }
 .cart-line { display: flex; align-items: center; gap: .85rem; min-width: 0; }
 .cart-line > div { min-width: 0; }
 .cart-thumb { flex: none; width: 64px; height: 64px; padding: 4px; border-radius: 12px; background: #f4f4f7; object-fit: contain; }

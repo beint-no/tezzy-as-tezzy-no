@@ -14,6 +14,7 @@ const text = nb
   ? {
       outOfStock: "Utsolgt",
       stockLimit: (n) => `Bare ${n} kan kjøpes. Reduser antallet.`,
+      stockMax: (n) => `Bare ${n} kan kjøpes.`,
       added: "Lagt i handlekurven.",
       saveError: "Nettleseren kunne ikke lagre handlekurven.",
       empty: "Handlekurven er tom.",
@@ -41,6 +42,7 @@ const text = nb
   : {
       outOfStock: "Out of stock",
       stockLimit: (n) => `Only ${n} can be purchased. Reduce the quantity.`,
+      stockMax: (n) => `Only ${n} can be purchased.`,
       added: "Added to cart.",
       saveError: "Your browser could not save the cart.",
       empty: "Your cart is empty.",
@@ -527,6 +529,9 @@ const cartTotal = document.querySelector("[data-cart-total]");
 let catalog = null,
   quote = null,
   stockIssues = new Map(),
+  // The most of each variant that can be bought, learned from the stock
+  // check, so + stops there instead of failing afterwards.
+  stockLimits = new Map(),
   loading = null,
   starting = false,
   removed = null,
@@ -743,6 +748,7 @@ function renderCart() {
         }
       },
       nb,
+      stockLimits.get(item.variantId),
     );
     const remove = document.createElement("button");
     remove.type = "button";
@@ -771,6 +777,14 @@ function renderCart() {
     line.append(name);
     row.append(line, detail, quantity, remove);
     const issue = stockIssues.get(item.variantId);
+    const limit = stockLimits.get(item.variantId);
+    if (!found?.outOfStock && !issue && limit && item.quantity >= limit) {
+      const note = document.createElement("p");
+      note.className = "cart-stock-note";
+      note.setAttribute("role", "status");
+      note.textContent = text.stockMax(limit);
+      row.append(note);
+    }
     if (found?.outOfStock || issue) {
       const warning = document.createElement("p");
       warning.className = "cart-stock-error";
@@ -842,6 +856,27 @@ async function loadCart() {
         stockIssues = new Map(
           (details.stockIssues || []).map((i) => [i.variantId, i]),
         );
+        // Lower a line to what can be bought instead of showing an error,
+        // then ask for prices again.
+        let capped = false;
+        const rows = readCart().map((line) => {
+          const max = stockIssues.get(line.variantId)?.maximumQuantity;
+          if (!Number.isInteger(max) || max < 1) return line;
+          stockLimits.set(line.variantId, max);
+          if (line.quantity <= max) return line;
+          capped = true;
+          return { ...line, quantity: max };
+        });
+        if (capped) {
+          try {
+            saveCart(rows);
+            stockIssues.clear();
+            requoteAgain = true;
+            return;
+          } catch {
+            // Keep the error line when the cart cannot be saved.
+          }
+        }
       }
       quote = null;
       const response = await fetch(route("/catalog.json"), {
