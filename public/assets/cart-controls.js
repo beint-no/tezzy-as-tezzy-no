@@ -1,11 +1,13 @@
 // Small shared DOM controls, also shipped with the standalone starter.
-export function quantityControl(value, label, key, change, nb) {
+// max: the most that can be bought (from the stock check); + stops there.
+export function quantityControl(value, label, key, change, nb, max = 20) {
+  const limit = Math.min(20, max);
   const wrap = document.createElement("div");
   wrap.className = "cart-quantity-control";
   const input = document.createElement("input");
   input.type = "number";
   input.min = "0";
-  input.max = "20";
+  input.max = String(limit);
   input.value = String(value);
   input.setAttribute(
     "aria-label",
@@ -15,7 +17,7 @@ export function quantityControl(value, label, key, change, nb) {
   input.addEventListener("focus", () => input.select());
   input.addEventListener("change", () => {
     const next = Number(input.value);
-    if (Number.isInteger(next) && next >= 0 && next <= 20) change(next);
+    if (Number.isInteger(next) && next >= 0 && next <= limit) change(next);
     else input.value = String(value);
   });
   for (const delta of [-1, 1]) {
@@ -27,7 +29,7 @@ export function quantityControl(value, label, key, change, nb) {
       `${delta < 0 ? (nb ? "Reduser" : "Decrease") : nb ? "Øk" : "Increase"} ${label}`,
     );
     button.dataset.cartFocus = key + (delta < 0 ? ":minus" : ":plus");
-    button.disabled = delta > 0 && value >= 20;
+    button.disabled = delta > 0 && value >= limit;
     button.addEventListener("click", () => change(value + delta));
     wrap.append(button);
     if (delta < 0) wrap.append(input);
