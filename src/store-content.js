@@ -33,6 +33,9 @@ export const storeContent = {
     remoteHandlingDays: [5, 9],
     transitDays: [1, 3],
     returnDays: 14,
+    // Mailbox parcels may be left outside the door; above this order value
+    // (goods, NOK) checkout only offers pickup points, lockers and home delivery.
+    mailboxMaxSubtotal: 2000,
   },
   // ReAI collection used for campaigns. It is kept out of the normal category
   // lists and, while it has products, gets a header button and a home-page block.

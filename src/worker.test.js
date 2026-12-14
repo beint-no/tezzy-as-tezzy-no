@@ -990,8 +990,17 @@ test("renders Tezzy merchant-domain checkout, proxies updates, and verifies comp
           {
             token: "opt-bring",
             name: "Bring · Hentested",
+            deliveryMethod: "pickup_point",
             gross: 99,
             pickupRequired: true,
+            pickups: [],
+          },
+          {
+            token: "opt-mailbox",
+            name: "Pakke hjem i postkassen",
+            deliveryMethod: "mailbox",
+            gross: 129,
+            pickupRequired: false,
             pickups: [],
           },
         ],
@@ -1078,7 +1087,25 @@ test("renders Tezzy merchant-domain checkout, proxies updates, and verifies comp
     env,
   );
   assert.equal(optionsRes.status, 200);
-  assert.equal((await optionsRes.json()).options[0].name, "Bring · Hentested");
+  const offered = (await optionsRes.json()).options;
+  assert.equal(offered[0].name, "Bring · Hentested");
+  // 19 000 kr order: no mailbox delivery.
+  assert.deepEqual(offered.map((o) => o.token), ["opt-bring"]);
+
+  checkoutState.subtotal = 1500;
+  const cheapRes = await worker.fetch(
+    new Request(`https://store.example/reai/checkout/${checkoutId}/delivery-options`, {
+      method: "POST",
+      headers: { Origin: "https://store.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ customer: checkoutState.customer }),
+    }),
+    env,
+  );
+  assert.deepEqual(
+    (await cheapRes.json()).options.map((o) => o.token),
+    ["opt-bring", "opt-mailbox"],
+  );
+  checkoutState.subtotal = 19000;
 
   const prepareRes = await worker.fetch(
     new Request(`https://store.example/reai/checkout/${checkoutId}/prepare-payment`, {

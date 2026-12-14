@@ -1760,6 +1760,20 @@ function checkoutDisabled(env) {
   );
 }
 
+// Hide mailbox delivery for valuable orders: Bring may leave the parcel
+// outside the door, and the shop carries the risk until the customer has it.
+// If the order value cannot be read, mailbox delivery is hidden too.
+function withoutMailboxForValuableOrders(payload, checkout) {
+  const limit = storeContent.offerPolicies?.mailboxMaxSubtotal;
+  if (!Number.isFinite(limit) || !Array.isArray(payload?.options)) return payload;
+  const subtotal = Number(checkout?.subtotal);
+  if (Number.isFinite(subtotal) && subtotal <= limit) return payload;
+  return {
+    ...payload,
+    options: payload.options.filter((option) => option?.deliveryMethod !== "mailbox"),
+  };
+}
+
 async function handleMerchantCheckout(request, env, url, basePath) {
   const api = url.pathname.match(
     /^\/reai\/checkout\/([a-f0-9]{32})(?:\/(delivery-options|prepare-payment|change-country|address-suggestions))?$/,
@@ -1836,7 +1850,19 @@ async function handleMerchantCheckout(request, env, url, basePath) {
       if (request.method === "PATCH" && !api[2]) {
         result = await client.updateCheckout(id, body);
       } else if (request.method === "POST" && api[2] === "delivery-options") {
-        result = await client.checkoutDeliveryOptions(id, body);
+        const [optionsResult, checkout] = await Promise.all([
+          client.checkoutDeliveryOptions(id, body),
+          client
+            .checkoutDetails(id)
+            .then((details) => (details.response.ok ? details.json() : null))
+            .catch(() => null),
+        ]);
+        if (optionsResult.response.ok) {
+          return privateJson(
+            withoutMailboxForValuableOrders(await optionsResult.json(), checkout),
+          );
+        }
+        result = optionsResult;
       } else if (request.method === "POST" && api[2] === "change-country") {
         const rawKey = request.headers.get("Idempotency-Key");
         if (rawKey !== null && !IDEMPOTENCY_KEY.test(rawKey)) {
