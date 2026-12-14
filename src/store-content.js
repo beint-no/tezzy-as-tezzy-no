@@ -29,6 +29,8 @@ export const storeContent = {
     country: "NO",
     shippingRate: 99,
     handlingDays: [1, 3],
+    // Products on remote stock are ordered from the supplier after the sale.
+    remoteHandlingDays: [5, 9],
     transitDays: [1, 3],
     returnDays: 14,
   },

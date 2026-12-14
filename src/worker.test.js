@@ -1247,3 +1247,37 @@ test("forwards the traffic source on page views and links checkout to the consen
   assert.equal(plain.analyticsSessionId, undefined);
   assert.equal(plain.utmSource, undefined);
 });
+
+test("remote-stock products show their own delivery estimate on the page and in structured data", async (context) => {
+  const remote = {
+    ...store,
+    products: [
+      {
+        ...store.products[0],
+        description: "A useful lamp. Varen er på fjernlager. Lengre leveringstid kan forekomme.",
+      },
+    ],
+  };
+  context.mock.method(globalThis, "fetch", async (url) => {
+    const target = String(url);
+    if (target.endsWith("/site")) return Response.json(site);
+    if (target.includes("availability?"))
+      return Response.json({
+        variants: [
+          {
+            variantId: store.products[0].variants[0].id,
+            status: "AVAILABLE",
+            quantityAvailable: 0,
+          },
+        ],
+      });
+    return Response.json(remote);
+  });
+  const html = await (
+    await worker.fetch(new Request("https://store.example/products/lamp"), configured)
+  ).text();
+  assert.match(html, /Usually ships within 5–9 business days/);
+  assert.match(html, /stock-remote[^>]*><span aria-hidden="true"><\/span>Remote stock</);
+  assert.doesNotMatch(html, /Lengre leveringstid/);
+  assert.match(html, /"handlingTime":\{"@type":"QuantitativeValue","minValue":5,"maxValue":9/);
+});
