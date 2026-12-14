@@ -990,7 +990,7 @@ test("renders Tezzy merchant-domain checkout, proxies updates, and verifies comp
           {
             token: "opt-bring",
             name: "Bring · Hentested",
-            deliveryMethod: "pickup_point",
+            deliveryMethod: "PICKUP_POINT",
             gross: 99,
             pickupRequired: true,
             pickups: [],
@@ -998,7 +998,7 @@ test("renders Tezzy merchant-domain checkout, proxies updates, and verifies comp
           {
             token: "opt-mailbox",
             name: "Pakke hjem i postkassen",
-            deliveryMethod: "mailbox",
+            deliveryMethod: "MAILBOX",
             gross: 129,
             pickupRequired: false,
             pickups: [],
