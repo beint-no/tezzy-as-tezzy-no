@@ -83,10 +83,10 @@ export const storeContent = {
       heading: "Følg oss gjerne på sosiale medier!",
       text: "Vi deler nyheter, gode tilbud og giveaways på sosiale medier. Følg med så du ikke går glipp av noe.",
     },
-    tagline: "Trygg betaling med Vipps · Levering i hele Norge · Henting i Stokke",
+    tagline: "Trygg betaling med Vipps og kort · Levering i hele Norge · Henting i Stokke",
     // Short reassurances under the buy button on product pages.
     productAssurances: [
-      "Trygg betaling med Vipps",
+      "Trygg betaling med Vipps og kort",
       "Levering i hele Norge eller henting i Stokke",
     ],
     heroEyebrow: "",
