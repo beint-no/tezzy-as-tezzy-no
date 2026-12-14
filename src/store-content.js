@@ -204,7 +204,7 @@ Oppgi leveringsadressen i kassen for å se tilgjengelige hentesteder, leveringsm
       privacy: {
         title: "Personvern",
         eyebrow: "Dine opplysninger",
-        lead: "Sist oppdatert 2. desember 2026",
+        lead: "Sist oppdatert 14. desember 2026",
         sections: [
           [
             "Behandlingsansvarlig",
@@ -240,7 +240,7 @@ Vi selger ikke personopplysningene dine. Hvis en leverandør behandler opplysnin
           ],
           [
             "Handlekurv og informasjonskapsler",
-            `Handlekurven lagres lokalt i nettleseren din. Det, og valget ditt om statistikk, er nødvendig for at nettbutikken skal fungere.
+            `Handlekurven og valget ditt om statistikk lagres lokalt i nettleseren din. Det er nødvendig for at nettbutikken skal fungere.
 
 Statistikk bruker vi bare hvis du godtar det. Da lagrer vi en tilfeldig ID i nettleseren din til du lukker den, og registrerer hvilke sider og produkter som blir sett, hva som legges i handlekurven og når kassen åpnes. Vi får ikke navn eller e-post fra statistikken, og bruker den ikke til reklame. Opplysningene lagres hos ReAI. Grunnlaget er samtykket ditt.
 
@@ -262,7 +262,7 @@ Mener du at vi behandler personopplysningene dine i strid med regelverket, kan d
         title: "Kjøpsvilkår",
         heading: "Kjøpsvilkår, angrerett og retur",
         eyebrow: "Før du bestiller",
-        lead: "Sist oppdatert 2. desember 2026",
+        lead: "Sist oppdatert 14. desember 2026",
         sections: [
           [
             "1. Om selger",

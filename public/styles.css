@@ -1442,6 +1442,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .consent-banner a { color: #034ea2; text-decoration: underline; }
 .consent-actions { display: flex; flex: none; gap: .6rem; }
 .consent-actions .button { justify-content: center; margin-top: 0; padding: .8rem 1.1rem; }
+.consent-actions .button-secondary { border: 2px solid var(--navy, #111114); }
 .consent-settings { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 @media (max-width: 700px) {
   .consent-banner { right: .5rem; bottom: calc(.5rem + env(safe-area-inset-bottom)); left: .5rem; flex-direction: column; align-items: stretch; }
