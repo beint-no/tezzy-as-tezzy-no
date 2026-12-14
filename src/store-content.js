@@ -72,7 +72,7 @@ export const storeContent = {
     categoryNotes: {
       mobil: {
         heading: "Finner du ikke telefonen du leter etter?",
-        text: "Vi skaffer også telefoner som ikke selges i Norge, på forhåndsbestilling. Det gjelder kinesiske modeller som Huawei Pura, Honor Robot Phone, OnePlus 16 osv., og globale versjoner med større batteri, som Oppo Find X10 Pro, Honor Magic 9 Pro Max osv. Kinesiske versjoner kan mangle Google-tjenester og norsk språk, så vi forteller deg alltid hva som gjelder før du bestiller.",
+        text: "Vi skaffer også telefoner som er lansert i Europa, men som er vanskelige å få tak i i Norge. Vi selger bare europeiske versjoner, laget for det europeiske markedet. Si hvilken modell du er ute etter, så sjekker vi pris og leveringstid før du bestiller.",
         linkText: "Ta kontakt for en uforpliktende prat",
         link: "/pages/contact",
       },
