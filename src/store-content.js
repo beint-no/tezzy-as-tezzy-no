@@ -27,7 +27,7 @@ export const storeContent = {
   // and Google Merchant Center.
   offerPolicies: {
     country: "NO",
-    shippingRate: 99,
+    shippingRate: 109,
     handlingDays: [1, 4],
     // Products on remote stock are ordered from the supplier after the sale.
     remoteHandlingDays: [5, 9],
