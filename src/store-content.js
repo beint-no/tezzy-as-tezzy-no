@@ -28,7 +28,7 @@ export const storeContent = {
   offerPolicies: {
     country: "NO",
     shippingRate: 99,
-    handlingDays: [1, 3],
+    handlingDays: [1, 4],
     // Products on remote stock are ordered from the supplier after the sale.
     remoteHandlingDays: [5, 9],
     transitDays: [1, 3],
