@@ -242,7 +242,7 @@ Vi selger ikke personopplysningene dine. Hvis en leverandør behandler opplysnin
             "Handlekurv og informasjonskapsler",
             `Handlekurven og valget ditt om statistikk lagres lokalt i nettleseren din. Det er nødvendig for at nettbutikken skal fungere.
 
-Statistikk bruker vi bare hvis du godtar det. Da lagrer vi en tilfeldig ID i nettleseren din til du lukker den, og registrerer hvilke sider og produkter som blir sett, hva som legges i handlekurven og når kassen åpnes. Vi får ikke navn eller e-post fra statistikken, og bruker den ikke til reklame. Opplysningene lagres hos ReAI. Grunnlaget er samtykket ditt.
+Statistikk bruker vi bare hvis du godtar det. Da lagrer vi en tilfeldig ID i nettleseren din til du lukker den, og registrerer hvilke sider og produkter som blir sett, hva som legges i handlekurven og når kassen åpnes. Vi registrerer også hvilket nettsted eller hvilken kampanjelenke du kom fra (bare domenet, for eksempel youtube.com), og kobler en eventuell bestilling til besøket, så vi ser hvilke kanaler som fungerer. Vi får ikke navn eller e-post fra statistikken, og bruker den ikke til reklame. Opplysningene lagres hos ReAI. Grunnlaget er samtykket ditt.
 
 Du kan endre valget når som helst under «Personvernvalg» nederst på siden.`,
           ],
@@ -456,7 +456,7 @@ Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). For
           ],
           [
             "Statistics",
-            "We only collect statistics if you accept. We then store a random ID in your browser until you close it and record which pages and products are viewed, what is added to the cart and when checkout opens. Statistics contain no name or email and are not used for advertising. The data is stored with ReAI. You can change your choice at any time under “Privacy choices” at the bottom of the page.",
+            "We only collect statistics if you accept. We then store a random ID in your browser until you close it and record which pages and products are viewed, what is added to the cart and when checkout opens. We also record which website or campaign link brought you here (the domain only, such as youtube.com) and link any order to the visit, so we can see which channels work. Statistics contain no name or email and are not used for advertising. The data is stored with ReAI. You can change your choice at any time under “Privacy choices” at the bottom of the page.",
           ],
         ],
       },

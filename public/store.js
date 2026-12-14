@@ -127,6 +127,69 @@ let consentFallback = null;
 let pendingEvents = [];
 let consentBanner = null;
 
+// Where this visit came from: standard UTM values in the landing URL and an
+// external referring domain (hostname only). Own pages and payment providers
+// returning from checkout are not a source. Kept for the visit only after
+// consent, so checkout can be credited to the same channel.
+const SOURCE_KEY = "tezzy-visit-source-v1";
+const UTM_PARAMS = [
+  ["utm_source", "utmSource"],
+  ["utm_medium", "utmMedium"],
+  ["utm_campaign", "utmCampaign"],
+  ["utm_id", "utmId"],
+  ["utm_content", "utmContent"],
+  ["utm_term", "utmTerm"],
+];
+const UTM_VALUE = /^[\p{L}\p{N} ._+-]{1,100}$/u;
+const NOT_A_SOURCE =
+  /(^|\.)(tezzy\.no|reai\.no|adyen\.com|adyenpayments\.com|vipps\.no|klarna\.com|klarna\.no)$/i;
+
+function readLandingSource() {
+  const source = {};
+  const params = new URLSearchParams(location.search);
+  for (const [param, field] of UTM_PARAMS) {
+    const value = params.get(param)?.trim().toLowerCase();
+    if (value && UTM_VALUE.test(value)) source[field] = value;
+  }
+  try {
+    const host = document.referrer
+      ? new URL(document.referrer).hostname.toLowerCase()
+      : "";
+    if (host && host !== location.hostname && !NOT_A_SOURCE.test(host))
+      source.referrerHost = host.replace(/^www\./, "");
+  } catch {
+    // Unreadable referrer: no source.
+  }
+  return Object.keys(source).length ? source : null;
+}
+const landingSource = readLandingSource();
+
+function storedSource() {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(SOURCE_KEY) || "null");
+    return stored && typeof stored === "object" ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberLandingSource() {
+  if (!landingSource || storedSource()) return;
+  try {
+    sessionStorage.setItem(SOURCE_KEY, JSON.stringify(landingSource));
+  } catch {
+    // Storage blocked: checkout simply goes without a source.
+  }
+}
+
+// Sent with checkout so ReAI can link the order to this visit and its source.
+function checkoutAnalytics() {
+  if (!analyticsAvailable || analyticsConsent() !== "granted") return undefined;
+  const sessionId = analyticsSessionId();
+  if (!sessionId) return undefined;
+  return { sessionId, ...(storedSource() || landingSource || {}) };
+}
+
 function analyticsConsent() {
   try {
     const stored = localStorage.getItem(CONSENT_KEY);
@@ -158,10 +221,13 @@ function setAnalyticsConsent(value) {
   }
   const queued = pendingEvents;
   pendingEvents = [];
-  if (value === "granted") queued.forEach(sendEvent);
-  else {
+  if (value === "granted") {
+    rememberLandingSource();
+    queued.forEach(sendEvent);
+  } else {
     try {
       sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SOURCE_KEY);
     } catch {
       // Nothing stored.
     }
@@ -212,7 +278,9 @@ function trackEvent(kind, extra = {}) {
 }
 
 if (analyticsAvailable) {
-  if (analyticsConsent() === null) showConsentBanner();
+  const consentAtLoad = analyticsConsent();
+  if (consentAtLoad === null) showConsentBanner();
+  else if (consentAtLoad === "granted") rememberLandingSource();
   const footerBottom = document.querySelector(".footer-bottom > span");
   if (footerBottom) {
     const settings = document.createElement("button");
@@ -288,10 +356,12 @@ updateCount();
 
 const productPageNode = document.querySelector("[data-analytics-product-id]");
 const pageProductId = productPageNode?.dataset.analyticsProductId;
-trackEvent(
-  pageProductId && UUID.test(pageProductId) ? "product_view" : "page_view",
-  pageProductId && UUID.test(pageProductId) ? { productId: pageProductId } : {},
-);
+// ReAI reads the traffic source from page views, so a visit that lands on a
+// product page from a campaign or another site also records a page view.
+if (pageProductId && UUID.test(pageProductId)) {
+  if (landingSource) trackEvent("page_view", landingSource);
+  trackEvent("product_view", { productId: pageProductId });
+} else trackEvent("page_view", landingSource || {});
 
 const menuDialog = document.querySelector("[data-menu-dialog]");
 const menuButton = document.querySelector("[data-open-menu]");
@@ -1024,7 +1094,10 @@ checkoutButton?.addEventListener("click", async () => {
         "Content-Type": "application/json",
         "Idempotency-Key": checkoutIdempotencyKey(),
       },
-      body: JSON.stringify({ lines: readCart() }),
+      body: JSON.stringify({
+        lines: readCart(),
+        analytics: checkoutAnalytics(),
+      }),
     });
     const result = await response.json();
     if (!response.ok || !result.checkoutUrl) {

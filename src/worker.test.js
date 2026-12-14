@@ -1147,3 +1147,103 @@ test("shows the campaign button and home block only while the campaign collectio
   const missing = await worker.fetch(new Request("https://store.example/collections/kampanje"), empty);
   assert.equal(missing.status, 404);
 });
+
+test("forwards the traffic source on page views and links checkout to the consented visit", async (context) => {
+  const calls = [];
+  context.mock.method(globalThis, "fetch", async (input, init) => {
+    const url = String(input);
+    calls.push({ url, init });
+    if (url.endsWith("/site/v1/site")) return Response.json(site);
+    if (url.includes("/analytics/events")) return new Response(null, { status: 204 });
+    return Response.json({
+      checkoutUrl: "https://app.example.test/checkout/session/test",
+    });
+  });
+  const sessionId = "00000000-0000-4000-8000-000000000022";
+  const event = (id, kind, extra) => ({
+    id,
+    sessionId,
+    kind,
+    path: "/",
+    ...extra,
+  });
+  const analytics = await worker.fetch(
+    signup(
+      {
+        events: [
+          event("00000000-0000-4000-8000-000000000031", "page_view", {
+            referrerHost: "youtube.com",
+            utmSource: "youtube",
+            utmCampaign: "jul-salg",
+            utmMedium: "<script>",
+            utmTerm: "x".repeat(101),
+          }),
+          event("00000000-0000-4000-8000-000000000032", "product_view", {
+            productId: "00000000-0000-4000-8000-000000000033",
+            utmSource: "ignored",
+          }),
+          event("00000000-0000-4000-8000-000000000034", "page_view", {
+            referrerHost: "https://evil.example/path",
+          }),
+        ],
+      },
+      "/reai/analytics",
+    ),
+    configured,
+  );
+  assert.equal(analytics.status, 204);
+  const sent = JSON.parse(
+    calls.find((c) => c.url.includes("/analytics/events")).init.body,
+  ).events;
+  assert.deepEqual(sent[0], {
+    ...event("00000000-0000-4000-8000-000000000031", "page_view"),
+    referrerHost: "youtube.com",
+    utmSource: "youtube",
+    utmCampaign: "jul-salg",
+  });
+  assert.equal(sent[1].utmSource, undefined);
+  assert.equal(sent[2].referrerHost, undefined);
+
+  const checkout = await worker.fetch(
+    signup(
+      {
+        lines: [
+          { variantId: "00000000-0000-4000-8000-000000000001", quantity: 1 },
+        ],
+        analytics: {
+          sessionId,
+          referrerHost: "tiktok.com",
+          utmSource: "tiktok",
+          utmMedium: "social",
+          email: "never@forwarded.test",
+        },
+      },
+      "/checkout/start",
+    ),
+    configured,
+  );
+  assert.equal(checkout.status, 200);
+  const created = JSON.parse(calls.at(-1).init.body);
+  assert.equal(created.analyticsSessionId, sessionId);
+  assert.equal(created.referrerHost, "tiktok.com");
+  assert.equal(created.utmSource, "tiktok");
+  assert.equal(created.utmMedium, "social");
+  assert.equal(created.email, undefined);
+
+  const withoutConsent = await worker.fetch(
+    signup(
+      {
+        lines: [
+          { variantId: "00000000-0000-4000-8000-000000000001", quantity: 1 },
+        ],
+        analytics: { sessionId: "not-a-uuid", utmSource: "tiktok" },
+      },
+      "/checkout/start",
+    ),
+    configured,
+  );
+  assert.equal(withoutConsent.status, 200);
+  const plain = JSON.parse(calls.at(-1).init.body);
+  assert.equal(plain.analyticsSessionId, undefined);
+  assert.equal(plain.utmSource, undefined);
+});
