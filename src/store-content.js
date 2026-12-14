@@ -3,7 +3,7 @@
 export const storeContent = {
   contactEmail: "kundeservice@tezzy.no",
   legalName: "Tezzy AS",
-  organizationNumber: "938 650 241",
+  organizationNumber: "938 650 241, Foretaksregisteret",
   address: "Åsenveien 16, 3159 Melsomvik",
   // Company details are shown only on these information pages, not in the footer.
   companyDetailsPages: ["about"],
@@ -204,11 +204,11 @@ Oppgi leveringsadressen i kassen for å se tilgjengelige hentesteder, leveringsm
       privacy: {
         title: "Personvern",
         eyebrow: "Dine opplysninger",
-        lead: "Sist oppdatert 2. desember 2026",
+        lead: "Sist oppdatert 14. desember 2026",
         sections: [
           [
             "Behandlingsansvarlig",
-            "Tezzy AS (org.nr. 938 650 241, Åsenveien 16, 3159 Melsomvik) er behandlingsansvarlig for personopplysningene du gir oss når du handler eller kontakter oss. Spørsmål om personvern kan sendes til {contact}.",
+            "Tezzy AS (org.nr. 938 650 241, Foretaksregisteret, Åsenveien 16, 3159 Melsomvik) er behandlingsansvarlig for personopplysningene du gir oss når du handler eller kontakter oss. Spørsmål om personvern kan sendes til {contact}.",
           ],
           [
             "Hvilke opplysninger vi behandler",
@@ -240,7 +240,11 @@ Vi selger ikke personopplysningene dine. Hvis en leverandør behandler opplysnin
           ],
           [
             "Handlekurv og informasjonskapsler",
-            "Handlekurven lagres lokalt i nettleseren din. Nettbutikken bruker bare informasjonskapsler og lokal lagring som er nødvendige for at handlekurven og kassen skal fungere. Bruker vi analyse- eller markedsføringsverktøy, ber vi om samtykke først.",
+            `Handlekurven og valget ditt om statistikk lagres lokalt i nettleseren din. Det er nødvendig for at nettbutikken skal fungere.
+
+Statistikk bruker vi bare hvis du godtar det. Da lagrer vi en tilfeldig ID i nettleseren din til du lukker den, og registrerer hvilke sider og produkter som blir sett, hva som legges i handlekurven og når kassen åpnes. Vi registrerer også hvilket nettsted eller hvilken kampanjelenke du kom fra (bare domenet, for eksempel youtube.com), og kobler en eventuell bestilling til besøket, så vi ser hvilke kanaler som fungerer. Vi får ikke navn eller e-post fra statistikken, og bruker den ikke til reklame. Opplysningene lagres hos ReAI. Grunnlaget er samtykket ditt.
+
+Du kan endre valget når som helst under «Personvernvalg» nederst på siden.`,
           ],
           [
             "Nyhetsbrev",
@@ -258,11 +262,11 @@ Mener du at vi behandler personopplysningene dine i strid med regelverket, kan d
         title: "Kjøpsvilkår",
         heading: "Kjøpsvilkår, angrerett og retur",
         eyebrow: "Før du bestiller",
-        lead: "Sist oppdatert 2. desember 2026",
+        lead: "Sist oppdatert 14. desember 2026",
         sections: [
           [
             "1. Om selger",
-            "Tezzy AS, org.nr. 938 650 241, Åsenveien 16, 3159 Melsomvik. E-post: {contact}",
+            "Tezzy AS, org.nr. 938 650 241, Foretaksregisteret, Åsenveien 16, 3159 Melsomvik. E-post: {contact}",
           ],
           [
             "2. Priser og betaling",
@@ -449,6 +453,10 @@ Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). For
           [
             "Newsletter and cart",
             "If you subscribe, we store your email address and consent in ReAI. Contact {contact} to withdraw consent. Your cart is stored locally in your browser. Newsletter signup is optional and is not required to shop.",
+          ],
+          [
+            "Statistics",
+            "We only collect statistics if you accept. We then store a random ID in your browser until you close it and record which pages and products are viewed, what is added to the cart and when checkout opens. We also record which website or campaign link brought you here (the domain only, such as youtube.com) and link any order to the visit, so we can see which channels work. Statistics contain no name or email and are not used for advertising. The data is stored with ReAI. You can change your choice at any time under “Privacy choices” at the bottom of the page.",
           ],
         ],
       },

@@ -38,6 +38,13 @@ const text = nb
       enlargePhoto: "Forstørr bildet",
       previousPhoto: "Forrige bilde",
       nextPhoto: "Neste bilde",
+      consentTitle: "Statistikk",
+      consentText:
+        "Vi vil gjerne se hvilke sider og produkter som blir besøkt, så vi kan gjøre butikken bedre. Da lagrer vi en tilfeldig ID i nettleseren din til du lukker den. Vi bruker ingenting til reklame, og handlekurven virker uansett hva du velger.",
+      consentLink: "Les mer om personvern",
+      consentAccept: "Godta statistikk",
+      consentDecline: "Bare nødvendige",
+      consentSettings: "Personvernvalg",
     }
   : {
       outOfStock: "Out of stock",
@@ -66,6 +73,13 @@ const text = nb
       enlargePhoto: "Enlarge photo",
       previousPhoto: "Previous photo",
       nextPhoto: "Next photo",
+      consentTitle: "Statistics",
+      consentText:
+        "We'd like to see which pages and products are visited so we can improve the store. To do that, we store a random ID in your browser until you close it. Nothing is used for advertising, and your cart works whatever you choose.",
+      consentLink: "Read more about privacy",
+      consentAccept: "Accept statistics",
+      consentDecline: "Only necessary",
+      consentSettings: "Privacy choices",
     };
 const context = new URLSearchParams();
 for (const key of ["market", "locale"]) {
@@ -103,24 +117,179 @@ function analyticsSessionId() {
   }
 }
 
-function trackEvent(kind, extra = {}) {
-  if (navigator.doNotTrack === "1" || location.hostname.endsWith(".workers.dev"))
-    return;
+// Statistics run only after the visitor agrees (ekomloven: the session ID is
+// not strictly necessary). Events seen before a choice wait in memory and are
+// sent on "accept" or dropped on "decline".
+const CONSENT_KEY = "tezzy-analytics-consent-v1";
+const analyticsAvailable =
+  navigator.doNotTrack !== "1" && !location.hostname.endsWith(".workers.dev");
+let consentFallback = null;
+let pendingEvents = [];
+let consentBanner = null;
+
+// Where this visit came from: standard UTM values in the landing URL and an
+// external referring domain (hostname only). Own pages and payment providers
+// returning from checkout are not a source. Kept for the visit only after
+// consent, so checkout can be credited to the same channel.
+const SOURCE_KEY = "tezzy-visit-source-v1";
+const UTM_PARAMS = [
+  ["utm_source", "utmSource"],
+  ["utm_medium", "utmMedium"],
+  ["utm_campaign", "utmCampaign"],
+  ["utm_id", "utmId"],
+  ["utm_content", "utmContent"],
+  ["utm_term", "utmTerm"],
+];
+const UTM_VALUE = /^[\p{L}\p{N} ._+-]{1,100}$/u;
+const NOT_A_SOURCE =
+  /(^|\.)(tezzy\.no|reai\.no|adyen\.com|adyenpayments\.com|vipps\.no|klarna\.com|klarna\.no)$/i;
+
+function readLandingSource() {
+  const source = {};
+  const params = new URLSearchParams(location.search);
+  for (const [param, field] of UTM_PARAMS) {
+    const value = params.get(param)?.trim().toLowerCase();
+    if (value && UTM_VALUE.test(value)) source[field] = value;
+  }
+  try {
+    const host = document.referrer
+      ? new URL(document.referrer).hostname.toLowerCase()
+      : "";
+    if (host && host !== location.hostname && !NOT_A_SOURCE.test(host))
+      source.referrerHost = host.replace(/^www\./, "");
+  } catch {
+    // Unreadable referrer: no source.
+  }
+  return Object.keys(source).length ? source : null;
+}
+const landingSource = readLandingSource();
+
+function storedSource() {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(SOURCE_KEY) || "null");
+    return stored && typeof stored === "object" ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberLandingSource() {
+  if (!landingSource || storedSource()) return;
+  try {
+    sessionStorage.setItem(SOURCE_KEY, JSON.stringify(landingSource));
+  } catch {
+    // Storage blocked: checkout simply goes without a source.
+  }
+}
+
+// Sent with checkout so ReAI can link the order to this visit and its source.
+function checkoutAnalytics() {
+  if (!analyticsAvailable || analyticsConsent() !== "granted") return undefined;
+  const sessionId = analyticsSessionId();
+  if (!sessionId) return undefined;
+  return { sessionId, ...(storedSource() || landingSource || {}) };
+}
+
+function analyticsConsent() {
+  try {
+    const stored = localStorage.getItem(CONSENT_KEY);
+    if (stored === "granted" || stored === "denied") return stored;
+  } catch {
+    // Storage blocked: remember the choice for this page only.
+  }
+  return consentFallback;
+}
+
+function sendEvent(partial) {
   const sessionId = analyticsSessionId();
   if (!sessionId) return;
-  const event = {
-    id: crypto.randomUUID(),
-    sessionId,
-    kind,
-    path: location.pathname || "/",
-    ...extra,
-  };
+  const event = { id: crypto.randomUUID(), sessionId, ...partial };
   fetch(route("/reai/analytics"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ events: [event] }),
     keepalive: true,
   }).catch(() => {});
+}
+
+function setAnalyticsConsent(value) {
+  consentFallback = value;
+  try {
+    localStorage.setItem(CONSENT_KEY, value);
+  } catch {
+    // Keep the in-memory choice.
+  }
+  const queued = pendingEvents;
+  pendingEvents = [];
+  if (value === "granted") {
+    rememberLandingSource();
+    queued.forEach(sendEvent);
+  } else {
+    try {
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SOURCE_KEY);
+    } catch {
+      // Nothing stored.
+    }
+  }
+  if (consentBanner) consentBanner.hidden = true;
+}
+
+function showConsentBanner() {
+  if (!analyticsAvailable) return;
+  if (!consentBanner) {
+    const banner = document.createElement("section");
+    banner.className = "consent-banner";
+    banner.setAttribute("aria-label", text.consentTitle);
+    const message = document.createElement("p");
+    const title = document.createElement("strong");
+    title.textContent = text.consentTitle;
+    const link = document.createElement("a");
+    link.href = route("/policies/privacy");
+    link.textContent = text.consentLink;
+    message.append(title, " ", text.consentText, " ", link);
+    const actions = document.createElement("div");
+    actions.className = "consent-actions";
+    const choice = (label, value, extraClass) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `button${extraClass}`;
+      button.textContent = label;
+      button.addEventListener("click", () => setAnalyticsConsent(value));
+      return button;
+    };
+    actions.append(
+      choice(text.consentDecline, "denied", " button-secondary"),
+      choice(text.consentAccept, "granted", ""),
+    );
+    banner.append(message, actions);
+    document.body.append(banner);
+    consentBanner = banner;
+  }
+  consentBanner.hidden = false;
+}
+
+function trackEvent(kind, extra = {}) {
+  if (!analyticsAvailable) return;
+  const event = { kind, path: location.pathname || "/", ...extra };
+  const consent = analyticsConsent();
+  if (consent === "granted") sendEvent(event);
+  else if (consent === null && pendingEvents.length < 25) pendingEvents.push(event);
+}
+
+if (analyticsAvailable) {
+  const consentAtLoad = analyticsConsent();
+  if (consentAtLoad === null) showConsentBanner();
+  else if (consentAtLoad === "granted") rememberLandingSource();
+  const footerBottom = document.querySelector(".footer-bottom > span");
+  if (footerBottom) {
+    const settings = document.createElement("button");
+    settings.type = "button";
+    settings.className = "consent-settings";
+    settings.textContent = text.consentSettings;
+    settings.addEventListener("click", showConsentBanner);
+    footerBottom.append(" · ", settings);
+  }
 }
 
 function checkoutIdempotencyKey() {
@@ -187,10 +356,12 @@ updateCount();
 
 const productPageNode = document.querySelector("[data-analytics-product-id]");
 const pageProductId = productPageNode?.dataset.analyticsProductId;
-trackEvent(
-  pageProductId && UUID.test(pageProductId) ? "product_view" : "page_view",
-  pageProductId && UUID.test(pageProductId) ? { productId: pageProductId } : {},
-);
+// ReAI reads the traffic source from page views, so a visit that lands on a
+// product page from a campaign or another site also records a page view.
+if (pageProductId && UUID.test(pageProductId)) {
+  if (landingSource) trackEvent("page_view", landingSource);
+  trackEvent("product_view", { productId: pageProductId });
+} else trackEvent("page_view", landingSource || {});
 
 const menuDialog = document.querySelector("[data-menu-dialog]");
 const menuButton = document.querySelector("[data-open-menu]");
@@ -923,7 +1094,10 @@ checkoutButton?.addEventListener("click", async () => {
         "Content-Type": "application/json",
         "Idempotency-Key": checkoutIdempotencyKey(),
       },
-      body: JSON.stringify({ lines: readCart() }),
+      body: JSON.stringify({
+        lines: readCart(),
+        analytics: checkoutAnalytics(),
+      }),
     });
     const result = await response.json();
     if (!response.ok || !result.checkoutUrl) {

@@ -1386,6 +1386,37 @@ function checkoutLines(body) {
   return lines;
 }
 
+// First-touch traffic source for ReAI's channel reports: an external
+// referring domain and standard UTM values. Invalid values are dropped, not
+// rejected, so a malformed campaign link never loses the visit itself.
+const UTM_FIELDS = [
+  "utmSource",
+  "utmMedium",
+  "utmCampaign",
+  "utmId",
+  "utmContent",
+  "utmTerm",
+];
+const UTM_VALUE = /^[\p{L}\p{N} ._+-]{1,100}$/u;
+const REFERRER_HOST =
+  /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+
+function visitAttribution(source) {
+  if (!source || typeof source !== "object") return {};
+  const result = {};
+  if (
+    typeof source.referrerHost === "string" &&
+    REFERRER_HOST.test(source.referrerHost)
+  )
+    result.referrerHost = source.referrerHost;
+  for (const field of UTM_FIELDS) {
+    const value = source[field];
+    if (typeof value === "string" && UTM_VALUE.test(value))
+      result[field] = value;
+  }
+  return result;
+}
+
 function sanitizeAnalyticsBatch(body) {
   if (
     !body ||
@@ -1444,6 +1475,7 @@ function sanitizeAnalyticsBatch(body) {
         ? { campaignRecipient: event.campaignRecipient }
         : {}),
       ...(event.quantity != null ? { quantity: event.quantity } : {}),
+      ...(event.kind === "page_view" ? visitAttribution(event) : {}),
     });
   }
   return {
@@ -2233,6 +2265,17 @@ async function handle(request, env, url, ctx) {
       const body = await boundedJson(request);
       const lines = checkoutLines(body);
       if (!lines) return json({ error: "Invalid cart" }, 400);
+      // Sent by the browser only after statistics consent.
+      const analytics = body.analytics;
+      const checkoutAnalytics =
+        analytics &&
+        typeof analytics.sessionId === "string" &&
+        UUID.test(analytics.sessionId)
+          ? {
+              analyticsSessionId: analytics.sessionId,
+              ...visitAttribution(analytics),
+            }
+          : {};
       const returnTarget = new URL(`${basePath}/checkout/complete`, url.origin);
       const def = defaultSiteMarket(site);
       const preserveContext =
@@ -2253,6 +2296,7 @@ async function handle(request, env, url, ctx) {
               lines,
               returnUrl: returnTarget.href,
               merchantCheckoutUrl,
+              ...checkoutAnalytics,
             },
             context,
             idempotencyKey,
