@@ -199,6 +199,10 @@ Oppgi leveringsadressen i kassen for å se tilgjengelige hentesteder, leveringsm
             "Feil ved varen",
             "Er det noe galt med varen, kan du reklamere etter forbrukerkjøpsloven. Send en e-post til {contact} med ordrenummer og en beskrivelse av feilen. Ved reklamasjon dekker vi returfrakten.",
           ],
+          [
+            "Gammel elektronikk og batterier",
+            "Du kan levere gammel elektronikk og brukte batterier gratis til oss når du henter en bestilling i Stokke, også om du ikke kjøpte dem hos oss. Vi tar imot samme type produkter som vi selger, som mobiler, PC-er, smartklokker og ladere. Alle elektronikkbutikker og gjenvinningsstasjoner tar også imot elektronikk og batterier gratis. Ikke kast elektronikk eller batterier i restavfallet.",
+          ],
         ],
       },
       privacy: {
@@ -439,6 +443,10 @@ Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). For
             "Contact {contact} with your order number, the item concerned, and the reason for your request before sending anything back. We will explain the next steps and applicable costs.",
           ],
           ["Your rights", "Your statutory consumer rights remain unaffected."],
+          [
+            "Old electronics and batteries",
+            "You can hand in old electronics and used batteries to us free of charge when you collect an order in Stokke, even if you did not buy them from us. We accept the same types of products that we sell, such as phones, PCs, smartwatches and chargers. All electronics stores and recycling stations also accept electronics and batteries free of charge. Do not put electronics or batteries in your general waste.",
+          ],
         ],
       },
       privacy: {
