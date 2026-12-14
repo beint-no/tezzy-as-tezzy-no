@@ -72,7 +72,7 @@ export const storeContent = {
     categoryNotes: {
       mobil: {
         heading: "Finner du ikke telefonen du leter etter?",
-        text: "Vi skaffer også telefoner som er lansert i Europa, men som er vanskelige å få tak i i Norge, for eksempel Vivo X300 og Vivo X300 Pro. Vi selger bare europeiske versjoner, laget for det europeiske markedet. Si hvilken modell du er ute etter, så sjekker vi pris og leveringstid før du bestiller.",
+        text: "Vi skaffer også telefoner som er lansert i Europa, men som er vanskelige å få tak i i Norge. Vi selger bare europeiske versjoner, laget for det europeiske markedet. Si hvilken modell du er ute etter, så sjekker vi pris og leveringstid før du bestiller.",
         linkText: "Ta kontakt for en uforpliktende prat",
         link: "/pages/contact",
       },
