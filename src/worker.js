@@ -70,6 +70,13 @@ function onRemoteStock(product) {
 }
 
 // The product without the remote-stock sentence, which the stock badge shows.
+// Search and share text without the internal remote-stock sentence.
+function summaryText(product) {
+  return String(product.seoDescription || product.description || "")
+    .replace(remoteStockLine, "")
+    .trim();
+}
+
 function withoutRemoteStockLine(product) {
   return {
     ...product,
@@ -110,13 +117,19 @@ function askUs(product, store, t) {
   return `<p class="ask-us">${escapeHtml(t.askUsQuestion)} <a href="${escapeHtml(href)}">${escapeHtml(email)}</a></p>`;
 }
 
+// Remote-stock products are ordered from the supplier after the sale, so
+// they get their own, longer estimate.
+function handlingDaysFor(product, policy) {
+  return onRemoteStock(product) ? policy?.remoteHandlingDays : policy?.handlingDays;
+}
+
 function productAssurances(product, soldOut, store, t) {
   const config = store.content || storeContent;
-  const days = config.offerPolicies?.handlingDays;
-  const delivery =
-    !onRemoteStock(product) && Array.isArray(days)
-      ? `<p class="delivery-estimate"><span aria-hidden="true">🚚</span> ${escapeHtml(t.shipsWithin.replace("{days}", days[0] === days[1] ? String(days[0]) : `${days[0]}–${days[1]}`))}</p>`
-      : "";
+  const days = handlingDaysFor(product, config.offerPolicies);
+  const label = onRemoteStock(product) ? t.shipsUsuallyWithin : t.shipsWithin;
+  const delivery = Array.isArray(days)
+    ? `<p class="delivery-estimate"><span aria-hidden="true">🚚</span> ${escapeHtml(label.replace("{days}", days[0] === days[1] ? String(days[0]) : `${days[0]}–${days[1]}`))}</p>`
+    : "";
   const items = config[language(store.locale)]?.productAssurances || [];
   const list = items.length
     ? `<ul class="assurances">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
@@ -356,8 +369,9 @@ function alternateLinks(site, store, pagePath) {
   ].join("\n  ");
 }
 
-function offerPolicyJsonLd(store) {
+function offerPolicyJsonLd(store, product) {
   const policy = (store.content || storeContent).offerPolicies;
+  const handlingDays = handlingDaysFor(product, policy);
   if (!policy?.country) return {};
   const days = ([min, max]) => ({
     "@type": "QuantitativeValue",
@@ -379,11 +393,11 @@ function offerPolicyJsonLd(store) {
               "@type": "DefinedRegion",
               addressCountry: policy.country,
             },
-            ...(policy.handlingDays && policy.transitDays
+            ...(handlingDays && policy.transitDays
               ? {
                   deliveryTime: {
                     "@type": "ShippingDeliveryTime",
-                    handlingTime: days(policy.handlingDays),
+                    handlingTime: days(handlingDays),
                     transitTime: days(policy.transitDays),
                   },
                 }
@@ -408,7 +422,7 @@ function offerPolicyJsonLd(store) {
 }
 
 function productJsonLd(site, store, product, canonicalUrl) {
-  const policies = offerPolicyJsonLd(store);
+  const policies = offerPolicyJsonLd(store, product);
   const offers = (product.variants || [])
     .map((variant) => {
       const amount = Number(variant.price);
@@ -441,11 +455,9 @@ function productJsonLd(site, store, product, canonicalUrl) {
     "@type": "Product",
     name: product.title,
     ...(canonicalUrl ? { url: canonicalUrl } : {}),
-    ...(product.description || product.seoDescription
+    ...(summaryText(product)
       ? {
-          description: String(
-            product.seoDescription || product.description || "",
-          )
+          description: summaryText(product)
             .replace(/<[^>]*>/g, "")
             .trim(),
         }
@@ -1164,7 +1176,7 @@ function productPage(site, store, product, requestedVariant) {
     config.stockNotificationsEnabled && unavailable.length
       ? `<form data-stock-signup class="stock-signup"><h2>${t.stockSignupTitle}</h2><label>${t.options}<select name="variantId">${unavailable.map((variant) => `<option value="${escapeHtml(variant.id)}">${escapeHtml(variant.options.map((o) => `${o.name}: ${o.value}`).join(" · ") || t.standard)}</option>`).join("")}</select></label><label>${t.email}<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label class="newsletter-consent"><input name="consent" type="checkbox" required><span>${t.stockConsent}</span></label><a class="text-link" href="/policies/privacy">${t.privacy}</a><button class="button" type="submit">${t.notifyMe}</button><p data-newsletter-status role="status"></p></form>`
       : "";
-  store.metaDescription = product.seoDescription || product.description;
+  store.metaDescription = summaryText(product) || undefined;
   const canonical = canonicalHref(
     site,
     store,
