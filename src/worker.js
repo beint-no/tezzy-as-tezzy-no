@@ -1770,7 +1770,10 @@ function withoutMailboxForValuableOrders(payload, checkout) {
   if (Number.isFinite(subtotal) && subtotal <= limit) return payload;
   return {
     ...payload,
-    options: payload.options.filter((option) => option?.deliveryMethod !== "mailbox"),
+    // The live API sends "MAILBOX"; the admin API "mailbox". Compare case-free.
+    options: payload.options.filter(
+      (option) => String(option?.deliveryMethod || "").toLowerCase() !== "mailbox",
+    ),
   };
 }
 
