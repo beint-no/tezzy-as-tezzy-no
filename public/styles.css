@@ -1448,3 +1448,22 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
   .consent-banner { right: .5rem; bottom: calc(.5rem + env(safe-area-inset-bottom)); left: .5rem; flex-direction: column; align-items: stretch; }
   .consent-actions .button { flex: 1; }
 }
+
+/* Clear button in the search fields (store.js adds it). */
+.search-clear-wrap { position: relative; display: flex; flex: 1; min-width: 0; align-items: center; }
+.search-clear-wrap input { flex: 1; min-width: 0; padding-right: 2.2rem; }
+.search-clear-wrap input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.search-clear-wrap .search-clear {
+  position: absolute; right: .15rem; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 2rem; height: 2rem; min-height: 0; padding: 0;
+  border: 0; border-radius: 50%; background: #ececf1; color: #3c3c46;
+  font: inherit; font-size: 1.15rem; line-height: 1; cursor: pointer;
+}
+.header-search .search-clear-wrap .search-clear { padding: 0; background: #ececf1; color: #3c3c46; font-size: 1.15rem; font-weight: 400; }
+.search-clear-wrap .search-clear:hover, .header-search .search-clear-wrap .search-clear:hover { background: #dcdce4; }
+.search-clear-wrap input:placeholder-shown + .search-clear { display: none; }
+.search-clear-wrap input.is-clearing { color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .search-clear-wrap input { transition: color .18s ease; }
+}
+
