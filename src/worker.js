@@ -185,6 +185,7 @@ function picture(
     className = "",
     eager = false,
     sizes = "(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 25vw",
+    decorative = false,
   } = {},
 ) {
   const first = product.images?.[0];
@@ -209,7 +210,7 @@ function picture(
   const loading = eager
     ? 'loading="eager" fetchpriority="high"'
     : 'loading="lazy" decoding="async"';
-  return `<img class="${className}" src="${escapeHtml(src)}"${dimensions}${responsive} alt="${escapeHtml(first.alt || product.title)}" ${loading}>`;
+  return `<img class="${className}" src="${escapeHtml(src)}"${dimensions}${responsive} alt="${decorative ? "" : escapeHtml(first.alt || product.title)}"${decorative ? ' aria-hidden="true"' : ""} ${loading}>`;
 }
 
 // The first few bullet points of a product's description, shown on product
@@ -263,8 +264,15 @@ function card(product, store) {
     Number(cheapest?.compareAtPrice) > Number(cheapest?.price)
       ? ` <s class="reference-price">${escapeHtml(price(cheapest.compareAtPrice, store.currency, store.locale))}</s>`
       : "";
+  // The next product photo (another colour or angle) shows on hover. It is
+  // decorative: the link and the first photo already name the product.
+  const second = product.images?.[1];
+  const hoverImage =
+    imageUrl(second?.url) && imageUrl(product.images?.[0]?.url)
+      ? picture({ ...product, images: [second] }, { className: "product-image-hover", decorative: true })
+      : "";
   return `<article class="product-card" data-product-id="${escapeHtml(product.id)}" data-search-rank="${searchRank(store, product)}">
-    <a class="product-image" href="${href}" aria-label="${escapeHtml(product.title)}">${picture(product)}</a>
+    <a class="product-image${hoverImage ? " has-hover-image" : ""}" href="${href}" aria-label="${escapeHtml(product.title)}">${picture(product)}${hoverImage}</a>
     <div class="product-meta"><h3><a href="${href}">${escapeHtml(product.title)}</a></h3><span data-product-price>${escapeHtml(productPrice(product, store))}${reference}</span></div>
     ${keyPoints(product)}
     <div class="product-actions">${action || `<a class="text-link" href="${href}">${t.viewProduct} <span aria-hidden="true">↗</span></a>`}</div>
