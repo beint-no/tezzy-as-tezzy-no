@@ -160,6 +160,15 @@ select {
 input[aria-invalid="true"], select[aria-invalid="true"] {
   border-color: var(--error);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .co-shake { animation: co-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+}
+@keyframes co-shake {
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
 
 .co-row {
   display: grid;

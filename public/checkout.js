@@ -313,6 +313,15 @@ function clearFieldError(input) {
   }
 }
 
+// A short shake draws the eye to a field that needs fixing. It only runs on
+// submit, and the CSS leaves it out for reduced motion.
+function shake(input) {
+  input.classList.remove("co-shake");
+  void input.offsetWidth;
+  input.classList.add("co-shake");
+  input.addEventListener("animationend", () => input.classList.remove("co-shake"), { once: true });
+}
+
 function validateDetails() {
   let first;
   for (const name of customerFields) {
@@ -338,6 +347,7 @@ function validateDetails() {
         input.setAttribute("aria-describedby", hint.id);
       }
       input.setAttribute("aria-invalid", "true");
+      shake(input);
       first ||= input;
     }
   }
