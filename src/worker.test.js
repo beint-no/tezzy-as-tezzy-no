@@ -1310,3 +1310,34 @@ test("remote-stock products show their own delivery estimate on the page and in 
   assert.doesNotMatch(html, /Lengre leveringstid/);
   assert.match(html, /"handlingTime":\{"@type":"QuantitativeValue","minValue":5,"maxValue":9/);
 });
+
+test("product cards stack the next photo for hover, decorative only", async (context) => {
+  const twoPhotos = {
+    ...store,
+    products: [
+      {
+        ...store.products[0],
+        images: [
+          { url: "https://example.com/lamp.jpg", alt: "Desk lamp" },
+          { url: "https://example.com/lamp-side.jpg", alt: "Desk lamp from the side" },
+        ],
+      },
+      { ...store.products[0], id: "p2", handle: "solo", title: "Solo" },
+    ],
+    collections: [{ id: "c1", handle: "home", title: "Home", products: [{ id: "p1" }, { id: "p2" }] }],
+  };
+  context.mock.method(globalThis, "fetch", async (input) =>
+    Response.json(
+      String(input).endsWith("/site/v1/site")
+        ? site
+        : String(input).includes("/commerce/availability?")
+          ? { variants: [] }
+          : twoPhotos,
+    ),
+  );
+  const env = { REAI_API_BASE_URL: "https://app.example.test", REAI_SITE_CREDENTIAL: "private-token" };
+  const html = await (await worker.fetch(new Request("https://store.example/collections/all"), env)).text();
+  assert.match(html, /class="product-image has-hover-image"/);
+  assert.match(html, /<img class="product-image-hover" src="https:\/\/example.com\/lamp-side.jpg" alt="" aria-hidden="true"/);
+  assert.equal(html.match(/product-image-hover/g).length, 1);
+});
