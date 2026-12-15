@@ -343,6 +343,22 @@ legend {
 .co-button:hover {
   background: var(--accent);
 }
+/* While the payment is prepared the button stays readable and shows a
+   spinner in place of the arrow. */
+.co-button.is-busy:disabled { opacity: 1; cursor: progress; background: var(--ink); }
+.co-button.is-busy .co-button-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  font-size: 0;
+  border: 2px solid rgb(255 255 255 / 35%);
+  border-top-color: #fff;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .co-button.is-busy .co-button-icon { animation: co-spin 0.8s linear infinite; }
+}
+@keyframes co-spin { to { transform: rotate(360deg); } }
 
 .co-trust { text-align: center; margin-top: 20px; }
 .co-trust .co-hint { color: var(--muted); margin: 0 0 10px; }

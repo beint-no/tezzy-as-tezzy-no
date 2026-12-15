@@ -1047,6 +1047,8 @@ test("renders Tezzy merchant-domain checkout, proxies updates, and verifies comp
   assert.match(html, /Kasse · Tezzy/);
   assert.match(html, /iPhone 18 Pro Max/);
   assert.match(html, /Sikker betaling via Adyen/);
+  assert.match(html, /<span data-continue-label>Fortsett til betaling<\/span>/);
+  assert.match(html, /data-pay-status role="status"/);
   assert.match(html, /data-tax hidden>/);
   assert.doesNotMatch(html, /private-token/);
 
