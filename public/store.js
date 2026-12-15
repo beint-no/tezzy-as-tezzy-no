@@ -35,6 +35,7 @@ const text = nb
       subscribe: "Meld meg på",
       photos: "Produktbilder",
       close: "Lukk",
+      clearSearch: "Tøm søket",
       enlargePhoto: "Forstørr bildet",
       previousPhoto: "Forrige bilde",
       nextPhoto: "Neste bilde",
@@ -70,6 +71,7 @@ const text = nb
       subscribe: "Subscribe",
       photos: "Product photos",
       close: "Close",
+      clearSearch: "Clear search",
       enlargePhoto: "Enlarge photo",
       previousPhoto: "Previous photo",
       nextPhoto: "Next photo",
@@ -1180,4 +1182,31 @@ if (siteHeader && siteFooter && "IntersectionObserver" in window) {
   new IntersectionObserver(([entry]) => {
     siteHeader.classList.toggle("footer-in-view", entry.isIntersecting);
   }).observe(siteFooter);
+}
+
+// A clear button inside the search fields. The typed text fades out before
+// the field empties, and the cursor stays in the field for a new search. CSS
+// hides the button while the placeholder shows, so values set by other
+// scripts are covered too.
+const clearFadeMs = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+for (const input of document.querySelectorAll(".header-search input[type=search], [data-catalog-search]")) {
+  const wrap = document.createElement("span");
+  wrap.className = "search-clear-wrap";
+  input.before(wrap);
+  wrap.append(input);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "search-clear";
+  button.setAttribute("aria-label", text.clearSearch);
+  button.textContent = "×";
+  wrap.append(button);
+  button.addEventListener("click", () => {
+    input.classList.add("is-clearing");
+    setTimeout(() => {
+      input.value = "";
+      input.classList.remove("is-clearing");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    }, clearFadeMs);
+  });
 }
