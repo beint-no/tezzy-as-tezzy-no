@@ -19,6 +19,24 @@ const form = document.querySelector("[data-details-form]");
 const errorBox = document.querySelector("[data-error]");
 const status = document.querySelector("[data-save-status]");
 const continueButton = document.querySelector("[data-continue]");
+const continueLabel = continueButton?.querySelector("[data-continue-label]");
+const continueText = continueLabel?.textContent || "";
+const payStatus = document.querySelector("[data-pay-status]");
+
+// The pay button says what is happening while the payment is prepared, so a
+// slow response doesn't look like a frozen page. Without a step it resets.
+function payButtonStep(step) {
+  if (!continueButton) return;
+  const label = {
+    preparing: t("Preparing your payment …", "Gjør klar betalingen …"),
+    redirecting: t("Taking you to payment …", "Sender deg til betaling …"),
+  }[step];
+  continueButton.classList.toggle("is-busy", Boolean(label));
+  if (label) continueButton.setAttribute("aria-busy", "true");
+  else continueButton.removeAttribute("aria-busy");
+  if (continueLabel) continueLabel.textContent = label || continueText;
+  if (payStatus) payStatus.textContent = label || "";
+}
 const delivery = document.querySelector("[data-delivery-options]");
 const customerFields = [
   "email",
@@ -958,6 +976,7 @@ form?.addEventListener("submit", async (e) => {
   if (!validateDetails()) return;
   submitting = true;
   continueButton.disabled = true;
+  payButtonStep("preparing");
   clearTimeout(timer);
   message();
   const c = customer();
@@ -980,8 +999,10 @@ form?.addEventListener("submit", async (e) => {
         ),
       );
     }
+    payButtonStep("redirecting");
     location.assign(state.paymentUrl);
   } catch (err) {
+    payButtonStep();
     reportError(err, true);
     submitting = false;
     continueButton.disabled = false;

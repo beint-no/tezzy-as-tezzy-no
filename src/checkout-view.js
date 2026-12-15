@@ -167,7 +167,8 @@ export function renderCheckoutPage(s, { completed = false, basePath = "" } = {})
                 <div data-delivery-options><p>${t("Enter your address to see delivery options.", "Oppgi adressen for å se leveringsalternativer.")}</p></div>
               </fieldset>
               <p class="co-error" data-error role="alert" tabindex="-1" hidden></p>
-              <button class="co-button" data-continue type="submit"><span>${t("Continue to payment", "Fortsett til betaling")}</span><span aria-hidden="true">→</span></button>
+              <button class="co-button" data-continue type="submit"><span data-continue-label>${t("Continue to payment", "Fortsett til betaling")}</span><span class="co-button-icon" aria-hidden="true">→</span></button>
+              <p class="sr-only" data-pay-status role="status"></p>
               <div class="co-trust">
                 <p class="co-hint">${t("Secure payment via Adyen", "Sikker betaling via Adyen")}</p>
                 ${renderPaymentMarks(isNorway)}
