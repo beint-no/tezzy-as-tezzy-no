@@ -64,7 +64,7 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .intro-showcase-meta { display: grid; gap: .2rem; }
 .intro-showcase-meta span:first-child { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #034ea2; }
 .intro-showcase-meta strong { font-size: 1.05rem; letter-spacing: -.02em; }
-.intro-showcase-meta span:last-child { color: #5d5d68; font-size: .9rem; font-weight: 600; }
+.intro-showcase-meta .intro-price { justify-self: start; margin-top: .45rem; }
 .brand-section { padding-top: clamp(1.75rem, 3.5vw, 2.5rem); }
 .brand-section h2 { margin: 0; font-size: .82rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #5d5d68; }
 .brand-list { display: flex; flex-wrap: wrap; gap: .6rem; margin: .85rem 0 0; padding: 0; list-style: none; }
