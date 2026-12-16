@@ -683,7 +683,7 @@ function home(site, store) {
   const featuredCard = featured
     ? `<a class="intro-showcase${featuredTone}" href="/products/${encodeURIComponent(featured.handle)}" aria-label="${escapeHtml(featured.title)}">
         <div class="intro-showcase-media">${picture(featured, { eager: true, sizes: "(max-width: 900px) 80vw, 360px" })}</div>
-        <div class="intro-showcase-meta"><span>${escapeHtml(featured.brand || site?.name || "Tezzy")}</span><strong>${escapeHtml(featured.title)}</strong><span>${escapeHtml(productPrice(featured, store))}</span></div>
+        <div class="intro-showcase-meta"><span>${escapeHtml(featured.brand || site?.name || "Tezzy")}</span><strong>${escapeHtml(featured.title)}</strong><span class="price-tag intro-price">${escapeHtml(productPrice(featured, store))}</span></div>
       </a>`
     : "";
   const brandLinks = content.brandLinks;

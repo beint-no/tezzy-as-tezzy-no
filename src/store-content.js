@@ -77,7 +77,7 @@ export const storeContent = {
     categoryNotes: {
       mobil: {
         heading: "Finner du ikke telefonen du leter etter?",
-        text: "Vi skaffer også telefoner som er lansert i Europa, men som er vanskelige å få tak i i Norge. Vi selger bare europeiske versjoner, laget for det europeiske markedet. Si hvilken modell du er ute etter, så sjekker vi pris og leveringstid før du bestiller.",
+        text: "Vi kan også skaffe telefoner som er lansert i Europa, men som er vanskelige å finne i norske butikker. Alle telefonene vi selger, er europeiske versjoner. Si hvilken modell du er ute etter, så sjekker vi pris og leveringstid før du bestiller.",
         linkText: "Ta kontakt for en uforpliktende prat",
         link: "/pages/contact",
       },
