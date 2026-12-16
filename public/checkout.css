@@ -204,7 +204,7 @@ legend {
   margin-top: 10px;
   background: #fff;
   overflow: visible;
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease-out, background 0.15s ease-out, box-shadow 0.15s ease-out;
 }
 .co-delivery-card:hover {
   border-color: var(--line-strong);
@@ -586,5 +586,5 @@ legend {
   .co-row { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  button { transition: background 0.15s, opacity 0.15s, border-color 0.15s; }
+  button { transition: background 0.15s ease-out, opacity 0.15s ease-out, border-color 0.15s ease-out; }
 }
