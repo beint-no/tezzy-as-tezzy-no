@@ -1141,10 +1141,10 @@ function productPage(site, store, product, requestedVariant) {
     : (store.products || []).filter((p) => p.id !== product.id).slice(0, 4);
   const matches = matchingProducts(store, product);
   const matchSection = matches.length
-    ? `<section class="product-section"><div class="section-heading"><h2>${isPhone(store, product) ? t.accessoriesThatFit : t.fitsWith}</h2></div><div class="product-grid">${matches.map((p) => card(p, store)).join("")}</div></section>`
+    ? `<section class="product-section"><div class="section-heading"><h2>${isPhone(store, product) ? t.accessoriesThatFit : t.fitsWith}</h2></div><div class="product-grid product-row">${matches.map((p) => card(p, store)).join("")}</div></section>`
     : "";
   const relatedSection = related.length
-    ? `<section class="product-section"><div class="section-heading"><h2>${category ? escapeHtml(t.moreFromCategory.replace("{name}", category.collection.title)) : t.moreProducts}</h2>${category ? `<a class="text-link" href="/collections/${encodeURIComponent(category.collection.handle)}">${t.viewCategory} ↗</a>` : ""}</div><div class="product-grid">${related.map((p) => card(p, store)).join("")}</div></section>`
+    ? `<section class="product-section"><div class="section-heading"><h2>${category ? escapeHtml(t.moreFromCategory.replace("{name}", category.collection.title)) : t.moreProducts}</h2>${category ? `<a class="text-link" href="/collections/${encodeURIComponent(category.collection.handle)}">${t.viewCategory} ↗</a>` : ""}</div><div class="product-grid product-row">${related.map((p) => card(p, store)).join("")}</div></section>`
     : "";
   const initialImage = Math.max(colourImageIndex(galleryImages, selected), 0);
   // One row of clickable boxes per option (colour, size, ...). The select

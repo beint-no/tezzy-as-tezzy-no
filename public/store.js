@@ -1247,11 +1247,11 @@ for (const input of document.querySelectorAll(".header-search input[type=search]
   });
 }
 
-// Home page: arrow buttons that scroll the sideways product row by about
-// one screen, disabled at either end.
-const productRow = document.querySelector("#products .product-grid");
-const rowHeading = document.querySelector("#products .section-heading");
-if (productRow && rowHeading) {
+// Product page: arrow buttons that scroll each sideways product row by
+// about one screen, disabled at either end.
+for (const productRow of document.querySelectorAll(".product-row")) {
+  const rowHeading = productRow.closest(".product-section")?.querySelector(".section-heading");
+  if (!rowHeading) continue;
   const english = document.documentElement.lang?.startsWith("en");
   const arrows = document.createElement("div");
   arrows.className = "row-arrows";
