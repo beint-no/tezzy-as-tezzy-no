@@ -1,37 +1,16 @@
-# ReAI storefront source
+# tezzy-as storefront
 
-Shared platform code lives in `beint-no/reai-site` (`npm run sync:sdk` upgrades `reai/`). In a customer repository
-generated from this template, maintain merchant design and editorial content in
-that customer repository; ReAI remains the catalog and checkout source of truth.
-The GitHub template is public; keep the provisioning App's repository access and
-the existing runtime binding names intact. Never commit secrets or client data.
+This client repository builds and deploys independently. Keep the Worker name,
+runtime bindings, repository visibility and provisioning access intact.
+Keep `REAI_SITE_CREDENTIAL` on the server and all secrets and private data outside Git.
+ReAI owns the catalog and checkout.
 
-Clients receive independently generated repositories. The private
-customer-sites hub is the only overall client submodule registry. This template
-is infrastructure and does not aggregate client source. Use dedicated worktrees,
-PRs and squash merges; run npm run check and a Wrangler dry run after refreshing.
+Work in a dedicated worktree, open a PR and squash merge after review.
+Maintain merchant copy in `src/store-content.js` and styling in `public/styles.css`.
+Use `npm run sync:sdk` to refresh the shared code from `beint-no/reai-site`.
+Review the diff and run `npm run check` and a Wrangler dry run before merging.
 
-## Refresh the operational copy
-
-Run `npm run export -- storefront /absolute/new/export-directory` in the
-public source repo. Copy that output into a dedicated worktree of this repo,
-regenerate package-lock.json with npm install, run npm run check and a Wrangler
-dry run, review the diff and squash merge. Keep the template free of credentials and customer data.
-
-ReAI generates client repositories from this template, then installs
-the client Worker configuration and deployment workflow. The provisioning
-GitHub App must have access to this public template. Template updates do not
-overwrite existing client repositories.
-
-Runtime bindings are REAI_API_BASE_URL and server-side REAI_SITE_CREDENTIAL.
-Never commit real credentials. The test Worker name is for local development;
-ReAI supplies the actual deployment identity for a generated client store.
-
-Each generated repository is independently usable. Customize src/store-content.js
-and public/styles.css, review merchant details/policies, run npm run check, and
-use the generated repository's approved publishing workflow.
-
-The starter includes collections, catalog search/filter/sort from backend data,
+The storefront includes collections, catalog search/filter/sort from backend data,
 variant prices and stock, image galleries, a cart drawer and full cart page,
 hosted checkout, newsletter consent, language/market selection and information
 pages. ReAI owns catalog data; store-content.js owns approved business copy.
@@ -41,20 +20,20 @@ update automatically, including removal at zero and undo of the last removed lin
 Catalog product links retain a validated local return path with filters, sort,
 market/language and a product anchor. Product search matches SKU and options on
 the same variant; language switches never rewrite content or education links.
-Demo lessons, fashion fixtures and checkout simulations are not part of this template.
 
 Newsletter signup is enabled by default and records explicit consent. Welcome
 emails require a configured ReAI flow. stockNotificationsEnabled defaults to
 false; enable only with an active back-in-stock flow and approved privacy text.
 Stock alerts require separate consent and never subscribe someone to a newsletter.
 
-## Manual GitHub Actions
+## GitHub Actions
 
-Checks, deployment and PR previews run only when explicitly dispatched. Pushes,
-pull requests and merges do not start workflows. Use the repository's local check,
-deployment and preview commands for normal work. A manual PR preview must be
-dispatched again after changes, and after closing a PR to remove it. Preview
-credentials stay in the trusted controller; previews remain read-only and noindex.
+A push to `main`, including a squash merge, builds the storefront and requests
+production deployment through ReAI. Run `npm run check` before merging.
+Use the manual deploy workflow only when a rebuild is needed.
+Dispatch PR previews manually with the PR number. Run the preview workflow
+again to refresh a preview or to remove it after closing the PR. The trusted
+controller holds the credentials. Previews are read-only and noindex.
 
 ## Direct Cloudflare commands
 
