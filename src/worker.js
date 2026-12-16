@@ -260,10 +260,18 @@ function card(product, store) {
     (a, b) => (Number(a.price) <= Number(b.price) ? a : b),
     variants[0],
   );
-  const reference =
-    Number(cheapest?.compareAtPrice) > Number(cheapest?.price)
-      ? ` <s class="reference-price">${escapeHtml(price(cheapest.compareAtPrice, store.currency, store.locale))}</s>`
-      : "";
+  const onSale = Number(cheapest?.compareAtPrice) > Number(cheapest?.price);
+  const reference = onSale
+    ? ` <s class="reference-price">${escapeHtml(price(cheapest.compareAtPrice, store.currency, store.locale))}</s>`
+    : "";
+  // "Spar 600 kr" over the price when the cheapest variant has a before price.
+  const save = onSale
+    ? `<span class="save-tag">${escapeHtml(t.save)} ${escapeHtml(price(Number(cheapest.compareAtPrice) - Number(cheapest.price), store.currency, store.locale))}</span>`
+    : "";
+  const soldOut = variants.length > 0 && variants.every((variant) => variant.outOfStock);
+  const stock = soldOut
+    ? `<p class="card-stock is-out">${escapeHtml(t.outOfStock)}</p>`
+    : `<p class="card-stock${onRemoteStock(product) ? " is-remote" : ""}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 8.5 6.3 12 13.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${escapeHtml(onRemoteStock(product) ? t.remoteStock : t.inStock)}</p>`;
   // The next product photo (another colour or angle) shows on hover. It is
   // decorative: the link and the first photo already name the product.
   const second = product.images?.[1];
@@ -273,8 +281,10 @@ function card(product, store) {
       : "";
   return `<article class="product-card" data-product-id="${escapeHtml(product.id)}" data-search-rank="${searchRank(store, product)}">
     <a class="product-image${hoverImage ? " has-hover-image" : ""}" href="${href}" aria-label="${escapeHtml(product.title)}">${picture(product)}${hoverImage}</a>
-    <div class="product-meta"><h3><a href="${href}">${escapeHtml(product.title)}</a></h3><span data-product-price>${escapeHtml(productPrice(product, store))}${reference}</span></div>
-    ${keyPoints(product)}
+    <div class="product-meta"><h3><a href="${href}">${escapeHtml(product.title)}</a></h3></div>
+    ${keyPoints(product, 3) || `<ul class="card-points"></ul>`}
+    <div class="card-price">${save}<span class="price-tag" data-product-price>${escapeHtml(productPrice(product, store))}${reference}</span></div>
+    ${stock}
     <div class="product-actions">${action || `<a class="text-link" href="${href}">${t.viewProduct} <span aria-hidden="true">↗</span></a>`}</div>
   </article>`;
 }
@@ -1131,10 +1141,10 @@ function productPage(site, store, product, requestedVariant) {
     : (store.products || []).filter((p) => p.id !== product.id).slice(0, 4);
   const matches = matchingProducts(store, product);
   const matchSection = matches.length
-    ? `<section class="product-section"><div class="section-heading"><h2>${isPhone(store, product) ? t.accessoriesThatFit : t.fitsWith}</h2></div><div class="product-grid">${matches.map((p) => card(p, store)).join("")}</div></section>`
+    ? `<section class="product-section"><div class="section-heading"><h2>${isPhone(store, product) ? t.accessoriesThatFit : t.fitsWith}</h2></div><div class="product-grid product-row">${matches.map((p) => card(p, store)).join("")}</div></section>`
     : "";
   const relatedSection = related.length
-    ? `<section class="product-section"><div class="section-heading"><h2>${category ? escapeHtml(t.moreFromCategory.replace("{name}", category.collection.title)) : t.moreProducts}</h2>${category ? `<a class="text-link" href="/collections/${encodeURIComponent(category.collection.handle)}">${t.viewCategory} ↗</a>` : ""}</div><div class="product-grid">${related.map((p) => card(p, store)).join("")}</div></section>`
+    ? `<section class="product-section"><div class="section-heading"><h2>${category ? escapeHtml(t.moreFromCategory.replace("{name}", category.collection.title)) : t.moreProducts}</h2>${category ? `<a class="text-link" href="/collections/${encodeURIComponent(category.collection.handle)}">${t.viewCategory} ↗</a>` : ""}</div><div class="product-grid product-row">${related.map((p) => card(p, store)).join("")}</div></section>`
     : "";
   const initialImage = Math.max(colourImageIndex(galleryImages, selected), 0);
   // One row of clickable boxes per option (colour, size, ...). The select

@@ -1246,3 +1246,49 @@ for (const input of document.querySelectorAll(".header-search input[type=search]
     }, clearFadeMs);
   });
 }
+
+// Product page: arrow buttons that scroll each sideways product row by
+// about one screen, disabled at either end.
+for (const productRow of document.querySelectorAll(".product-row")) {
+  const rowHeading = productRow.closest(".product-section")?.querySelector(".section-heading");
+  if (!rowHeading) continue;
+  const english = document.documentElement.lang?.startsWith("en");
+  const arrows = document.createElement("div");
+  arrows.className = "row-arrows";
+  const make = (dir, label, path) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "20");
+    svg.setAttribute("height", "20");
+    svg.setAttribute("aria-hidden", "true");
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    line.setAttribute("d", path);
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "currentColor");
+    line.setAttribute("stroke-width", "2.4");
+    line.setAttribute("stroke-linecap", "round");
+    line.setAttribute("stroke-linejoin", "round");
+    svg.append(line);
+    button.append(svg);
+    button.addEventListener("click", () => {
+      productRow.scrollBy({ left: dir * productRow.clientWidth * 0.9, behavior: "smooth" });
+    });
+    return button;
+  };
+  const back = make(-1, english ? "Previous products" : "Forrige produkter", "M15 5 8 12l7 7");
+  const next = make(1, english ? "Next products" : "Neste produkter", "m9 5 7 7-7 7");
+  arrows.append(back, next);
+  rowHeading.insertBefore(arrows, rowHeading.querySelector(".text-link"));
+  const sync = () => {
+    const max = productRow.scrollWidth - productRow.clientWidth;
+    arrows.hidden = max <= 2;
+    back.disabled = productRow.scrollLeft <= 8;
+    next.disabled = productRow.scrollLeft >= max - 8;
+  };
+  productRow.addEventListener("scroll", sync, { passive: true });
+  addEventListener("resize", sync);
+  sync();
+}
