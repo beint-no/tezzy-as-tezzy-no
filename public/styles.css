@@ -1337,6 +1337,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
   -moz-appearance: textfield;
   appearance: textfield;
 }
+/* No ring around the number while it is being edited: the number is
+   selected on focus, which already shows where you are typing. */
+.cart-quantity-control input:focus, .cart-quantity-control input:focus-visible { outline: none; }
 .cart-quantity-control input::-webkit-inner-spin-button,
 .cart-quantity-control input::-webkit-outer-spin-button {
   margin: 0;
