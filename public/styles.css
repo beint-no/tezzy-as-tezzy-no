@@ -1545,7 +1545,7 @@ p, li, figcaption, .intro p { text-wrap: pretty; }
 .card-points li { position: relative; padding-left: .9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card-points li::before { content: "•"; position: absolute; left: 0; color: var(--navy); font-weight: 800; }
 .card-price { align-self: end; padding-top: .9rem; }
-.save-tag { display: table; margin: 0 0 -.15rem .3rem; padding: .15rem .55rem; background: #ffe14d; color: var(--navy); font-size: .8rem; font-weight: 900; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; position: relative; z-index: 1; }
+.save-tag { display: table; margin: 0 0 -.15rem .3rem; padding: .15rem .55rem; background: #c8102e; color: #fff; font-size: .8rem; font-weight: 900; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; position: relative; z-index: 1; }
 .price-tag { display: inline-block; padding: .2rem 1rem .15rem .9rem; background: #e0218a; color: #fff; font-size: clamp(1.3rem, 2.2vw, 1.7rem); font-weight: 900; line-height: 1.15; letter-spacing: -.035em; white-space: nowrap; clip-path: polygon(.5rem 0, 100% 0, calc(100% - .5rem) 100%, 0 100%); }
 .price-tag .reference-price { display: block; color: rgb(255 255 255 / 85%); font-size: .5em; font-weight: 600; letter-spacing: 0; }
 .card-stock { display: flex; align-items: center; gap: .35rem; margin: .6rem 0 0; color: #1a7f3c; font-size: .85rem; font-weight: 600; }
