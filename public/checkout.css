@@ -589,3 +589,7 @@ legend {
   button { transition: background 0.15s ease-out, opacity 0.15s ease-out, border-color 0.15s ease-out; }
   button:not(:disabled):active { scale: 0.97; transition: scale 0.15s ease-out; }
 }
+
+/* No word left alone on the last line. */
+h1, h2, h3, legend { text-wrap: balance; }
+p, li { text-wrap: pretty; }

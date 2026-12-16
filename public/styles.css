@@ -1499,3 +1499,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .menu-accordion::details-content { block-size: 0; overflow: hidden; transition: block-size .2s ease-out, content-visibility .2s ease-out allow-discrete; }
 .menu-accordion[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) { .menu-accordion::details-content { transition: none; } }
+
+/* No word left alone on the last line: headings share their words evenly
+   across lines, and running text avoids a single short last line. */
+h1, h2, h3, h4, .product-card h3 { text-wrap: balance; }
+p, li, figcaption, .intro p { text-wrap: pretty; }
