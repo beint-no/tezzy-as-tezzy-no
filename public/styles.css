@@ -1485,3 +1485,17 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 @media (prefers-reduced-motion: reduce) {
   .product-image .product-image-hover, .product-image.has-hover-image > img:first-child { transition: none; }
 }
+
+/* Buttons give a little as they are pressed. `scale` is its own property, so
+   it adds to any transform a button already has, and the transition is set
+   only while pressed, so each button's own transitions are left alone. */
+@media (prefers-reduced-motion: no-preference) {
+  .button:active, button:not(:disabled):active { scale: .97; transition: scale .15s ease-out; }
+}
+
+/* Menu sections slide open and shut. Browsers without ::details-content keep
+   opening them instantly, as before. */
+:root { interpolate-size: allow-keywords; }
+.menu-accordion::details-content { block-size: 0; overflow: hidden; transition: block-size .2s ease-out, content-visibility .2s ease-out allow-discrete; }
+.menu-accordion[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) { .menu-accordion::details-content { transition: none; } }
