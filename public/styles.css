@@ -1521,3 +1521,14 @@ p, li, figcaption, .intro p { text-wrap: pretty; }
   .intro-showcase:hover, .collection-tile:hover, .social-link:hover { transform: none; box-shadow: none; }
 }
 .menu-panel, .cart-drawer, .catalog-mobile-dialog { overscroll-behavior: contain; }
+
+/* Mobile: the search row is clipped off while scrolling down (store.js adds
+   .search-tucked and measures --search-tuck). Clipping keeps the header's
+   size, so the page doesn't jump, and the clipped part takes no taps. */
+@media (max-width: 700px) {
+  .site-header { transition: transform .25s ease-out, clip-path .2s ease-out; }
+  .site-header.search-tucked:not(:focus-within):not(:has([open])) { clip-path: inset(0 -100vmax var(--search-tuck, 0px)); }
+  .site-header .header-search { transition: opacity .2s ease-out; }
+  .site-header.search-tucked:not(:focus-within):not(:has([open])) .header-search { opacity: 0; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) { .site-header, .site-header .header-search { transition: none; } }

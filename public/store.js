@@ -1184,6 +1184,42 @@ if (siteHeader && siteFooter && "IntersectionObserver" in window) {
   }).observe(siteFooter);
 }
 
+// Mobile: scrolling down tucks the search row away so products get more room;
+// scrolling up a little, or back near the top, brings it back. The header
+// keeps its place in the page, so nothing below it jumps; CSS only clips the
+// search row off (by --search-tuck, measured here).
+const headerSearch = siteHeader?.querySelector(".header-search");
+const narrow = matchMedia("(max-width: 700px)");
+if (siteHeader && headerSearch) {
+  let lastY = scrollY;
+  let ticking = false;
+  const measure = () => {
+    const header = siteHeader.getBoundingClientRect();
+    const search = headerSearch.getBoundingClientRect();
+    siteHeader.style.setProperty("--search-tuck", `${Math.max(0, Math.round(header.bottom - search.top + 6))}px`);
+  };
+  const update = () => {
+    ticking = false;
+    const y = scrollY;
+    if (!narrow.matches || y < siteHeader.offsetHeight) {
+      siteHeader.classList.remove("search-tucked");
+    } else if (y - lastY > 6) {
+      if (!siteHeader.classList.contains("search-tucked")) measure();
+      siteHeader.classList.add("search-tucked");
+    } else if (lastY - y > 6) {
+      siteHeader.classList.remove("search-tucked");
+    }
+    if (Math.abs(y - lastY) > 6) lastY = y;
+  };
+  addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  narrow.addEventListener("change", update);
+}
+
 // A clear button inside the search fields. The typed text fades out before
 // the field empties, and the cursor stays in the field for a new search. CSS
 // hides the button while the placeholder shows, so values set by other
