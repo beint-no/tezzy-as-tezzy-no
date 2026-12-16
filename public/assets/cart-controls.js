@@ -6,6 +6,7 @@ export function quantityControl(value, label, key, change, nb, max = 20) {
   wrap.className = "cart-quantity-control";
   const input = document.createElement("input");
   input.type = "number";
+  input.inputMode = "numeric";
   input.min = "0";
   input.max = String(limit);
   input.value = String(value);
