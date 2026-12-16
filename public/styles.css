@@ -1504,3 +1504,17 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
    across lines, and running text avoids a single short last line. */
 h1, h2, h3, h4, .product-card h3 { text-wrap: balance; }
 p, li, figcaption, .intro p { text-wrap: pretty; }
+
+/* Phones and tablets. iPhones zoom into any field whose text is under 16px,
+   so fields get at least that; quick double taps don't zoom the page;
+   scrolling inside the menu, cart and filter stops at their edge instead of
+   moving the page behind; and hover effects that move or outline a card
+   don't stay stuck after a tap. */
+@media (hover: none), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1em) !important; }
+  a, button, summary, label, select { touch-action: manipulation; }
+  .product-card:hover .product-image { border-color: #f1dbe9; box-shadow: none; }
+  .product-card:hover .product-image img { transform: none; }
+  .intro-showcase:hover, .collection-tile:hover, .social-link:hover { transform: none; box-shadow: none; }
+}
+.menu-panel, .cart-drawer, .catalog-mobile-dialog { overscroll-behavior: contain; }

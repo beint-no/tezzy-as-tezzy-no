@@ -593,3 +593,9 @@ legend {
 /* No word left alone on the last line. */
 h1, h2, h3, legend { text-wrap: balance; }
 p, li { text-wrap: pretty; }
+
+/* iPhones zoom into fields under 16px; quick double taps should not zoom. */
+@media (hover: none), (pointer: coarse) {
+  .co-discount input { font-size: 16px; }
+  a, button, label, select { touch-action: manipulation; }
+}
