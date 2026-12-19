@@ -1637,3 +1637,4 @@ main .cart-suggestions .mini-row { grid-auto-flow: row; grid-template-columns: r
 .search-suggest-empty { margin: 0; padding: .8rem .7rem; color: #5d5d68; font-size: .9rem; }
 .search-suggest-all { display: block; width: 100%; margin-top: .25rem; padding: .7rem; border: 0; border-top: 1px solid #ececf1; border-radius: 0 0 12px 12px; background: transparent; color: var(--navy); font: inherit; font-size: .88rem; font-weight: 700; text-align: left; cursor: pointer; }
 .search-suggest-all:hover { background: #f2f4fa; }
+.cart-checkout-bar[hidden] { display: none !important; }
