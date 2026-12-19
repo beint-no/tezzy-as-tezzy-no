@@ -1603,6 +1603,6 @@ p, li, figcaption, .intro p { text-wrap: pretty; }
 .footer-links[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .footer-links > div { padding-bottom: 1.2rem; }
 @media (max-width: 580px) {
-  .footer-grid { grid-template-columns: 1fr; gap: 0; padding-bottom: 1.5rem; }
-  .footer-brand { padding-bottom: 1.5rem; }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; padding-bottom: 1.5rem; }
+  .footer-brand { grid-column: 1 / -1; padding-bottom: 1.5rem; }
 }
