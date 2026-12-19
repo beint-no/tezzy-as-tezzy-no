@@ -239,6 +239,33 @@ function searchRank(store, product) {
   return ranks.length ? Math.min(...ranks) : 1;
 }
 
+// Compact product list for search suggestions, the empty cart, recently
+// viewed and the not-found page. Variant texts stay separate so a search for
+// colour and size only matches when one variant has both.
+function searchIndex(store) {
+  return {
+    currency: store.currency,
+    locale: store.locale,
+    products: (store.products || []).map((product) => {
+      const variants = product.variants || [];
+      const prices = variants.map((variant) => Number(variant.price)).filter(Number.isFinite);
+      const image = product.images?.[0];
+      const small = image?.renditions?.find((rendition) => rendition.width >= 300)?.url || image?.url;
+      return {
+        handle: product.handle,
+        title: product.title,
+        brand: product.brand || "",
+        price: prices.length ? Math.min(...prices) : null,
+        from: new Set(prices).size > 1,
+        image: imageUrl(small),
+        rank: searchRank(store, product),
+        text: [product.title, product.brand, product.modelName, product.productType].filter(Boolean).join(" ").toLowerCase(),
+        variants: variants.map((variant) => [variant.sku, ...(variant.options || []).map((option) => option.value)].filter(Boolean).join(" ").toLowerCase()),
+      };
+    }),
+  };
+}
+
 function card(product, store) {
   const href = `/products/${encodeURIComponent(product.handle)}`;
   const t = ui(store.locale);
@@ -1563,6 +1590,7 @@ function isKnownGetRoute(pathname) {
       "/",
       "/sitemap.xml",
       "/catalog.json",
+      "/search-index.json",
       "/reai/availabilities",
       "/collections",
       "/collections/",
@@ -1982,7 +2010,7 @@ async function handle(request, env, url, ctx) {
     return new Response(
       disallowAll
         ? "User-agent: *\nDisallow: /\n"
-        : `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /checkout\nDisallow: /checkout/\nDisallow: /reai/\nDisallow: /catalog.json\nSitemap: ${url.origin}${basePath}/sitemap.xml\n`,
+        : `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /checkout\nDisallow: /checkout/\nDisallow: /reai/\nDisallow: /catalog.json\nDisallow: /search-index.json\nSitemap: ${url.origin}${basePath}/sitemap.xml\n`,
       {
         headers: {
           ...SECURITY_HEADERS,
@@ -2051,7 +2079,7 @@ async function handle(request, env, url, ctx) {
   if (!env.REAI_API_BASE_URL || !env.REAI_SITE_CREDENTIAL) {
     if (
       request.method === "POST" ||
-      ["/catalog.json", "/reai/availabilities"].includes(url.pathname)
+      ["/catalog.json", "/search-index.json", "/reai/availabilities"].includes(url.pathname)
     )
       return json({ error: "Store is not configured" }, 503);
     if (url.pathname === "/sitemap.xml")
@@ -2405,6 +2433,15 @@ async function handle(request, env, url, ctx) {
         },
       });
     }
+    if (url.pathname === "/search-index.json") {
+      return new Response(JSON.stringify(searchIndex(store)), {
+        headers: {
+          ...SECURITY_HEADERS,
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "public, max-age=300, stale-while-revalidate=3600",
+        },
+      });
+    }
     if (url.pathname === "/catalog.json") {
       await loadAvailability(client, store.products || [], context);
       return json({
@@ -2493,6 +2530,7 @@ async function handle(request, env, url, ctx) {
         "/reai/cart-quote",
         "/reai/analytics",
         "/catalog.json",
+        "/search-index.json",
       ].includes(url.pathname)
     )
       return json({ error: "Service is temporarily unavailable" }, 502);

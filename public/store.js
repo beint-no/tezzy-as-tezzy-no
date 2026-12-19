@@ -46,6 +46,13 @@ const text = nb
       consentAccept: "Godta statistikk",
       consentDecline: "Bare nødvendige",
       consentSettings: "Personvernvalg",
+      from: "Fra",
+      seeAllResults: (q) => `Se alle treff for «${q}»`,
+      noResults: "Ingen treff. Prøv et annet ord.",
+      searchSuggestions: "Søkeforslag",
+      recentlyViewed: "Nylig sett",
+      popular: "Populære produkter",
+      browseAll: "Se alle produkter",
     }
   : {
       outOfStock: "Out of stock",
@@ -82,6 +89,13 @@ const text = nb
       consentAccept: "Accept statistics",
       consentDecline: "Only necessary",
       consentSettings: "Privacy choices",
+      from: "From",
+      seeAllResults: (q) => `See all results for “${q}”`,
+      noResults: "No results. Try another word.",
+      searchSuggestions: "Search suggestions",
+      recentlyViewed: "Recently viewed",
+      popular: "Popular products",
+      browseAll: "Browse all products",
     };
 const context = new URLSearchParams();
 for (const key of ["market", "locale"]) {
@@ -1291,4 +1305,295 @@ for (const productRow of document.querySelectorAll(".product-row")) {
   productRow.addEventListener("scroll", sync, { passive: true });
   addEventListener("resize", sync);
   sync();
+}
+
+// --- Product suggestions -----------------------------------------------
+// One small product list (/search-index.json) feeds the search suggestions,
+// the empty cart, "recently viewed" and the not-found page.
+let productIndex = null;
+const loadProductIndex = () =>
+  (productIndex ??= fetch(route("/search-index.json"))
+    .then((response) => (response.ok ? response.json() : null))
+    .catch(() => null)
+    .then((index) => {
+      if (!index) productIndex = null;
+      return index;
+    }));
+const productHref = (handle) => route(`/products/${encodeURIComponent(handle)}`);
+const indexPrice = (product, index) =>
+  product.price == null
+    ? ""
+    : `${product.from ? `${text.from} ` : ""}${money(product.price, index)}`;
+const popularProducts = (index, limit) =>
+  [...index.products]
+    .filter((product) => product.image)
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, limit);
+
+function miniCard(product, index) {
+  const link = document.createElement("a");
+  link.className = "mini-card";
+  link.href = productHref(product.handle);
+  const frame = document.createElement("span");
+  frame.className = "mini-card-image";
+  if (product.image) {
+    const image = document.createElement("img");
+    image.src = product.image;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    frame.append(image);
+  }
+  const title = document.createElement("span");
+  title.className = "mini-card-title";
+  title.textContent = product.title;
+  const priceTag = document.createElement("span");
+  priceTag.className = "mini-card-price";
+  priceTag.textContent = indexPrice(product, index);
+  link.append(frame, title, priceTag);
+  return link;
+}
+
+function miniSection(heading, products, index, extraClass = "") {
+  const section = document.createElement("section");
+  section.className = `mini-section ${extraClass}`.trim();
+  const title = document.createElement("h2");
+  title.textContent = heading;
+  const row = document.createElement("div");
+  row.className = "mini-row";
+  row.append(...products.map((product) => miniCard(product, index)));
+  section.append(title, row);
+  return section;
+}
+
+// Recently viewed: product handles kept only in this browser.
+const RECENT_KEY = "tezzy-recently-viewed-v1";
+const readRecent = () => {
+  try {
+    const value = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(value)
+      ? value.filter((handle) => typeof handle === "string").slice(0, 12)
+      : [];
+  } catch {
+    return [];
+  }
+};
+const recentProducts = (index, skip = "") => {
+  const byHandle = new Map(index.products.map((product) => [product.handle, product]));
+  return readRecent()
+    .filter((handle) => handle !== skip)
+    .map((handle) => byHandle.get(handle))
+    .filter(Boolean);
+};
+const productPageHandle = (() => {
+  if (!document.querySelector("[data-analytics-product-id]")) return "";
+  const base = document.body.dataset.storeBase || "";
+  const match = location.pathname.slice(base.length).match(/^\/products\/([^/]+)\/?$/);
+  try {
+    return match ? decodeURIComponent(match[1]) : "";
+  } catch {
+    return "";
+  }
+})();
+if (productPageHandle) {
+  const earlier = readRecent();
+  try {
+    localStorage.setItem(
+      RECENT_KEY,
+      JSON.stringify(
+        [productPageHandle, ...earlier.filter((handle) => handle !== productPageHandle)].slice(0, 12),
+      ),
+    );
+  } catch {
+    // Private mode or full storage: just skip the list.
+  }
+  if (earlier.some((handle) => handle !== productPageHandle)) {
+    loadProductIndex().then((index) => {
+      if (!index) return;
+      const products = recentProducts(index, productPageHandle).slice(0, 8);
+      const productSection = document.querySelector("[data-analytics-product-id]");
+      if (products.length && productSection)
+        productSection.append(
+          miniSection(text.recentlyViewed, products, index, "recently-viewed"),
+        );
+    });
+  }
+}
+
+// Empty cart: offer something to look at instead of a dead end.
+function suggestForEmptyCart(emptyNote) {
+  loadProductIndex().then((index) => {
+    if (!index || !emptyNote.isConnected || readCart().length) return;
+    const holder = emptyNote.parentElement;
+    if (!holder || holder.querySelector(".cart-suggestions")) return;
+    const recent = recentProducts(index).slice(0, 4);
+    const products = recent.length ? recent : popularProducts(index, 4);
+    if (!products.length) return;
+    const section = miniSection(
+      recent.length ? text.recentlyViewed : text.popular,
+      products,
+      index,
+      "cart-suggestions",
+    );
+    const all = document.createElement("a");
+    all.className = "button button-secondary";
+    all.href = route("/collections/all");
+    all.textContent = text.browseAll;
+    section.append(all);
+    emptyNote.after(section);
+  });
+}
+for (const root of document.querySelectorAll("[data-cart-items]")) {
+  const check = () => {
+    const note = root.querySelector(":scope > .empty-state");
+    if (note && !root.querySelector(".cart-suggestions")) suggestForEmptyCart(note);
+  };
+  new MutationObserver(check).observe(root, { childList: true });
+  check();
+}
+
+// Not-found page reached through an unknown address: show a few products.
+const notFound = document.querySelector(".not-found");
+if (notFound && !notFound.nextElementSibling?.classList.contains("product-section")) {
+  loadProductIndex().then((index) => {
+    if (!index) return;
+    const recent = recentProducts(index).slice(0, 4);
+    const products = recent.length ? recent : popularProducts(index, 4);
+    if (products.length)
+      notFound.append(
+        miniSection(recent.length ? text.recentlyViewed : text.popular, products, index),
+      );
+  });
+}
+
+// Search suggestions under the header search field. Words must all match the
+// product name, or the name plus one and the same variant (SKU, colour, size).
+const matchesQuery = (product, words) =>
+  words.every((word) => product.text.includes(word)) ||
+  product.variants.some((variant) =>
+    words.every((word) => product.text.includes(word) || variant.includes(word)),
+  );
+let suggestCount = 0;
+for (const form of document.querySelectorAll("form.header-search")) {
+  const input = form.querySelector('input[type="search"]');
+  if (!input) continue;
+  const listId = `search-suggest-${++suggestCount}`;
+  const list = document.createElement("div");
+  list.className = "search-suggest";
+  list.id = listId;
+  list.setAttribute("role", "listbox");
+  list.setAttribute("aria-label", text.searchSuggestions);
+  list.hidden = true;
+  // The header clips its overflow, so the list lives on <body> and is placed
+  // under the field while it is open.
+  document.body.append(list);
+  const place = () => {
+    if (list.hidden) return;
+    const box = form.getBoundingClientRect();
+    list.style.top = `${Math.round(box.bottom + 6)}px`;
+    list.style.left = `${Math.round(box.left)}px`;
+    list.style.width = `${Math.round(box.width)}px`;
+  };
+  addEventListener("resize", place);
+  addEventListener("scroll", place, { passive: true });
+  const inside = (node) => form.contains(node) || list.contains(node);
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
+  input.setAttribute("aria-controls", listId);
+  input.setAttribute("aria-expanded", "false");
+  let active = -1;
+  let timer = 0;
+  let lastQuery = "";
+  const options = () => [...list.querySelectorAll('[role="option"]')];
+  const close = () => {
+    list.hidden = true;
+    active = -1;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+  };
+  const highlight = (next) => {
+    const items = options();
+    if (!items.length) return;
+    active = (next + items.length) % items.length;
+    items.forEach((item, i) => item.setAttribute("aria-selected", String(i === active)));
+    input.setAttribute("aria-activedescendant", items[active].id);
+    items[active].scrollIntoView({ block: "nearest" });
+  };
+  const render = async () => {
+    const query = input.value.trim();
+    lastQuery = query;
+    if (query.length < 2) return close();
+    const index = await loadProductIndex();
+    if (!index || query !== lastQuery || document.activeElement !== input) return;
+    const lower = query.toLowerCase();
+    const words = lower.split(/\s+/).filter(Boolean);
+    const hits = index.products
+      .filter((product) => matchesQuery(product, words))
+      .sort(
+        (a, b) =>
+          Number(!a.title.toLowerCase().startsWith(lower)) -
+            Number(!b.title.toLowerCase().startsWith(lower)) ||
+          a.rank - b.rank ||
+          a.title.localeCompare(b.title, index.locale),
+      )
+      .slice(0, 6);
+    list.replaceChildren();
+    active = -1;
+    input.removeAttribute("aria-activedescendant");
+    if (!hits.length) {
+      const none = document.createElement("p");
+      none.className = "search-suggest-empty";
+      none.textContent = text.noResults;
+      list.append(none);
+    }
+    hits.forEach((product, i) => {
+      const item = miniCard(product, index);
+      item.className = "search-suggest-item";
+      item.id = `${listId}-${i}`;
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", "false");
+      item.tabIndex = -1;
+      list.append(item);
+    });
+    const all = document.createElement("button");
+    all.type = "button";
+    all.className = "search-suggest-all";
+    all.textContent = text.seeAllResults(query);
+    all.addEventListener("click", () => form.requestSubmit());
+    list.append(all);
+    list.hidden = false;
+    place();
+    input.setAttribute("aria-expanded", "true");
+  };
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(render, 120);
+  });
+  input.addEventListener("focus", () => {
+    loadProductIndex();
+    if (input.value.trim().length >= 2) render();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (list.hidden) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      highlight(active + 1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      highlight(active - 1);
+    } else if (event.key === "Enter" && active >= 0) {
+      event.preventDefault();
+      options()[active]?.click();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  });
+  for (const area of [form, list])
+    area.addEventListener("focusout", (event) => {
+      if (!inside(event.relatedTarget)) setTimeout(() => inside(document.activeElement) || close(), 120);
+    });
+  document.addEventListener("pointerdown", (event) => {
+    if (!inside(event.target)) close();
+  });
 }
