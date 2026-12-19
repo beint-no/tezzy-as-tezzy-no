@@ -1593,18 +1593,16 @@ p, li, figcaption, .intro p { text-wrap: pretty; }
 .product-section:has(.product-row) .section-heading { display: flex; align-items: end; }
 @media (hover: none), (pointer: coarse) { .row-arrows { display: none; } }
 
-/* Footer link columns: plain columns on wider screens; on phones each
-   column folds into a tap-to-open section (store.js closes them there). */
-.footer-links > summary { display: block; list-style: none; pointer-events: none; }
+/* Footer link columns fold into tap-to-open sections on every screen size;
+   phones stack them under the brand column. */
+.footer-links { align-self: start; border-top: 1px solid rgb(255 255 255 / 16%); }
+.footer-links > summary { display: flex; justify-content: space-between; align-items: center; min-height: 3.2rem; list-style: none; cursor: pointer; }
 .footer-links > summary::-webkit-details-marker { display: none; }
-.footer-links > div { margin-top: .85rem; }
+.footer-links > summary h2 { margin: 0; }
+.footer-links > summary::after { content: ""; width: .55rem; height: .55rem; margin-right: .3rem; border-right: 2px solid #fff8b5; border-bottom: 2px solid #fff8b5; transform: translateY(-2px) rotate(45deg); transition: transform .15s ease-out; }
+.footer-links[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.footer-links > div { padding-bottom: 1.2rem; }
 @media (max-width: 580px) {
   .footer-grid { grid-template-columns: 1fr; gap: 0; padding-bottom: 1.5rem; }
   .footer-brand { padding-bottom: 1.5rem; }
-  .footer-links { border-top: 1px solid rgb(255 255 255 / 16%); }
-  .footer-links > summary { display: flex; justify-content: space-between; align-items: center; min-height: 3.2rem; pointer-events: auto; cursor: pointer; }
-  .footer-links > summary h2 { margin: 0; }
-  .footer-links > summary::after { content: ""; width: .55rem; height: .55rem; margin-right: .3rem; border-right: 2px solid #fff8b5; border-bottom: 2px solid #fff8b5; transform: translateY(-2px) rotate(45deg); transition: transform .15s ease-out; }
-  .footer-links[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
-  .footer-links > div { margin: 0; padding-bottom: 1.2rem; }
 }
