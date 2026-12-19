@@ -636,7 +636,6 @@ function page(site, store, title, body, status = 200, options = {}) {
   <main id="main">${body}</main>
   <footer class="site-footer"><div class="shell footer-grid">
     <div class="footer-brand">${wordmark}<p>${escapeHtml(content.aboutIntro)}</p>${footerSocial(store)}${newsletter(site, store)}</div>
-    <details class="footer-links"><summary><h2>${t.shop}</h2></summary><div><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a></div></details>
     <details class="footer-links"><summary><h2>${t.help}</h2></summary><div><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/returns">${t.returns}</a>${config.withdrawalFormUrl ? `<a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm}</a>` : ""}</div></details>
     <details class="footer-links"><summary><h2>${t.about}</h2></summary><div><a href="/pages/about">${t.ourStory}</a>${contact}<a href="/policies/privacy">${t.privacy}</a><a href="/policies/terms">${t.terms}</a></div></details>
   </div>${paymentBadges(config, t)}${deliveryBadges(config, t)}<div class="shell footer-bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(legalName)}${config.organizationNumber && !Array.isArray(config.companyDetailsPages) ? ` · ${escapeHtml(config.organizationNumber)}` : ""}</span><span>${t.poweredBy} <a href="https://reai.no" rel="external">ReAI</a></span></div></footer>
