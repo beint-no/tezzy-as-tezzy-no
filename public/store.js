@@ -1292,3 +1292,11 @@ for (const productRow of document.querySelectorAll(".product-row")) {
   addEventListener("resize", sync);
   sync();
 }
+
+// Footer link columns fold away on phones; wider screens keep them open.
+const footerFold = matchMedia("(max-width: 580px)");
+const syncFooterLinks = () => {
+  for (const section of document.querySelectorAll("details.footer-links")) section.open = !footerFold.matches;
+};
+footerFold.addEventListener("change", syncFooterLinks);
+syncFooterLinks();
