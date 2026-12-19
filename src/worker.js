@@ -317,6 +317,25 @@ function colourDots(product, t) {
   return `<div class="colour-dots" role="group" aria-label="${escapeHtml(t.colours)}">${shown.map(dot).join("")}${more}</div>`;
 }
 
+// Order products went on sale (0 = newest) and whether one is still new,
+// from productsAdded in store-content.js.
+function addedRank(store, product) {
+  const list = (store.content || storeContent).productsAdded || [];
+  const index = list.findIndex(([handle]) => handle === product.handle);
+  return index < 0 ? list.length : index;
+}
+function isNewProduct(store, product, now = Date.now()) {
+  const config = store.content || storeContent;
+  const date = (config.productsAdded || []).find(([handle]) => handle === product.handle)?.[1];
+  const days = Number(config.newBadgeDays) || 0;
+  const time = date ? Date.parse(`${date}T00:00:00Z`) : NaN;
+  return Number.isFinite(time) && days > 0 && now - time < days * 86400000;
+}
+
+// Product cards are two to a row on phones and four on wide screens, so ask
+// for photos at that width instead of the full screen width.
+const CARD_IMAGE_SIZES = "(max-width: 600px) 50vw, (max-width: 1024px) 33vw, 300px";
+
 function card(product, store) {
   const href = `/products/${encodeURIComponent(product.handle)}`;
   const t = ui(store.locale);
@@ -355,10 +374,11 @@ function card(product, store) {
   const second = product.images?.[1];
   const hoverImage =
     imageUrl(second?.url) && imageUrl(product.images?.[0]?.url)
-      ? picture({ ...product, images: [second] }, { className: "product-image-hover", decorative: true })
+      ? picture({ ...product, images: [second] }, { className: "product-image-hover", decorative: true, sizes: CARD_IMAGE_SIZES })
       : "";
-  return `<article class="product-card" data-product-id="${escapeHtml(product.id)}" data-search-rank="${searchRank(store, product)}">
-    <a class="product-image${hoverImage ? " has-hover-image" : ""}" href="${href}" aria-label="${escapeHtml(product.title)}">${picture(product)}${hoverImage}</a>
+  const fresh = isNewProduct(store, product);
+  return `<article class="product-card" data-product-id="${escapeHtml(product.id)}" data-search-rank="${searchRank(store, product)}" data-added-rank="${addedRank(store, product)}">
+    <a class="product-image${hoverImage ? " has-hover-image" : ""}" href="${href}" aria-label="${escapeHtml(product.title)}">${fresh ? `<span class="new-badge">${escapeHtml(t.newBadge)}</span>` : ""}${picture(product, { sizes: CARD_IMAGE_SIZES })}${hoverImage}</a>
     <div class="product-meta"><h3><a href="${href}">${escapeHtml(product.title)}</a></h3></div>
     ${colourDots(product, t)}
     ${keyPoints(product, 3) || `<ul class="card-points"></ul>`}
@@ -520,6 +540,14 @@ function offerPolicyJsonLd(store, product) {
 
 // Google reads these: one Product, or for several variants a ProductGroup
 // whose variants carry their own colour, size, image, price and stock.
+// The product's main category (mobil, data/PC or tilbehør), for breadcrumbs.
+function mainCollectionOf(store, product) {
+  return (store.collections || []).find(
+    (collection) =>
+      collection.handle in SEARCH_RANK &&
+      (collection.products || []).some((entry) => entry.id === product.id),
+  );
+}
 const SIZE_OPTION = /^(lagring|lagringsplass|størrelse|storage|size|minne|kapasitet|capacity)$/i;
 function productJsonLd(site, store, product, canonicalUrl) {
   const policies = offerPolicyJsonLd(store, product);
@@ -616,11 +644,7 @@ function productJsonLd(site, store, product, canonicalUrl) {
   // Breadcrumb: home › main category (mobil, data/PC or tilbehør) › product.
   if (canonicalUrl) {
     const origin = new URL(canonicalUrl).origin;
-    const main = (store.collections || []).find(
-      (collection) =>
-        collection.handle in SEARCH_RANK &&
-        (collection.products || []).some((entry) => entry.id === product.id),
-    );
+    const main = mainCollectionOf(store, product);
     scripts.push({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -1288,6 +1312,7 @@ function productPage(site, store, product, requestedVariant) {
     ? category.products.slice(0, 12)
     : (store.products || []).filter((p) => p.id !== product.id).slice(0, 4);
   const matches = matchingProducts(store, product);
+  const mainCollection = mainCollectionOf(store, product);
   const matchSection = matches.length
     ? `<section class="product-section"><div class="section-heading"><h2>${isPhone(store, product) ? t.accessoriesThatFit : t.fitsWith}</h2></div><div class="product-grid product-row">${matches.map((p) => card(p, store)).join("")}</div></section>`
     : "";
@@ -1355,7 +1380,7 @@ function productPage(site, store, product, requestedVariant) {
     store,
     product.seoTitle || product.title,
     `<section class="shell inner-page" data-analytics-product-id="${escapeHtml(product.id)}">
-    <nav class="product-navigation"><a class="breadcrumb" href="/collections/all">${t.backAllProducts}</a><a class="breadcrumb" data-catalog-return hidden>${String(store.locale).startsWith("en") ? "← Back to results" : "← Tilbake til resultatlisten"}</a></nav>
+    <nav class="product-navigation" aria-label="${escapeHtml(t.breadcrumb)}"><ol class="breadcrumbs"><li><a href="/">${escapeHtml(store.name || site?.name || "Tezzy")}</a></li>${mainCollection ? `<li><a href="/collections/${encodeURIComponent(mainCollection.handle)}">${escapeHtml(mainCollection.title)}</a></li>` : `<li><a href="/collections/all">${escapeHtml(t.allProducts)}</a></li>`}<li aria-current="page">${escapeHtml(product.title)}</li></ol><a class="breadcrumb" data-catalog-return hidden>${String(store.locale).startsWith("en") ? "← Back to results" : "← Tilbake til resultatlisten"}</a></nav>
     <div class="product-detail"><div><div class="detail-image" data-gallery-main>${picture({ ...product, images: galleryImages.length ? [galleryImages[initialImage]] : product.images }, { eager: true, sizes: "(max-width: 900px) 100vw, 50vw" })}</div>${
       galleryImages.length > 1
         ? `<div class="product-thumbnails" role="group" aria-label="${t.images}">${galleryImages

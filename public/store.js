@@ -1669,3 +1669,52 @@ document.addEventListener("click", (event) => {
   }
   lastPointer = "";
 });
+
+// --- Product photo: arrows, arrow keys and swipe --------------------------
+// Steps through the thumbnails without opening the full-screen view.
+const mainPhoto = document.querySelector("[data-gallery-main]");
+if (mainPhoto && galleryButtons.length > 1) {
+  const frame = document.createElement("div");
+  frame.className = "gallery-frame";
+  mainPhoto.before(frame);
+  frame.append(mainPhoto);
+  const currentIndex = () =>
+    Math.max(galleryButtons.findIndex((button) => button.getAttribute("aria-pressed") === "true"), 0);
+  const step = (by) => {
+    const next = (currentIndex() + by + galleryButtons.length) % galleryButtons.length;
+    showGalleryImage(galleryButtons[next]);
+  };
+  for (const [by, label, symbol, side] of [
+    [-1, text.previousPhoto, "‹", "prev"],
+    [1, text.nextPhoto, "›", "next"],
+  ]) {
+    const arrow = document.createElement("button");
+    arrow.type = "button";
+    arrow.className = `gallery-arrow ${side}`;
+    arrow.setAttribute("aria-label", label);
+    arrow.textContent = symbol;
+    arrow.addEventListener("click", () => step(by));
+    frame.append(arrow);
+  }
+  mainPhoto.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      step(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+  let start = null;
+  mainPhoto.addEventListener("touchstart", (event) => {
+    start = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+  }, { passive: true });
+  mainPhoto.addEventListener("touchend", (event) => {
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    start = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      // A swipe is not a tap: keep the full-screen view closed.
+      event.preventDefault();
+      step(dx < 0 ? 1 : -1);
+    }
+  });
+}

@@ -59,6 +59,48 @@ export const storeContent = {
   // category page. Products share one standard colour.
   // Social profiles shown as icons in the footer (tiktok, instagram, facebook).
   // The heading is per language (social in nb/en below).
+  // When each product went on sale, newest first. Drives the «Nyeste» sort
+  // and the «Nyhet» badge (shown for newBadgeDays after the date). Add new
+  // products at the top with today's date; null = date not known.
+  newBadgeDays: 14,
+  productsAdded: [
+    ["anker-maggo-3-i-1-sammenleggbar-ladestasjon", "2026-12-05"],
+    ["andersson-usb-c-hub", "2026-12-05"],
+    ["anker-prime-3-i-1-tradlos-ladestasjon", "2026-12-05"],
+    ["samsung-galaxy-s26", "2026-12-05"],
+    ["samsung-galaxy-s26-plus", "2026-12-05"],
+    ["samsung-galaxy-s26-ultra", "2026-12-05"],
+    ["dbramante1928-iceland-ultra-d3o-med-magsafe-for-iphone-18-pro-pro-max", "2026-12-04"],
+    ["key-frosted-deksel-med-magsafe-for-iphone-18-pro-pro-max", "2026-12-04"],
+    ["key-silikondeksel-med-magsafe-for-iphone-18-pro-pro-max", "2026-12-04"],
+    ["acer-aspire-17-core-5-16-gb-1-tb", "2026-12-04"],
+    ["lenovo-thinkpad-e14-g8-core-ultra-5-16-gb-512-gb", "2026-12-04"],
+    ["anker-nano-usb-c-kabel-240w-3-m-flettet", "2026-12-03"],
+    ["samsung-usb-c-kabel-1-m", "2026-12-03"],
+    ["anker-322-usb-c-til-lightning-kabel-1-8-m", "2026-12-03"],
+    ["samsung-lader-140w-usb-c", "2026-12-03"],
+    ["samsung-trio-lader-65w-3-porter", "2026-12-03"],
+    ["samsung-lader-45w-usb-c", "2026-12-03"],
+    ["samsung-lader-25w-usb-c", "2026-12-03"],
+    ["andersson-billader-66w-2-porter", "2026-12-03"],
+    ["andersson-lader-140w-4-porter", "2026-12-03"],
+    ["andersson-lader-65w-3-porter", "2026-12-03"],
+    ["andersson-lader-45w-2-porter", "2026-12-03"],
+    ["andersson-lader-20w-usb-c", "2026-12-03"],
+    ["anker-zolo-powerbank-10000-mah-22-5w", "2026-12-03"],
+    ["anker-powerbank-25000-mah-165w", "2026-12-03"],
+    ["anker-nano-powerbank-10000-mah-45w", "2026-12-03"],
+    ["anker-usb-c-kabel-240w-1-8-m-flettet", "2026-12-03"],
+    ["anker-nano-lader-45w-med-skjerm", "2026-12-03"],
+    ["anker-nano-lader-45w-usb-c", "2026-12-03"],
+    ["honor-magic-v6", null],
+    ["samsung-galaxy-watch-ultra2", null],
+    ["samsung-galaxy-watch9", null],
+    ["xiaomi-18-pro-max", null],
+    ["xiaomi-18-pro", null],
+    ["iphone-18-pro", null],
+    ["iphone-18-pro-max", null],
+  ],
   socialLinks: {
     tiktok: "https://www.tiktok.com/@tezzy.no",
     instagram: "https://www.instagram.com/tezzy.no/",

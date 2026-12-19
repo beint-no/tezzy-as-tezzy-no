@@ -334,7 +334,12 @@ if (root) {
           .filter(Number.isFinite);
         return values.length ? Math.min(...values) : Infinity;
       };
-      if (state.sort !== "featured")
+      if (state.sort === "newest")
+        ordered.sort(
+          (a, b) =>
+            Number(a.dataset.addedRank ?? 1e6) - Number(b.dataset.addedRank ?? 1e6),
+        );
+      else if (state.sort !== "featured")
         ordered.sort((a, b) =>
           state.sort === "asc" ? price(a) - price(b) : price(b) - price(a),
         );
