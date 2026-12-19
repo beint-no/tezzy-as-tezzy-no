@@ -1638,3 +1638,29 @@ main .cart-suggestions .mini-row { grid-auto-flow: row; grid-template-columns: r
 .search-suggest-all { display: block; width: 100%; margin-top: .25rem; padding: .7rem; border: 0; border-top: 1px solid #ececf1; border-radius: 0 0 12px 12px; background: transparent; color: var(--navy); font: inherit; font-size: .88rem; font-weight: 700; text-align: left; cursor: pointer; }
 .search-suggest-all:hover { background: #f2f4fa; }
 .cart-checkout-bar[hidden] { display: none !important; }
+
+/* Colour dots on product cards (worker.js colourDots). */
+.colour-dots { margin: .45rem 0 0; line-height: 1; }
+.colour-dots > span[aria-hidden] { display: inline-flex; align-items: center; gap: .35rem; }
+.colour-dot { --swatch: #b9bcc4; --swatch-2: var(--swatch); width: .95rem; height: .95rem; border-radius: 50%; background: linear-gradient(135deg, var(--swatch) 50%, var(--swatch-2) 50%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 14%); }
+.colour-more { color: #5d5d68; font-size: .78rem; font-weight: 700; }
+[data-swatch="svart"], [data-swatch="sort"] { --swatch: #1b1b1f; }
+[data-swatch="hvit"] { --swatch: #f6f6f4; }
+[data-swatch="gra"] { --swatch: #8a8d93; }
+[data-swatch="solv"] { --swatch: #cfd2d7; }
+[data-swatch="glacier"] { --swatch: #c9dde6; }
+[data-swatch="burgundy"] { --swatch: #6b1f2e; }
+[data-swatch="krem"] { --swatch: #eee3cc; }
+[data-swatch="koboltfiolett"] { --swatch: #4c3fa0; }
+[data-swatch="himmelbla"] { --swatch: #a3cbe9; }
+[data-swatch="bla"] { --swatch: #2f5fb3; }
+[data-swatch="rod"] { --swatch: #c62828; }
+[data-swatch="gronn"] { --swatch: #3f8f5a; }
+[data-swatch="gjennomsiktig"] { --swatch: #eef1f4; box-shadow: inset 0 0 0 1.5px #b9bec7; }
+[data-swatch-2="svart"], [data-swatch-2="sort"] { --swatch-2: #1b1b1f; }
+[data-swatch-2="hvit"] { --swatch-2: #f6f6f4; }
+[data-swatch-2="gra"] { --swatch-2: #8a8d93; }
+[data-swatch-2="solv"] { --swatch-2: #cfd2d7; }
+[data-swatch-2="krem"] { --swatch-2: #eee3cc; }
+[data-swatch-2="gronn"] { --swatch-2: #3f8f5a; }
+[data-swatch-2="bla"] { --swatch-2: #2f5fb3; }
