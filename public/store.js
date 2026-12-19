@@ -530,7 +530,10 @@ if (stickyBuy && mainAddButton && "IntersectionObserver" in window) {
   stickyBuy.querySelector("[data-sticky-add]")?.addEventListener("click", () => mainAddButton.click());
 }
 const galleryButtons = [...document.querySelectorAll("[data-gallery-image]")];
+// Set by the photo carousel below when the product has several photos.
+let galleryCarousel = null;
 const showGalleryImage = (button) => {
+  if (galleryCarousel) return galleryCarousel(button);
   const image = button?.querySelector("img");
   if (!image) return;
   const main = document.querySelector("[data-gallery-main]");
@@ -1670,19 +1673,62 @@ document.addEventListener("click", (event) => {
   lastPointer = "";
 });
 
-// --- Product photo: arrows, arrow keys and swipe --------------------------
-// Steps through the thumbnails without opening the full-screen view.
+// --- Product photo carousel -------------------------------------------------
+// All photos sit side by side in a scroll-snapping row, so a finger swipe
+// moves them natively (works the same in every mobile browser). Arrows,
+// thumbnails, arrow keys and colour choices scroll the row; the thumbnail
+// for the photo in view stays marked. A tap still opens the full-screen view.
 const mainPhoto = document.querySelector("[data-gallery-main]");
 if (mainPhoto && galleryButtons.length > 1) {
   const frame = document.createElement("div");
   frame.className = "gallery-frame";
   mainPhoto.before(frame);
   frame.append(mainPhoto);
-  const currentIndex = () =>
-    Math.max(galleryButtons.findIndex((button) => button.getAttribute("aria-pressed") === "true"), 0);
+  const sizes = mainPhoto.querySelector("img")?.getAttribute("sizes") || "";
+  const startIndex = Math.max(
+    galleryButtons.findIndex((button) => button.getAttribute("aria-pressed") === "true"),
+    0,
+  );
+  const track = document.createElement("div");
+  track.className = "gallery-track";
+  galleryButtons.forEach((button, index) => {
+    const slide = document.createElement("div");
+    slide.className = "gallery-slide";
+    const thumb = button.querySelector("img");
+    const photo =
+      index === startIndex && mainPhoto.querySelector("img")
+        ? mainPhoto.querySelector("img")
+        : thumb?.cloneNode();
+    if (photo) {
+      if (sizes) photo.setAttribute("sizes", sizes);
+      if (index !== startIndex) photo.setAttribute("loading", "lazy");
+      slide.append(photo);
+    }
+    track.append(slide);
+  });
+  mainPhoto.replaceChildren(track);
+  mainPhoto.classList.add("has-carousel");
+  const markThumb = (index) =>
+    galleryButtons.forEach((item, other) =>
+      item.setAttribute("aria-pressed", String(other === index)),
+    );
+  const currentIndex = () => Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+  galleryCarousel = (button, smooth = true) => {
+    const index = galleryButtons.indexOf(button);
+    if (index < 0) return;
+    track.scrollTo({ left: index * track.clientWidth, behavior: smooth ? "smooth" : "instant" });
+    markThumb(index);
+  };
+  requestAnimationFrame(() => galleryCarousel(galleryButtons[startIndex], false));
+  let settle = 0;
+  track.addEventListener("scroll", () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => markThumb(currentIndex()), 80);
+  }, { passive: true });
+  addEventListener("resize", () => galleryCarousel(galleryButtons[currentIndex()], false));
   const step = (by) => {
     const next = (currentIndex() + by + galleryButtons.length) % galleryButtons.length;
-    showGalleryImage(galleryButtons[next]);
+    galleryCarousel(galleryButtons[next]);
   };
   for (const [by, label, symbol, side] of [
     [-1, text.previousPhoto, "‹", "prev"],
@@ -1700,21 +1746,6 @@ if (mainPhoto && galleryButtons.length > 1) {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       step(event.key === "ArrowLeft" ? -1 : 1);
-    }
-  });
-  let start = null;
-  mainPhoto.addEventListener("touchstart", (event) => {
-    start = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
-  }, { passive: true });
-  mainPhoto.addEventListener("touchend", (event) => {
-    if (!start) return;
-    const dx = event.changedTouches[0].clientX - start.x;
-    const dy = event.changedTouches[0].clientY - start.y;
-    start = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      // A swipe is not a tap: keep the full-screen view closed.
-      event.preventDefault();
-      step(dx < 0 ? 1 : -1);
     }
   });
 }
