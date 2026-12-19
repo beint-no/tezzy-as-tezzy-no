@@ -51,7 +51,7 @@ const text = nb
       noResults: "Ingen treff. Prøv et annet ord.",
       searchSuggestions: "Søkeforslag",
       recentlyViewed: "Nylig sett",
-      popular: "Populære produkter",
+      popular: "Utvalgte produkter",
       browseAll: "Se alle produkter",
     }
   : {
@@ -94,7 +94,7 @@ const text = nb
       noResults: "No results. Try another word.",
       searchSuggestions: "Search suggestions",
       recentlyViewed: "Recently viewed",
-      popular: "Popular products",
+      popular: "Featured products",
       browseAll: "Browse all products",
     };
 const context = new URLSearchParams();
@@ -1468,10 +1468,14 @@ if (notFound && !notFound.nextElementSibling?.classList.contains("product-sectio
 
 // Search suggestions under the header search field. Words must all match the
 // product name, or the name plus one and the same variant (SKU, colour, size).
+// Suppliers name the same colour differently (Samsung «Sort», Xiaomi «Svart»).
+const WORD_ALIASES = { svart: ["sort"], sort: ["svart"] };
+const has = (haystack, word) =>
+  haystack.includes(word) || (WORD_ALIASES[word] || []).some((alias) => haystack.includes(alias));
 const matchesQuery = (product, words) =>
-  words.every((word) => product.text.includes(word)) ||
+  words.every((word) => has(product.text, word)) ||
   product.variants.some((variant) =>
-    words.every((word) => product.text.includes(word) || variant.includes(word)),
+    words.every((word) => has(product.text, word) || has(variant, word)),
   );
 let suggestCount = 0;
 for (const form of document.querySelectorAll("form.header-search")) {
