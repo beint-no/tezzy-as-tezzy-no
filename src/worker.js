@@ -379,8 +379,7 @@ function card(product, store) {
   const fresh = isNewProduct(store, product);
   return `<article class="product-card" data-product-id="${escapeHtml(product.id)}" data-search-rank="${searchRank(store, product)}" data-added-rank="${addedRank(store, product)}">
     <a class="product-image${hoverImage ? " has-hover-image" : ""}" href="${href}" aria-label="${escapeHtml(product.title)}">${fresh ? `<span class="new-badge">${escapeHtml(t.newBadge)}</span>` : ""}${picture(product, { sizes: CARD_IMAGE_SIZES })}${hoverImage}</a>
-    <div class="product-meta"><h3><a href="${href}">${escapeHtml(product.title)}</a></h3></div>
-    ${colourDots(product, t)}
+    <div class="product-meta"><h3><a href="${href}">${escapeHtml(product.title)}</a></h3>${colourDots(product, t)}</div>
     ${keyPoints(product, 3) || `<ul class="card-points"></ul>`}
     <div class="card-price">${save}<span class="price-tag" data-product-price>${escapeHtml(productPrice(product, store))}${reference}</span></div>
     ${stock}
