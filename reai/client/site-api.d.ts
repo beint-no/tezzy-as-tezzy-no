@@ -18,7 +18,7 @@ export interface paths {
          * Requires — Up to 25 anonymous events with stable UUIDs. Exclude personal data.
          * Effects — Records analytics. Live batches can attribute campaign visits and enable direct campaign links.
          * Retry — Resend the same event UUIDs to deduplicate within the Site.
-         * @description Up to 25 events per batch, deduplicated by Site and event UUID. No email, address, click IDs, arbitrary properties or raw URL query strings. Server receipt time is authoritative. Browser events are untrusted funnel signals; checkout/order counts come from ReAI sessions. Never send personal data. Raw events retained 180 days. A page_view may include standard UTM parameters (utmSource, utmMedium, utmCampaign, utmId, utmContent, utmTerm) and an external referrerHost (domain only, no path/query) for aggregate traffic-source reporting, as well as campaignRecipient (the opaque UUID from an email link) to record the original recipient’s first landing visit within this tenant. emailVisitTracking=true advertises client support and automatically enables direct campaign links after a live batch. Preview/unknown origins do not record email clicks or enable this capability.
+         * @description Records up to 25 anonymous events per batch, deduplicated by Site and event UUID (retained 180 days; never send personal data or raw query strings). Server receipt time is authoritative. `page_view` events may include standard UTM fields, domain-only `referrerHost`, and `campaignRecipient` (opaque email UUID) to record first-landing attribution; `emailVisitTracking=true` enables direct campaign links on live batches.
          */
         post: operations["siteAnalyticsApi_record"];
         delete?: never;
@@ -75,7 +75,7 @@ export interface paths {
          * Requires — Published variants and quantities. Leave price calculation to ReAI.
          * Effects — Returns current prices and validates stock without creating a checkout or reserving inventory.
          * Retry — Repeat to refresh prices and availability.
-         * @description Read-only. Uses checkout pricing and validates the complete requested stock demand. Discounts require an explicit checkout code; no promotion is selected automatically. Returns product totals before shipping. Creates no checkout, customer, order, payment, reservation or tracking event. Works with read-only preview credentials. Never accepts browser prices or discount amounts.
+         * @description Read-only. Uses checkout pricing and validates the complete requested stock demand. Discounts require an explicit checkout code; no promotion is selected automatically. Returns product totals before shipping. The requiresShipping flag is true for a line that needs physical delivery and for a cart containing any such line. Creates no checkout, customer, order, payment, reservation or tracking event. Works with read-only preview credentials. Never accepts browser prices or discount amounts.
          */
         post: operations["siteDeliveryApi_cartQuote"];
         delete?: never;
@@ -355,7 +355,7 @@ export interface paths {
          * Requires — Consent for one alert, an unavailable published variant and a configured back-in-stock flow.
          * Effects — Registers one stock notification without granting newsletter consent.
          * Retry — Identical waiting requests are deduplicated. Reconfirm consent after expiry.
-         * @description Requires explicit consent for one notification. Only currently unavailable published variants qualify. Does not grant newsletter consent. Repeated waiting requests are idempotent. Requests expire after 180 days. Requires the configured back-in-stock flow.
+         * @description Requires explicit consent for one notification. Only currently unavailable published variants qualify. Does not grant newsletter consent. Repeated waiting requests are idempotent. Requests expire after 180 days. Requires the configured back-in-stock flow. With allowWhilePaused, accept requests while paused and only send after activation.
          */
         post: operations["siteDeliveryApi_subscribeStock"];
         delete?: never;
@@ -456,7 +456,7 @@ export interface paths {
         };
         /**
          * List the signed-in customer's orders
-         * @description Returns the customer's non-draft orders with returnable quantities, published variant handles for exchanges, outbound tracking, and submitted returns with live lifecycle status, refund/store-credit outcomes, and replacement order tracking.
+         * @description Returns up to 50 non-draft orders matched by active customer profile or purchase email, newest first. Pass nextOffset as offset until absent. Further pages require a verified email link. Includes orders with returnable quantities, published variant handles for exchanges, outbound tracking, and submitted returns with live lifecycle status, refund/store-credit outcomes, and replacement order tracking.
          */
         get: operations["siteCustomerApi_listOrders"];
         put?: never;
@@ -636,7 +636,7 @@ export interface paths {
          * Requires — Explicit newsletter consent and signup-enabled lists.
          * Effects — Updates email marketing consent and list preferences.
          * Retry — Repeating the same submission is idempotent.
-         * @description Accepts an email and optional name with explicit newsletter consent, plus optional email marketing list handles (lists and removeLists) to record or update topic preferences for lists with website signup enabled. Reuses the tenant's customer consent records without changing existing customer details. Repeated submissions are idempotent; omitting lists leaves existing memberships unchanged. Returns the same receipt for new and existing contacts; ensures enrollment in the configured welcome flow at most once per email and store, including existing subscribers. Explicit welcomeDiscount=true selects the separately enabled welcome_discount flow instead, at most once per email and store even for existing subscribers. An unavailable offer or disallowed list rejects the request without saving consent. Does not create a discount. Double opt-in by default: unless the site sets humanVerified after its own server-side bot check, and the address or the site shows no sign of signup abuse (the address joined another store recently, its inbox is being flooded, or signups surge far above the site's normal), ReAI emails the address a confirmation link and records nothing else (including list changes) until it is confirmed. At most one confirmation per address and week is sent across all sites. The receipt is the same either way.
+         * @description Records newsletter consent and optional signup-enabled list preferences (`lists` / `removeLists`) for an email address (idempotent; omitting `lists` keeps existing memberships). Enrolls the address at most once per store in the configured welcome flow (or `welcome_discount` when `welcomeDiscount=true`; rejects unavailable offers or disallowed lists). Double opt-in applies by default unless `humanVerified=true` after a server-side bot check and no abuse signals trigger (max one confirmation email per address/week; response receipt is identical either way).
          */
         post: operations["siteDeliveryApi_subscribeNewsletter"];
         delete?: never;
@@ -812,12 +812,16 @@ export interface components {
             discountCode?: string | null;
             lines: components["schemas"]["SiteCartQuoteLineDto"][];
             locale: string;
+            requiresShipping: boolean;
             subtotal: number;
             total: number;
         };
         SiteCartQuoteLineDto: {
             /** Format: int32 */
+            giftCardValidityMonths?: number | null;
+            /** Format: int32 */
             quantity: number;
+            requiresShipping: boolean;
             subtotal: number;
             total: number;
             unitPrice: number;
@@ -927,6 +931,11 @@ export interface components {
             vat: number;
         };
         SiteCheckoutDetailsLineDto: {
+            /**
+             * Format: int32
+             * @description Show this gift card validity in calendar months before payment. The checkout keeps these terms even if the catalog changes.
+             */
+            giftCardValidityMonths?: number | null;
             gross: number;
             imageUrl: string;
             options: components["schemas"]["SiteVariantOption"][];
@@ -1006,6 +1015,7 @@ export interface components {
             marketHandle: string;
             /** Format: uuid */
             marketId: string;
+            requiresShipping: boolean;
             total: components["schemas"]["SiteCheckoutTotalRes"];
         };
         SiteCheckoutStatusDto: {
@@ -1050,11 +1060,21 @@ export interface components {
             currency: components["schemas"]["CurrencyCode"];
             /** @description An email was queued for this card. Delivery and retries are handled by ReAI. */
             emailQueued: boolean;
+            /**
+             * Format: date-time
+             * @description Exclusive cutoff for new redemptions. Expiry leaves the recorded balance intact.
+             */
+            expiresAt?: string | null;
+            /**
+             * Format: date
+             * @description Last valid day in Europe/Oslo, null when no expiry was set.
+             */
+            expiryDate?: string | null;
             initialAmount: number;
             /** Format: date-time */
             issuedAt: string;
             /** @enum {string} */
-            status: "ACTIVE" | "SPENT" | "CANCELLED";
+            status: "ACTIVE" | "SPENT" | "EXPIRED" | "CANCELLED";
         };
         SiteCustomerGiftCardPageDto: {
             giftCards: components["schemas"]["SiteCustomerGiftCardDto"][];
@@ -1110,6 +1130,8 @@ export interface components {
             orderNumber: string;
             /** Format: date-time */
             orderedAt: string;
+            /** @description True only when this site's checkout created the order using the signed-in email address. */
+            placedOnSite: boolean;
             returnBlockedReason?: string | null;
             returns: components["schemas"]["SiteCustomerReturnRes"][];
             shipments: components["schemas"]["SiteCustomerOrderShipmentRes"][];
@@ -1127,6 +1149,8 @@ export interface components {
             trackingUrl?: string | null;
         };
         SiteCustomerOrdersRes: {
+            /** Format: int32 */
+            nextOffset?: number | null;
             orders: components["schemas"]["SiteCustomerOrderRes"][];
         };
         SiteCustomerProfileRes: {
@@ -1382,6 +1406,12 @@ export interface components {
             description?: string | null;
             /** @description Sanitized HTML body fragment for product or collection content. Plain descriptions are escaped and line breaks are preserved. Supports paragraphs, headings, lists, emphasis, links and simple tables; scripts, styles and event handlers are removed. Insert only into an HTML body container, never an attribute or script. */
             descriptionHtml?: string | null;
+            giftCard: boolean;
+            /**
+             * Format: int32
+             * @description Show before purchase for gift cards. Calendar months from issue, valid through the anniversary date in Europe/Oslo. Null for no configured expiry or a regular product.
+             */
+            giftCardValidityMonths?: number | null;
             handle: string;
             /** Format: uuid */
             id: string;
@@ -1430,6 +1460,8 @@ export interface components {
             id: string;
             options: components["schemas"]["SiteDeliveryOptionRes"][];
             price: number;
+            /** @description Whether this variant requires physical fulfillment. False does not imply a download or automatic delivery. */
+            requiresShipping: boolean;
             sku: string;
             vatRate: number;
         };
@@ -1498,6 +1530,7 @@ export interface components {
             title?: string;
         };
         SiteStockSubscriptionReq: {
+            allowWhilePaused?: boolean;
             consent: boolean;
             /** Format: email */
             email: string;
@@ -3426,7 +3459,9 @@ export interface operations {
     };
     siteCustomerApi_listOrders: {
         parameters: {
-            query?: never;
+            query?: {
+                offset?: number;
+            };
             header?: {
                 "X-Customer-Session"?: string | null;
             };

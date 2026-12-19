@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "tezzy-as",
   "main": "./src/worker.js",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-16",
   "workers_dev": true,
   "preview_urls": true,
   "keep_vars": true,
