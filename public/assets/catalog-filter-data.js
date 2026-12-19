@@ -167,7 +167,7 @@ export function readFilterState(params, facets) {
         ),
       ]),
     ),
-    sort: ["asc", "desc"].includes(params.get("sort"))
+    sort: ["asc", "desc", "newest"].includes(params.get("sort"))
       ? params.get("sort")
       : "featured",
     view: ["list", "grid"].includes(params.get("view"))
