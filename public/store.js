@@ -39,6 +39,9 @@ const text = nb
       enlargePhoto: "Forstørr bildet",
       previousPhoto: "Forrige bilde",
       nextPhoto: "Neste bilde",
+      share: "Del",
+      linkCopied: "Lenke kopiert",
+      copyFromAddressBar: "Kopier lenken fra adressefeltet",
       consentTitle: "Statistikk",
       consentText:
         "Vi vil gjerne se hvilke sider og produkter som blir besøkt, så vi kan gjøre butikken bedre. Da lagrer vi en tilfeldig ID i nettleseren din til du lukker den. Vi bruker ingenting til reklame, og handlekurven virker uansett hva du velger.",
@@ -82,6 +85,9 @@ const text = nb
       enlargePhoto: "Enlarge photo",
       previousPhoto: "Previous photo",
       nextPhoto: "Next photo",
+      share: "Share",
+      linkCopied: "Link copied",
+      copyFromAddressBar: "Copy the link from the address bar",
       consentTitle: "Statistics",
       consentText:
         "We'd like to see which pages and products are visited so we can improve the store. To do that, we store a random ID in your browser until you close it. Nothing is used for advertising, and your cart works whatever you choose.",
@@ -1749,3 +1755,96 @@ if (mainPhoto && galleryButtons.length > 1) {
     }
   });
 }
+
+// --- Share icon on the product photo -----------------------------------------
+// Phones open their own share sheet (Messenger, SMS, Snapchat …); elsewhere
+// the link is copied. The shared link drops the private return path.
+const sharePhoto = document.querySelector("[data-gallery-main]");
+if (sharePhoto) {
+  let frame = sharePhoto.closest(".gallery-frame");
+  if (!frame) {
+    frame = document.createElement("div");
+    frame.className = "gallery-frame";
+    sharePhoto.before(frame);
+    frame.append(sharePhoto);
+  }
+  const svg = (tag, attributes) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  };
+  const icon = svg("svg", { viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+  icon.append(
+    svg("path", { d: "M12 3v12" }),
+    svg("path", { d: "M7.5 7.5 12 3l4.5 4.5" }),
+    svg("path", { d: "M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" }),
+  );
+  const shareButton = document.createElement("button");
+  shareButton.type = "button";
+  shareButton.className = "share-button";
+  shareButton.setAttribute("aria-label", text.share);
+  shareButton.title = text.share;
+  shareButton.append(icon);
+  const shareStatus = document.createElement("span");
+  shareStatus.className = "share-status";
+  shareStatus.setAttribute("role", "status");
+  frame.append(shareButton, shareStatus);
+  let statusTimer = 0;
+  const showStatus = (message) => {
+    shareStatus.textContent = message;
+    shareStatus.classList.add("is-visible");
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => shareStatus.classList.remove("is-visible"), 2500);
+  };
+  shareButton.addEventListener("click", async () => {
+    const url = new URL(location.href);
+    for (const key of ["return", "market", "locale"]) url.searchParams.delete(key);
+    const title = document.querySelector("h1")?.textContent?.trim() || document.title;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title, url: url.toString() });
+      } catch {
+        // The customer closed the share sheet.
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      showStatus(text.linkCopied);
+    } catch {
+      showStatus(text.copyFromAddressBar);
+    }
+  });
+}
+
+// --- Photos fade in as they arrive -------------------------------------------
+// Only photos still loading get the fade, so cached ones never flicker and a
+// failed script never hides anything.
+const fadePhotos = () => {
+  for (const image of document.querySelectorAll(
+    ".product-image > img:not(.product-image-hover), .detail-image img",
+  )) {
+    if (image.complete || image.dataset.fade) continue;
+    image.dataset.fade = "";
+    image.classList.add("is-loading");
+    const done = () => image.classList.remove("is-loading");
+    image.addEventListener("load", done, { once: true });
+    image.addEventListener("error", done, { once: true });
+  }
+};
+fadePhotos();
+
+// --- Smooth move from a product card to its page ------------------------------
+// Browsers with cross-page view transitions slide the tapped photo into the
+// product page's photo; others just load the page as before.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.(".product-card a[href]");
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  document.querySelectorAll(".vt-photo").forEach((item) => item.classList.remove("vt-photo"));
+  link.closest(".product-card")?.querySelector(".product-image")?.classList.add("vt-photo");
+  document.documentElement.classList.add("vt-leaving");
+});
+addEventListener("pageshow", () => {
+  document.querySelectorAll(".vt-photo").forEach((item) => item.classList.remove("vt-photo"));
+  document.documentElement.classList.remove("vt-leaving");
+});

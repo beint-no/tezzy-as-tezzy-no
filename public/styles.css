@@ -1702,3 +1702,26 @@ main .cart-suggestions .mini-row { grid-auto-flow: row; grid-template-columns: r
   .gallery-arrow { opacity: 0; }
   .gallery-frame:hover .gallery-arrow, .gallery-arrow:focus-visible { opacity: 1; }
 }
+
+/* Share icon on the product photo */
+.share-button { position: absolute; z-index: 3; top: .6rem; right: .6rem; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border: 1px solid #d9d9e3; border-radius: 50%; background: #ffffffe6; color: var(--navy); cursor: pointer; box-shadow: 0 4px 14px rgb(13 26 66 / 10%); }
+.share-button:hover { border-color: var(--navy); }
+.share-status { position: absolute; z-index: 3; top: .95rem; right: 3.6rem; padding: .3rem .7rem; border-radius: 999px; background: var(--navy); color: #fff; font-size: .85rem; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
+.share-status.is-visible { opacity: 1; }
+.share-status:empty { display: none; }
+
+/* Photos fade in as they arrive */
+.product-image > img, .detail-image img { transition: opacity .3s ease-out; }
+.product-image > img.is-loading, .detail-image img.is-loading { opacity: 0; }
+
+/* Smooth move between pages (browsers without support load as before) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: .22s; }
+  ::view-transition-group(product-photo) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  .vt-photo, .detail-image { view-transition-name: product-photo; }
+  .vt-leaving .detail-image { view-transition-name: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-image > img, .detail-image img { transition: none; }
+}
