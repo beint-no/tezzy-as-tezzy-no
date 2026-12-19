@@ -71,10 +71,19 @@ function onRemoteStock(product) {
 
 // The product without the remote-stock sentence, which the stock badge shows.
 // Search and share text without the internal remote-stock sentence.
+// Text for the meta description and Google. An SEO text that is only the
+// product name says nothing, so fall back to the start of the description.
 function summaryText(product) {
-  return String(product.seoDescription || product.description || "")
+  const seo = String(product.seoDescription || "").replace(remoteStockLine, "").trim();
+  if (seo.length >= 50 && seo.toLowerCase() !== String(product.title || "").toLowerCase()) return seo;
+  const text = String(product.description || "")
     .replace(remoteStockLine, "")
+    .replace(/\s+/g, " ")
     .trim();
+  if (text.length <= 160) return text || seo;
+  const cut = text.slice(0, 160);
+  const sentence = cut.lastIndexOf(". ");
+  return sentence >= 60 ? cut.slice(0, sentence + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
 }
 
 function withoutRemoteStockLine(product) {
@@ -266,6 +275,30 @@ function searchIndex(store) {
   };
 }
 
+// Colour dots on product cards for products sold in two or more colours.
+// The colours themselves live in styles.css ([data-swatch="..."]), since the
+// security policy allows no inline styles. A two-tone name ("Sølv/grønn")
+// gets one dot with both halves.
+function colourDots(product, t) {
+  const colours = [];
+  const variants = product.variants || [];
+  // Leave out colours where every variant is sold out, unless all are.
+  const forSale = variants.some((variant) => !variant.outOfStock);
+  for (const variant of variants) {
+    if (forSale && variant.outOfStock) continue;
+    const value = (variant.options || []).find((option) => COLOUR_OPTION.test(option.name || ""))?.value;
+    if (value && !colours.includes(value)) colours.push(value);
+  }
+  if (colours.length < 2) return "";
+  const shown = colours.slice(0, 5);
+  const dot = (colour) => {
+    const parts = colour.split("/").map((part) => normaliseColour(part)).filter(Boolean);
+    return `<span class="colour-dot" data-swatch="${escapeHtml(parts[0] || "")}"${parts[1] ? ` data-swatch-2="${escapeHtml(parts[1])}"` : ""} title="${escapeHtml(colour)}"></span>`;
+  };
+  const more = colours.length > shown.length ? `<span class="colour-more">+${colours.length - shown.length}</span>` : "";
+  return `<p class="colour-dots"><span class="visually-hidden">${escapeHtml(t.colours)}: ${escapeHtml(colours.join(", "))}</span><span aria-hidden="true">${shown.map(dot).join("")}${more}</span></p>`;
+}
+
 function card(product, store) {
   const href = `/products/${encodeURIComponent(product.handle)}`;
   const t = ui(store.locale);
@@ -309,6 +342,7 @@ function card(product, store) {
   return `<article class="product-card" data-product-id="${escapeHtml(product.id)}" data-search-rank="${searchRank(store, product)}">
     <a class="product-image${hoverImage ? " has-hover-image" : ""}" href="${href}" aria-label="${escapeHtml(product.title)}">${picture(product)}${hoverImage}</a>
     <div class="product-meta"><h3><a href="${href}">${escapeHtml(product.title)}</a></h3></div>
+    ${colourDots(product, t)}
     ${keyPoints(product, 3) || `<ul class="card-points"></ul>`}
     <div class="card-price">${save}<span class="price-tag" data-product-price>${escapeHtml(productPrice(product, store))}${reference}</span></div>
     ${stock}
@@ -466,55 +500,127 @@ function offerPolicyJsonLd(store, product) {
   };
 }
 
+// Google reads these: one Product, or for several variants a ProductGroup
+// whose variants carry their own colour, size, image, price and stock.
+const SIZE_OPTION = /^(lagring|lagringsplass|størrelse|storage|size|minne|kapasitet|capacity)$/i;
 function productJsonLd(site, store, product, canonicalUrl) {
   const policies = offerPolicyJsonLd(store, product);
-  const offers = (product.variants || [])
-    .map((variant) => {
-      const amount = Number(variant.price);
-      if (!Number.isFinite(amount)) return null;
-      const offerUrl = canonicalUrl
-        ? `${canonicalUrl}${canonicalUrl.includes("?") ? "&" : "?"}variant=${encodeURIComponent(variant.id)}`
-        : undefined;
-      return {
-        "@type": "Offer",
-        price: amount,
-        priceCurrency: store.currency,
-        ...(variant.sku ? { sku: variant.sku } : {}),
-        ...(offerUrl ? { url: offerUrl } : {}),
-        ...(typeof variant.outOfStock === "boolean"
-          ? {
-              availability: variant.outOfStock
-                ? "https://schema.org/OutOfStock"
-                : "https://schema.org/InStock",
-            }
-          : {}),
-        ...policies,
-      };
-    })
-    .filter(Boolean);
+  const variants = product.variants || [];
   const images = (product.images || [])
     .map((image) => imageUrl(image.url))
     .filter(Boolean);
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.title,
-    ...(canonicalUrl ? { url: canonicalUrl } : {}),
-    ...(summaryText(product)
-      ? {
-          description: summaryText(product)
-            .replace(/<[^>]*>/g, "")
-            .trim(),
-        }
-      : {}),
-    ...(images.length ? { image: images } : {}),
-    ...(product.brand
-      ? { brand: { "@type": "Brand", name: product.brand } }
-      : {}),
-    ...(product.variants?.[0]?.sku ? { sku: product.variants[0].sku } : {}),
-    offers: offers.length === 1 ? offers[0] : offers,
+  const description = summaryText(product).replace(/<[^>]*>/g, "").trim();
+  const brand = product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {};
+  const offerFor = (variant) => {
+    const amount = Number(variant.price);
+    if (!Number.isFinite(amount)) return null;
+    const offerUrl = canonicalUrl
+      ? `${canonicalUrl}${canonicalUrl.includes("?") ? "&" : "?"}variant=${encodeURIComponent(variant.id)}`
+      : undefined;
+    return {
+      "@type": "Offer",
+      price: amount,
+      priceCurrency: store.currency,
+      itemCondition: "https://schema.org/NewCondition",
+      ...(variant.sku ? { sku: variant.sku } : {}),
+      ...(offerUrl ? { url: offerUrl } : {}),
+      ...(typeof variant.outOfStock === "boolean"
+        ? {
+            availability: variant.outOfStock
+              ? "https://schema.org/OutOfStock"
+              : "https://schema.org/InStock",
+          }
+        : {}),
+      ...policies,
+    };
   };
-  return `<script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>`;
+  const optionOf = (variant, pattern) =>
+    (variant.options || []).find((option) => pattern.test(option.name || ""))?.value;
+  let schema;
+  if (variants.length > 1) {
+    const hasColour = variants.some((variant) => optionOf(variant, COLOUR_OPTION));
+    const hasSize = variants.some((variant) => optionOf(variant, SIZE_OPTION));
+    const hasVariant = variants
+      .map((variant) => {
+        const offer = offerFor(variant);
+        if (!offer) return null;
+        const colour = optionOf(variant, COLOUR_OPTION);
+        const size = optionOf(variant, SIZE_OPTION);
+        const label = (variant.options || []).map((option) => option.value).filter(Boolean).join(", ");
+        const imageIndex = colourImageIndex(product.images || [], variant);
+        const image = imageUrl(product.images?.[imageIndex >= 0 ? imageIndex : 0]?.url);
+        return {
+          "@type": "Product",
+          name: label ? `${product.title} – ${label}` : product.title,
+          ...(description ? { description } : {}),
+          ...(image ? { image } : {}),
+          ...(variant.sku ? { sku: variant.sku } : {}),
+          ...(colour ? { color: colour } : {}),
+          ...(size ? { size } : {}),
+          offers: offer,
+        };
+      })
+      .filter(Boolean);
+    schema = {
+      "@context": "https://schema.org",
+      "@type": "ProductGroup",
+      name: product.title,
+      productGroupID: product.handle || product.id,
+      ...(canonicalUrl ? { url: canonicalUrl } : {}),
+      ...(description ? { description } : {}),
+      ...(images.length ? { image: images } : {}),
+      ...brand,
+      ...(hasColour || hasSize
+        ? {
+            variesBy: [
+              ...(hasColour ? ["https://schema.org/color"] : []),
+              ...(hasSize ? ["https://schema.org/size"] : []),
+            ],
+          }
+        : {}),
+      hasVariant,
+    };
+  } else {
+    const offer = variants[0] ? offerFor(variants[0]) : null;
+    schema = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.title,
+      ...(canonicalUrl ? { url: canonicalUrl } : {}),
+      ...(description ? { description } : {}),
+      ...(images.length ? { image: images } : {}),
+      ...brand,
+      ...(variants[0]?.sku ? { sku: variants[0].sku } : {}),
+      ...(offer ? { offers: offer } : {}),
+    };
+  }
+  const scripts = [schema];
+  // Breadcrumb: home › main category (mobil, data/PC or tilbehør) › product.
+  if (canonicalUrl) {
+    const origin = new URL(canonicalUrl).origin;
+    const main = (store.collections || []).find(
+      (collection) =>
+        collection.handle in SEARCH_RANK &&
+        (collection.products || []).some((entry) => entry.id === product.id),
+    );
+    scripts.push({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { name: store.name || site?.name || "Tezzy", item: `${origin}/` },
+        ...(main
+          ? [{ name: main.title, item: `${origin}/collections/${encodeURIComponent(main.handle)}` }]
+          : []),
+        { name: product.title, item: canonicalUrl },
+      ].map((entry, index) => ({ "@type": "ListItem", position: index + 1, ...entry })),
+    });
+  }
+  return scripts
+    .map(
+      (data) =>
+        `<script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>`,
+    )
+    .join("");
 }
 
 function page(site, store, title, body, status = 200, options = {}) {
