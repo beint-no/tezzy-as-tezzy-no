@@ -41,6 +41,7 @@ const text = nb
       nextPhoto: "Neste bilde",
       share: "Del",
       linkCopied: "Lenke kopiert",
+      copyFromAddressBar: "Kopier lenken fra adressefeltet",
       consentTitle: "Statistikk",
       consentText:
         "Vi vil gjerne se hvilke sider og produkter som blir besøkt, så vi kan gjøre butikken bedre. Da lagrer vi en tilfeldig ID i nettleseren din til du lukker den. Vi bruker ingenting til reklame, og handlekurven virker uansett hva du velger.",
@@ -86,6 +87,7 @@ const text = nb
       nextPhoto: "Next photo",
       share: "Share",
       linkCopied: "Link copied",
+      copyFromAddressBar: "Copy the link from the address bar",
       consentTitle: "Statistics",
       consentText:
         "We'd like to see which pages and products are visited so we can improve the store. To do that, we store a random ID in your browser until you close it. Nothing is used for advertising, and your cart works whatever you choose.",
@@ -1784,17 +1786,18 @@ if (productHeading) {
       }
       return;
     }
+    let copied = true;
     try {
       await navigator.clipboard.writeText(url);
-      shareButton.firstChild.textContent = text.linkCopied;
-      shareButton.classList.add("is-done");
-      setTimeout(() => {
-        shareButton.firstChild.textContent = text.share;
-        shareButton.classList.remove("is-done");
-      }, 2000);
     } catch {
-      prompt(text.share, url);
+      copied = false;
     }
+    shareButton.firstChild.textContent = copied ? text.linkCopied : text.copyFromAddressBar;
+    shareButton.classList.toggle("is-done", copied);
+    setTimeout(() => {
+      shareButton.firstChild.textContent = text.share;
+      shareButton.classList.remove("is-done");
+    }, 2500);
   });
 }
 
