@@ -1514,9 +1514,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 /* Menu sections slide open and shut. Browsers without ::details-content keep
    opening them instantly, as before. */
 :root { interpolate-size: allow-keywords; }
-.menu-accordion::details-content { block-size: 0; overflow: hidden; transition: block-size .2s ease-out, content-visibility .2s ease-out allow-discrete; }
-.menu-accordion[open]::details-content { block-size: auto; }
-@media (prefers-reduced-motion: reduce) { .menu-accordion::details-content { transition: none; } }
+.menu-accordion::details-content, .footer-links::details-content { block-size: 0; overflow: hidden; transition: block-size .2s ease-out, content-visibility .2s ease-out allow-discrete; }
+.menu-accordion[open]::details-content, .footer-links[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) { .menu-accordion::details-content, .footer-links::details-content { transition: none; } .footer-links > summary::after { transition: none; } }
 
 /* No word left alone on the last line: headings share their words evenly
    across lines, and running text avoids a single short last line. */
