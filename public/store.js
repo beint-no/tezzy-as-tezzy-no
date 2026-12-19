@@ -1604,3 +1604,68 @@ for (const form of document.querySelectorAll("form.header-search")) {
     if (!inside(event.target)) close();
   });
 }
+
+// --- Colour dots on product cards ------------------------------------------
+// Mouse: hovering a dot shows that colour's photo; clicking opens the product
+// in that colour. Touch and keyboard: a tap or Enter picks the colour on the
+// card, and the card's links then open the product in that colour.
+let lastPointer = "";
+document.addEventListener("pointerdown", (event) => {
+  lastPointer = event.pointerType;
+}, true);
+const cardPhoto = (card) =>
+  card.querySelector(".product-image > img:not(.product-image-hover)");
+function showCardColour(card, dot) {
+  const photo = cardPhoto(card);
+  if (!photo) return;
+  if (!("originalSrc" in photo.dataset)) {
+    photo.dataset.originalSrc = photo.getAttribute("src") || "";
+    photo.dataset.originalSrcset = photo.getAttribute("srcset") || "";
+  }
+  const src = dot?.dataset.imageSrc || photo.dataset.originalSrc;
+  const srcset = dot?.dataset.imageSrc ? dot.dataset.imageSrcset || "" : photo.dataset.originalSrcset;
+  if (photo.getAttribute("src") === src) return;
+  if (srcset) photo.setAttribute("srcset", srcset);
+  else photo.removeAttribute("srcset");
+  photo.setAttribute("src", src);
+}
+const pickedDot = (card) => card.querySelector('.colour-dot[aria-pressed="true"]');
+function linkWithVariant(href, variant) {
+  const target = new URL(href, location.href);
+  target.searchParams.set("variant", variant);
+  return target.pathname + target.search + target.hash;
+}
+function pickCardColour(card, dot) {
+  for (const other of card.querySelectorAll(".colour-dot"))
+    other.setAttribute("aria-pressed", String(other === dot));
+  card.classList.add("colour-picked");
+  card.dataset.colourVariant = dot.dataset.variant;
+  showCardColour(card, dot);
+  for (const link of card.querySelectorAll('a[href*="/products/"]'))
+    link.href = linkWithVariant(link.getAttribute("href"), dot.dataset.variant);
+}
+document.addEventListener("pointerover", (event) => {
+  if (event.pointerType !== "mouse") return;
+  const dot = event.target.closest?.(".colour-dot");
+  const card = dot?.closest(".product-card");
+  if (card) showCardColour(card, dot);
+});
+document.addEventListener("pointerout", (event) => {
+  if (event.pointerType !== "mouse") return;
+  const group = event.target.closest?.(".colour-dots");
+  if (!group || group.contains(event.relatedTarget)) return;
+  const card = group.closest(".product-card");
+  if (card) showCardColour(card, pickedDot(card));
+});
+document.addEventListener("click", (event) => {
+  const dot = event.target.closest?.(".colour-dot");
+  const card = dot?.closest(".product-card");
+  if (!card) return;
+  event.preventDefault();
+  pickCardColour(card, dot);
+  if (lastPointer === "mouse") {
+    const link = card.querySelector('a.product-image[href*="/products/"], h3 a[href*="/products/"]');
+    if (link) location.href = link.href;
+  }
+  lastPointer = "";
+});

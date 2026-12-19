@@ -1639,11 +1639,18 @@ main .cart-suggestions .mini-row { grid-auto-flow: row; grid-template-columns: r
 .search-suggest-all:hover { background: #f2f4fa; }
 .cart-checkout-bar[hidden] { display: none !important; }
 
-/* Colour dots on product cards (worker.js colourDots). */
-.colour-dots { margin: .45rem 0 0; line-height: 1; }
-.colour-dots > span[aria-hidden] { display: inline-flex; align-items: center; gap: .35rem; }
-.colour-dot { --swatch: #b9bcc4; --swatch-2: var(--swatch); width: .95rem; height: .95rem; border-radius: 50%; background: linear-gradient(135deg, var(--swatch) 50%, var(--swatch-2) 50%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 14%); }
-.colour-more { color: #5d5d68; font-size: .78rem; font-weight: 700; }
+/* Colour dots on product cards (worker.js colourDots, store.js). The button
+   is a 28 px tap target; the dot itself is drawn by ::before. */
+.colour-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: .2rem 0 0 -.4rem; }
+.colour-dot { --swatch: #b9bcc4; --swatch-2: var(--swatch); display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.colour-dot::before { content: ""; width: .95rem; height: .95rem; border-radius: 50%; background: linear-gradient(135deg, var(--swatch) 50%, var(--swatch-2) 50%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 14%); transition: box-shadow .15s ease-out, transform .15s ease-out; }
+.colour-dot:hover::before { transform: scale(1.12); }
+.colour-dot[aria-pressed="true"]::before { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 14%), 0 0 0 2px #fff, 0 0 0 3.5px var(--navy); }
+.colour-dot:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+.colour-more { margin-left: .2rem; color: #5d5d68; font-size: .78rem; font-weight: 700; }
+/* A colour shown on the card wins over the second-photo hover effect. */
+.product-card.colour-picked .product-image .product-image-hover, .product-card:has(.colour-dots:hover) .product-image .product-image-hover { opacity: 0 !important; }
+.product-card.colour-picked .product-image.has-hover-image > img:first-child, .product-card:has(.colour-dots:hover) .product-image.has-hover-image > img:first-child { opacity: 1 !important; }
 [data-swatch="svart"], [data-swatch="sort"] { --swatch: #1b1b1f; }
 [data-swatch="hvit"] { --swatch: #f6f6f4; }
 [data-swatch="gra"] { --swatch: #8a8d93; }
@@ -1656,7 +1663,9 @@ main .cart-suggestions .mini-row { grid-auto-flow: row; grid-template-columns: r
 [data-swatch="bla"] { --swatch: #2f5fb3; }
 [data-swatch="rod"] { --swatch: #c62828; }
 [data-swatch="gronn"] { --swatch: #3f8f5a; }
-[data-swatch="gjennomsiktig"] { --swatch: #eef1f4; box-shadow: inset 0 0 0 1.5px #b9bec7; }
+[data-swatch="gjennomsiktig"] { --swatch: #eef1f4; }
+[data-swatch="gjennomsiktig"]::before { box-shadow: inset 0 0 0 1.5px #b9bec7; }
+[data-swatch="gjennomsiktig"][aria-pressed="true"]::before { box-shadow: inset 0 0 0 1.5px #b9bec7, 0 0 0 2px #fff, 0 0 0 3.5px var(--navy); }
 [data-swatch-2="svart"], [data-swatch-2="sort"] { --swatch-2: #1b1b1f; }
 [data-swatch-2="hvit"] { --swatch-2: #f6f6f4; }
 [data-swatch-2="gra"] { --swatch-2: #8a8d93; }

@@ -276,27 +276,45 @@ function searchIndex(store) {
 }
 
 // Colour dots on product cards for products sold in two or more colours.
+// Each dot is a button carrying that colour's photo and first variant for
+// sale; store.js swaps the card photo on hover (mouse) or tap (touch).
 // The colours themselves live in styles.css ([data-swatch="..."]), since the
 // security policy allows no inline styles. A two-tone name ("Sølv/grønn")
 // gets one dot with both halves.
+function imageSources(image) {
+  const src = imageUrl(image?.url);
+  if (!src) return null;
+  const renditions = (image.renditions || []).filter((item) => imageUrl(item.url) && item.width > 0);
+  const largest = Math.max(0, ...renditions.map((item) => item.width));
+  if (renditions.length && Number.isFinite(image.width) && image.width > largest)
+    renditions.push({ url: image.url, width: image.width });
+  return {
+    src,
+    srcset: renditions.map((item) => `${imageUrl(item.url)} ${item.width}w`).join(", "),
+  };
+}
+
 function colourDots(product, t) {
-  const colours = [];
+  const colours = new Map();
   const variants = product.variants || [];
   // Leave out colours where every variant is sold out, unless all are.
   const forSale = variants.some((variant) => !variant.outOfStock);
   for (const variant of variants) {
     if (forSale && variant.outOfStock) continue;
     const value = (variant.options || []).find((option) => COLOUR_OPTION.test(option.name || ""))?.value;
-    if (value && !colours.includes(value)) colours.push(value);
+    if (value && !colours.has(value)) colours.set(value, variant);
   }
-  if (colours.length < 2) return "";
-  const shown = colours.slice(0, 5);
-  const dot = (colour) => {
+  if (colours.size < 2) return "";
+  const entries = [...colours];
+  const shown = entries.slice(0, 5);
+  const dot = ([colour, variant]) => {
     const parts = colour.split("/").map((part) => normaliseColour(part)).filter(Boolean);
-    return `<span class="colour-dot" data-swatch="${escapeHtml(parts[0] || "")}"${parts[1] ? ` data-swatch-2="${escapeHtml(parts[1])}"` : ""} title="${escapeHtml(colour)}"></span>`;
+    const index = colourImageIndex(product.images || [], variant);
+    const image = index >= 0 ? imageSources(product.images[index]) : null;
+    return `<button type="button" class="colour-dot" data-swatch="${escapeHtml(parts[0] || "")}"${parts[1] ? ` data-swatch-2="${escapeHtml(parts[1])}"` : ""} data-variant="${escapeHtml(variant.id)}"${image ? ` data-image-src="${escapeHtml(image.src)}"${image.srcset ? ` data-image-srcset="${escapeHtml(image.srcset)}"` : ""}` : ""} aria-pressed="false" aria-label="${escapeHtml(colour)}" title="${escapeHtml(colour)}"></button>`;
   };
-  const more = colours.length > shown.length ? `<span class="colour-more">+${colours.length - shown.length}</span>` : "";
-  return `<p class="colour-dots"><span class="visually-hidden">${escapeHtml(t.colours)}: ${escapeHtml(colours.join(", "))}</span><span aria-hidden="true">${shown.map(dot).join("")}${more}</span></p>`;
+  const more = entries.length > shown.length ? `<span class="colour-more" aria-hidden="true">+${entries.length - shown.length}</span>` : "";
+  return `<div class="colour-dots" role="group" aria-label="${escapeHtml(t.colours)}">${shown.map(dot).join("")}${more}</div>`;
 }
 
 function card(product, store) {
