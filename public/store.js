@@ -1756,48 +1756,64 @@ if (mainPhoto && galleryButtons.length > 1) {
   });
 }
 
-// --- Share button on product pages -----------------------------------------
+// --- Share icon on the product photo -----------------------------------------
 // Phones open their own share sheet (Messenger, SMS, Snapchat …); elsewhere
 // the link is copied. The shared link drops the private return path.
-const productHeading = document.querySelector("[data-variant-price]");
-if (productHeading) {
+const sharePhoto = document.querySelector("[data-gallery-main]");
+if (sharePhoto) {
+  let frame = sharePhoto.closest(".gallery-frame");
+  if (!frame) {
+    frame = document.createElement("div");
+    frame.className = "gallery-frame";
+    sharePhoto.before(frame);
+    frame.append(sharePhoto);
+  }
+  const svg = (tag, attributes) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  };
+  const icon = svg("svg", { viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+  icon.append(
+    svg("path", { d: "M12 3v12" }),
+    svg("path", { d: "M7.5 7.5 12 3l4.5 4.5" }),
+    svg("path", { d: "M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" }),
+  );
   const shareButton = document.createElement("button");
   shareButton.type = "button";
   shareButton.className = "share-button";
-  shareButton.textContent = text.share;
-  const shareIcon = document.createElement("span");
-  shareIcon.setAttribute("aria-hidden", "true");
-  shareIcon.textContent = " ↗";
-  shareButton.append(shareIcon);
-  productHeading.before(shareButton);
-  const shareLink = () => {
-    const url = new URL(location.href);
-    for (const key of ["return", "market", "locale"]) url.searchParams.delete(key);
-    return url.toString();
+  shareButton.setAttribute("aria-label", text.share);
+  shareButton.title = text.share;
+  shareButton.append(icon);
+  const shareStatus = document.createElement("span");
+  shareStatus.className = "share-status";
+  shareStatus.setAttribute("role", "status");
+  frame.append(shareButton, shareStatus);
+  let statusTimer = 0;
+  const showStatus = (message) => {
+    shareStatus.textContent = message;
+    shareStatus.classList.add("is-visible");
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => shareStatus.classList.remove("is-visible"), 2500);
   };
   shareButton.addEventListener("click", async () => {
-    const url = shareLink();
+    const url = new URL(location.href);
+    for (const key of ["return", "market", "locale"]) url.searchParams.delete(key);
     const title = document.querySelector("h1")?.textContent?.trim() || document.title;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try {
-        await navigator.share({ title, url });
+        await navigator.share({ title, url: url.toString() });
       } catch {
         // The customer closed the share sheet.
       }
       return;
     }
-    let copied = true;
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(url.toString());
+      showStatus(text.linkCopied);
     } catch {
-      copied = false;
+      showStatus(text.copyFromAddressBar);
     }
-    shareButton.firstChild.textContent = copied ? text.linkCopied : text.copyFromAddressBar;
-    shareButton.classList.toggle("is-done", copied);
-    setTimeout(() => {
-      shareButton.firstChild.textContent = text.share;
-      shareButton.classList.remove("is-done");
-    }, 2500);
   });
 }
 

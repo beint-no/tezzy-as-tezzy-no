@@ -1703,10 +1703,12 @@ main .cart-suggestions .mini-row { grid-auto-flow: row; grid-template-columns: r
   .gallery-frame:hover .gallery-arrow, .gallery-arrow:focus-visible { opacity: 1; }
 }
 
-/* Share button on product pages */
-.share-button { display: inline-flex; align-items: center; gap: .2rem; margin: -.25rem 0 .75rem; padding: .35rem .85rem; border: 1px solid #dcdce4; border-radius: 999px; background: #fff; color: #0b1f4b; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
-.share-button:hover { border-color: #0b1f4b; }
-.share-button.is-done { border-color: #00a676; color: #00744f; }
+/* Share icon on the product photo */
+.share-button { position: absolute; z-index: 3; top: .6rem; right: .6rem; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border: 1px solid #d9d9e3; border-radius: 50%; background: #ffffffe6; color: var(--navy); cursor: pointer; box-shadow: 0 4px 14px rgb(13 26 66 / 10%); }
+.share-button:hover { border-color: var(--navy); }
+.share-status { position: absolute; z-index: 3; top: .95rem; right: 3.6rem; padding: .3rem .7rem; border-radius: 999px; background: var(--navy); color: #fff; font-size: .85rem; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
+.share-status.is-visible { opacity: 1; }
+.share-status:empty { display: none; }
 
 /* Photos fade in as they arrive */
 .product-image > img, .detail-image img { transition: opacity .3s ease-out; }
