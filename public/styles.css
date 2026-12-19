@@ -1135,6 +1135,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .footer-newsletter .newsletter-consent input { accent-color: #f9a8f8; }
 .footer-grid .footer-newsletter .newsletter-consent a { font-size: inherit; color: #fff; }
 .footer-newsletter [data-newsletter-status] { margin-top: .4rem; color: #fff; }
+.footer-newsletter [data-newsletter-status]:empty { display: none; }
 
 /* Cart icon beside the Handlekurv label in the header. */
 .cart-link { display: inline-flex; align-items: center; gap: .45rem; }
@@ -1598,8 +1599,8 @@ p, li, figcaption, .intro p { text-wrap: pretty; }
 .footer-links > summary::-webkit-details-marker { display: none; }
 .footer-links > div { margin-top: .85rem; }
 @media (max-width: 580px) {
-  .footer-grid { grid-template-columns: 1fr; gap: 0; }
-  .footer-brand { padding-bottom: 2rem; }
+  .footer-grid { grid-template-columns: 1fr; gap: 0; padding-bottom: 1.5rem; }
+  .footer-brand { padding-bottom: 1.5rem; }
   .footer-links { border-top: 1px solid rgb(255 255 255 / 16%); }
   .footer-links > summary { display: flex; justify-content: space-between; align-items: center; min-height: 3.2rem; pointer-events: auto; cursor: pointer; }
   .footer-links > summary h2 { margin: 0; }
