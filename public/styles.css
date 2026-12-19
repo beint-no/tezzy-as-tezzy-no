@@ -204,7 +204,7 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .editorial-body a[href^="tel:"] { white-space: nowrap; }
 .inline-links { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 .site-footer { padding-top: clamp(3rem, 6vw, 6rem); background: #f5f5f7; color: #111114; }
-.footer-grid { display: grid; grid-template-columns: 2fr repeat(2, 1fr); gap: clamp(2rem, 5vw, 5rem); padding-bottom: clamp(3rem, 6vw, 6rem); }
+.footer-grid { display: grid; grid-template-columns: 1fr repeat(2, minmax(9rem, 14rem)); gap: clamp(2rem, 5vw, 5rem) 1.5rem; padding-bottom: clamp(3rem, 6vw, 6rem); }
 .footer-grid > div, .footer-links > div { display: flex; flex-direction: column; align-items: start; gap: .85rem; }
 .footer-grid h2 { margin: .4rem 0 .45rem; color: #5d5d68; font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .footer-grid a { font-size: .88rem; }
@@ -222,7 +222,8 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
   .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-detail { grid-template-columns: 1fr; }
-  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-brand { grid-column: 1 / -1; }
 }
 
 @media (max-width: 580px) {
