@@ -318,16 +318,16 @@ const socialIcons = {
   },
 };
 
-// "Follow us" band above the footer, from store-content socialLinks.
-function socialBand(store) {
+// "Follow us" icon row in the footer, from store-content socialLinks.
+function footerSocial(store) {
   const config = store.content || storeContent;
-  const copy = config[language(store.locale)]?.social;
+  const heading = config[language(store.locale)]?.social?.heading;
   const links = Object.entries(config.socialLinks || {})
     .filter(([name, url]) => socialIcons[name] && /^https:\/\//.test(url || ""))
-    .map(([name, url]) => `<a class="social-link" href="${escapeHtml(url)}" target="_blank" rel="noopener external"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="${socialIcons[name].path}" fill="currentColor" fill-rule="evenodd"/></svg><span>${socialIcons[name].label}</span></a>`)
+    .map(([name, url]) => `<a class="social-icon" href="${escapeHtml(url)}" target="_blank" rel="noopener external" data-network="${name}" aria-label="${socialIcons[name].label}" title="${socialIcons[name].label}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="${socialIcons[name].path}" fill="currentColor" fill-rule="evenodd"/></svg></a>`)
     .join("");
-  if (!links || !copy) return "";
-  return `<section class="shell social-band" aria-labelledby="social-title"><div><h2 id="social-title">${escapeHtml(copy.heading)}</h2><p>${escapeHtml(copy.text)}</p></div><div class="social-links">${links}</div></section>`;
+  if (!links || !heading) return "";
+  return `<div class="footer-social"><h2>${escapeHtml(heading)}</h2><div class="footer-social-links">${links}</div></div>`;
 }
 
 function cartContents(store) {
@@ -635,9 +635,8 @@ function page(site, store, title, body, status = 200, options = {}) {
   </header>
   <main id="main">${body}</main>
   ${newsletter(site, store)}
-  ${socialBand(store)}
   <footer class="site-footer"><div class="shell footer-grid">
-    <div class="footer-brand">${wordmark}<p>${escapeHtml(content.aboutIntro)}</p></div>
+    <div class="footer-brand">${wordmark}<p>${escapeHtml(content.aboutIntro)}</p>${footerSocial(store)}</div>
     <div><h2>${t.shop}</h2><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a><a href="/cart">${t.yourCart}</a></div>
     <div><h2>${t.help}</h2><a href="/pages/contact">${t.contact}</a><a href="/pages/shipping">${t.shipping}</a><a href="/pages/faq">${t.faq}</a><a href="/policies/returns">${t.returns}</a>${config.withdrawalFormUrl ? `<a href="${escapeHtml(config.withdrawalFormUrl)}" download>${t.withdrawalForm}</a>` : ""}</div>
     <div><h2>${t.about}</h2><a href="/pages/about">${t.ourStory}</a>${contact}<a href="/policies/privacy">${t.privacy}</a><a href="/policies/terms">${t.terms}</a></div>

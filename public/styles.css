@@ -1151,12 +1151,13 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .intro-showcase[class*="tone-"] .intro-showcase-media img { mix-blend-mode: multiply; }
 
 /* "Follow us" band above the footer. */
-.social-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); padding: clamp(1.6rem, 4vw, 2.6rem); border-radius: 24px; background: linear-gradient(90deg, #fff8b5, #ffd6d0 50%, #f9a8f8); }
-.social-band h2 { margin: 0 0 .4rem; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.03em; }
-.social-band p { max-width: 46ch; margin: 0; color: #3d2a3a; }
-.social-links { display: flex; flex-wrap: wrap; gap: .6rem; }
-.social-link { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.15rem; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; font-size: .92rem; transition: background .15s ease-out, transform .15s ease-out; }
-.social-link:hover { background: #034ea2; transform: translateY(-2px); }
+.footer-social { margin-top: .6rem; }
+.footer-social-links { display: flex; gap: .6rem; }
+.footer-grid .footer-social-links a.social-icon { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #fff; color: var(--navy); transition: background .15s ease-out, transform .15s ease-out; }
+.footer-grid .footer-social-links a.social-icon[data-network="tiktok"] { background: #000; color: #fff; box-shadow: inset 0 0 0 2px #25f4ee, 0 0 0 2px #fe2c55; }
+.footer-grid .footer-social-links a.social-icon[data-network="instagram"] { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); color: #fff; }
+.footer-grid .footer-social-links a.social-icon[data-network="facebook"] { background: #1877f2; color: #fff; }
+.footer-grid .footer-social-links a.social-icon:hover { transform: translateY(-2px); filter: brightness(1.1); }
 
 /* Extra box under a category heading (categoryNotes). */
 .category-note { display: grid; gap: .8rem; justify-items: start; margin: -0.5rem 0 2rem; padding: clamp(1.3rem, 3vw, 2rem); border: 1px solid var(--tone-line); border-left: 4px solid var(--navy); border-radius: 18px; background: #fff; }
@@ -1518,7 +1519,8 @@ p, li, figcaption, .intro p { text-wrap: pretty; }
   a, button, summary, label, select { touch-action: manipulation; }
   .product-card:hover .product-image { border-color: #f1dbe9; box-shadow: none; }
   .product-card:hover .product-image img { transform: none; }
-  .intro-showcase:hover, .collection-tile:hover, .social-link:hover { transform: none; box-shadow: none; }
+  .intro-showcase:hover, .collection-tile:hover { transform: none; box-shadow: none; }
+  .footer-grid .footer-social-links a.social-icon:hover { transform: none; }
 }
 .menu-panel, .cart-drawer, .catalog-mobile-dialog { overscroll-behavior: contain; }
 
