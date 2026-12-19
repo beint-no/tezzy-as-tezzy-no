@@ -833,6 +833,9 @@ function cartPhoto(value) {
 function renderCart() {
   if (!cartRoot) return;
   const cart = readCart();
+  // Nothing to pay for: hide the checkout button and its note.
+  const checkoutBar = checkoutButton?.closest(".cart-checkout-bar");
+  if (checkoutBar) checkoutBar.hidden = !cart.length;
   const focus = rememberCartFocus(cartRoot);
   if (!cart.length) {
     cartRoot.replaceChildren();
