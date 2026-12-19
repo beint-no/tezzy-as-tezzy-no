@@ -1124,6 +1124,18 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .footer-bottom { border-top-color: rgb(255 255 255 / 16%); }
 .footer-grid a:hover, .footer-bottom a:hover { color: #f9a8f8; }
 .footer-brand .wordmark-logo img { filter: brightness(0) invert(1); }
+/* Newsletter signup inside the footer brand column. */
+.footer-newsletter { width: 100%; max-width: 26rem; margin-top: .8rem; }
+.footer-newsletter p { margin: 0 0 .9rem; color: var(--navy-soft); font-size: .9rem; line-height: 1.55; }
+.footer-newsletter form > label:first-child { color: #fff; font-size: .8rem; font-weight: 600; }
+.footer-newsletter .newsletter-fields { margin: .4rem 0 .8rem; }
+.footer-newsletter .newsletter-fields > input { min-height: 44px; border-color: transparent; color: #111114; }
+.footer-newsletter .newsletter-fields .button { min-height: 44px; margin: 0; padding: .7rem 1.15rem; background: #f9a8f8; color: var(--navy); }
+.footer-newsletter .newsletter-fields .button:hover { background: #fff8b5; }
+.footer-newsletter .newsletter-consent { color: var(--navy-soft); font-size: .82rem; line-height: 1.5; }
+.footer-newsletter .newsletter-consent input { accent-color: #f9a8f8; }
+.footer-grid .footer-newsletter .newsletter-consent a { font-size: inherit; color: #fff; }
+.footer-newsletter [data-newsletter-status] { margin-top: .4rem; color: #fff; }
 
 /* Cart icon beside the Handlekurv label in the header. */
 .cart-link { display: inline-flex; align-items: center; gap: .45rem; }
