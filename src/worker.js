@@ -635,7 +635,6 @@ function page(site, store, title, body, status = 200, options = {}) {
   </header>
   <main id="main">${body}</main>
   ${newsletter(site, store)}
-  ${socialBand(store)}
   <footer class="site-footer"><div class="shell footer-grid">
     <div class="footer-brand">${wordmark}<p>${escapeHtml(content.aboutIntro)}</p>${footerSocial(store)}</div>
     <div><h2>${t.shop}</h2><a href="/collections/all">${t.allProducts}</a><a href="/collections">${t.collections}</a><a href="/cart">${t.yourCart}</a></div>
