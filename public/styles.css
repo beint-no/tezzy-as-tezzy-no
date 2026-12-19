@@ -204,8 +204,8 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .editorial-body a[href^="tel:"] { white-space: nowrap; }
 .inline-links { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 .site-footer { padding-top: clamp(3rem, 6vw, 6rem); background: #f5f5f7; color: #111114; }
-.footer-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: clamp(2rem, 5vw, 5rem); padding-bottom: clamp(3rem, 6vw, 6rem); }
-.footer-grid > div { display: flex; flex-direction: column; align-items: start; gap: .85rem; }
+.footer-grid { display: grid; grid-template-columns: 1fr repeat(2, minmax(9rem, 14rem)); gap: clamp(2rem, 5vw, 5rem) 1.5rem; padding-bottom: clamp(3rem, 6vw, 6rem); }
+.footer-grid > div, .footer-links > div { display: flex; flex-direction: column; align-items: start; gap: .85rem; }
 .footer-grid h2 { margin: .4rem 0 .45rem; color: #5d5d68; font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .footer-grid a { font-size: .88rem; }
 .footer-grid a:hover, .footer-bottom a:hover { color: #034ea2; }
@@ -222,7 +222,8 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
   .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-detail { grid-template-columns: 1fr; }
-  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-brand { grid-column: 1 / -1; }
 }
 
 @media (max-width: 580px) {
@@ -1020,7 +1021,7 @@ button.button { border: 0; cursor: pointer; font-family: inherit; }
 .menu-icon { display: inline-grid; gap: 4px; width: 18px; }
 .menu-icon span { display: block; height: 2px; border-radius: 2px; background: currentColor; }
 .menu-panel { position: fixed; inset: .75rem auto auto .75rem; width: min(22rem, calc(100vw - 1.5rem)); max-width: none; max-height: calc(100dvh - 1.5rem); margin: 0; padding: 0; overflow-y: auto; border: 1px solid #ececf2; border-radius: 20px; background: #fff; color: #111114; box-shadow: 0 18px 50px rgb(17 17 20 / 18%); }
-.menu-panel[open] { animation: menu-pop .16s ease-out; transform-origin: top left; }
+.menu-panel[open] { animation: menu-pop .2s ease-out; transform-origin: top left; }
 .menu-panel::backdrop { background: rgb(17 17 20 / 28%); }
 .menu-panel-inner { padding: .8rem; }
 .menu-panel-head { display: flex; align-items: center; justify-content: space-between; padding: .1rem .2rem .6rem .85rem; }
@@ -1124,6 +1125,18 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .footer-bottom { border-top-color: rgb(255 255 255 / 16%); }
 .footer-grid a:hover, .footer-bottom a:hover { color: #f9a8f8; }
 .footer-brand .wordmark-logo img { filter: brightness(0) invert(1); }
+/* Newsletter signup inside the footer brand column. */
+.footer-newsletter { width: 100%; max-width: 26rem; margin-top: .8rem; }
+.footer-newsletter p { margin: 0 0 .9rem; color: var(--navy-soft); font-size: .9rem; line-height: 1.55; }
+.footer-newsletter .newsletter-fields { margin: .4rem 0 .8rem; }
+.footer-newsletter .newsletter-fields > input { min-height: 44px; border-color: transparent; color: #111114; }
+.footer-newsletter .newsletter-fields .button { min-height: 44px; margin: 0; padding: .7rem 1.15rem; background: #f9a8f8; color: var(--navy); }
+.footer-newsletter .newsletter-fields .button:hover { background: #fff8b5; }
+.footer-newsletter .newsletter-consent { color: var(--navy-soft); font-size: .82rem; line-height: 1.5; }
+.footer-newsletter .newsletter-consent input { accent-color: #f9a8f8; }
+.footer-grid .footer-newsletter .newsletter-consent a { font-size: inherit; color: #fff; }
+.footer-newsletter [data-newsletter-status] { margin-top: .4rem; color: #fff; }
+.footer-newsletter [data-newsletter-status]:empty { display: none; }
 
 /* Cart icon beside the Handlekurv label in the header. */
 .cart-link { display: inline-flex; align-items: center; gap: .45rem; }
@@ -1150,8 +1163,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .intro-showcase[class*="tone-"] .intro-showcase-media { background: var(--tone-bg); }
 .intro-showcase[class*="tone-"] .intro-showcase-media img { mix-blend-mode: multiply; }
 
-/* "Follow us" band above the footer. */
-.footer-social { margin-top: .6rem; }
+/* "Follow us" icons in the footer. */
+.footer-social { display: flex; align-items: center; gap: 1rem; margin-top: .6rem; }
+.footer-social h2 { margin: 0; }
 .footer-social-links { display: flex; gap: .6rem; }
 .footer-grid .footer-social-links a.social-icon { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #fff; color: var(--navy); transition: background .15s ease-out, transform .15s ease-out; }
 .footer-grid .footer-social-links a.social-icon[data-network="tiktok"] { background: #000; color: #fff; box-shadow: inset 0 0 0 2px #25f4ee, 0 0 0 2px #fe2c55; }
@@ -1500,9 +1514,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 /* Menu sections slide open and shut. Browsers without ::details-content keep
    opening them instantly, as before. */
 :root { interpolate-size: allow-keywords; }
-.menu-accordion::details-content { block-size: 0; overflow: hidden; transition: block-size .2s ease-out, content-visibility .2s ease-out allow-discrete; }
-.menu-accordion[open]::details-content { block-size: auto; }
-@media (prefers-reduced-motion: reduce) { .menu-accordion::details-content { transition: none; } }
+.menu-accordion::details-content, .footer-links::details-content { block-size: 0; overflow: hidden; transition: block-size .2s ease-out, content-visibility .2s ease-out allow-discrete; }
+.menu-accordion[open]::details-content, .footer-links[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) { .menu-accordion::details-content, .footer-links::details-content { transition: none; } .footer-links > summary::after { transition: none; } }
 
 /* No word left alone on the last line: headings share their words evenly
    across lines, and running text avoids a single short last line. */
@@ -1579,3 +1593,17 @@ p, li, figcaption, .intro p { text-wrap: pretty; }
 .row-arrows button:disabled { opacity: .3; cursor: default; }
 .product-section:has(.product-row) .section-heading { display: flex; align-items: end; }
 @media (hover: none), (pointer: coarse) { .row-arrows { display: none; } }
+
+/* Footer link columns fold into tap-to-open sections on every screen size;
+   phones stack them under the brand column. */
+.footer-links { align-self: start; border-top: 1px solid rgb(255 255 255 / 16%); }
+.footer-links > summary { display: flex; justify-content: space-between; align-items: center; min-height: 3.2rem; list-style: none; cursor: pointer; }
+.footer-links > summary::-webkit-details-marker { display: none; }
+.footer-links > summary h2 { margin: 0; }
+.footer-links > summary::after { content: ""; width: .55rem; height: .55rem; margin-right: .3rem; border-right: 2px solid #fff8b5; border-bottom: 2px solid #fff8b5; transform: translateY(-2px) rotate(45deg); transition: transform .15s ease-out; }
+.footer-links[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.footer-links > div { padding-bottom: 1.2rem; }
+@media (max-width: 580px) {
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; padding-bottom: 1.5rem; }
+  .footer-brand { grid-column: 1 / -1; padding-bottom: 1.5rem; }
+}
