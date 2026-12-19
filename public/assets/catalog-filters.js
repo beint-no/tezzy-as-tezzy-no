@@ -298,6 +298,8 @@ if (root) {
         const target = new URL(link.href);
         target.searchParams.delete("variant");
         if (preferred) target.searchParams.set("variant", preferred.id);
+        else if (card.dataset.colourVariant)
+          target.searchParams.set("variant", card.dataset.colourVariant);
         if (returnPath) target.searchParams.set("return", returnPath);
         link.href = target.pathname + target.search;
       }
