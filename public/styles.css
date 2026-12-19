@@ -1693,7 +1693,11 @@ main .cart-suggestions .mini-row { grid-auto-flow: row; grid-template-columns: r
 .gallery-arrow { position: absolute; z-index: 2; top: 50%; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin-top: -1.3rem; padding: 0; border: 1px solid #d9d9e3; border-radius: 50%; background: #ffffffe6; color: var(--navy); font-size: 1.5rem; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgb(13 26 66 / 10%); transition: opacity .2s ease-out; }
 .gallery-arrow.prev { left: .6rem; }
 .gallery-arrow.next { right: .6rem; }
-.gallery-frame .detail-image { touch-action: pan-y; }
+.detail-image.has-carousel { display: block; padding: 0; }
+.gallery-track { display: flex; height: 100%; min-height: inherit; max-height: inherit; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.gallery-track::-webkit-scrollbar { display: none; }
+.gallery-slide { display: grid; flex: 0 0 100%; place-items: center; min-width: 0; padding: 1.5rem; scroll-snap-align: center; scroll-snap-stop: always; }
+.gallery-slide img { width: 100%; height: 100%; max-height: 480px; object-fit: contain; }
 @media (hover: hover) and (pointer: fine) {
   .gallery-arrow { opacity: 0; }
   .gallery-frame:hover .gallery-arrow, .gallery-arrow:focus-visible { opacity: 1; }
