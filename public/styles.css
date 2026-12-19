@@ -1153,8 +1153,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 /* "Follow us" band above the footer. */
 .footer-social { margin-top: .6rem; }
 .footer-social-links { display: flex; gap: .6rem; }
-.footer-grid .footer-social-links a.social-icon { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--navy); color: #fff; transition: background .15s ease-out, transform .15s ease-out; }
-.footer-grid .footer-social-links a.social-icon:hover { background: #034ea2; color: #fff; transform: translateY(-2px); }
+.footer-grid .footer-social-links a.social-icon { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #fff; color: var(--navy); transition: background .15s ease-out, transform .15s ease-out; }
+.footer-grid .footer-social-links a.social-icon:hover { background: #f9a8f8; color: var(--navy); transform: translateY(-2px); }
 
 /* Extra box under a category heading (categoryNotes). */
 .category-note { display: grid; gap: .8rem; justify-items: start; margin: -0.5rem 0 2rem; padding: clamp(1.3rem, 3vw, 2rem); border: 1px solid var(--tone-line); border-left: 4px solid var(--navy); border-radius: 18px; background: #fff; }
