@@ -324,7 +324,7 @@ function footerSocial(store) {
   const heading = config[language(store.locale)]?.social?.heading;
   const links = Object.entries(config.socialLinks || {})
     .filter(([name, url]) => socialIcons[name] && /^https:\/\//.test(url || ""))
-    .map(([name, url]) => `<a class="social-icon" href="${escapeHtml(url)}" target="_blank" rel="noopener external" aria-label="${socialIcons[name].label}" title="${socialIcons[name].label}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="${socialIcons[name].path}" fill="currentColor" fill-rule="evenodd"/></svg></a>`)
+    .map(([name, url]) => `<a class="social-icon" href="${escapeHtml(url)}" target="_blank" rel="noopener external" data-network="${name}" aria-label="${socialIcons[name].label}" title="${socialIcons[name].label}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="${socialIcons[name].path}" fill="currentColor" fill-rule="evenodd"/></svg></a>`)
     .join("");
   if (!links || !heading) return "";
   return `<div class="footer-social"><h2>${escapeHtml(heading)}</h2><div class="footer-social-links">${links}</div></div>`;
