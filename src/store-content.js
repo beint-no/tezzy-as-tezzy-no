@@ -57,8 +57,8 @@ export const storeContent = {
   // Colour per category (collection handle → tone in public/styles.css:
   // blue, violet, peach, mint or rose). Used on the category tile and the
   // category page. Products share one standard colour.
-  // Social profiles shown above the footer (tiktok, instagram, facebook).
-  // Heading and text are per language (social in nb/en below).
+  // Social profiles shown as icons in the footer (tiktok, instagram, facebook).
+  // The heading is per language (social in nb/en below).
   socialLinks: {
     tiktok: "https://www.tiktok.com/@tezzy.no",
     instagram: "https://www.instagram.com/tezzy.no/",
@@ -83,8 +83,7 @@ export const storeContent = {
       },
     },
     social: {
-      heading: "Følg oss gjerne på sosiale medier!",
-      text: "Vi deler nyheter, gode tilbud og giveaways på sosiale medier. Følg med så du ikke går glipp av noe.",
+      heading: "Følg oss",
     },
     tagline: "Trygg betaling med Vipps og kort · Levering i hele Norge · Henting i Stokke",
     // Short reassurances under the buy button on product pages.
@@ -356,8 +355,7 @@ Blir vi ikke enige, kan du få hjelp av Forbrukerrådet (forbrukerradet.no). For
   },
   en: {
     social: {
-      heading: "Follow us for giveaways",
-      text: "We share news, good deals and giveaways on social media.",
+      heading: "Follow us",
     },
     tagline: "Browse the range and find what you need.",
     heroEyebrow: "Welcome to the store",
