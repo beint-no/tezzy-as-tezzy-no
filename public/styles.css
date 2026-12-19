@@ -1648,6 +1648,10 @@ main .cart-suggestions .mini-row { grid-auto-flow: row; grid-template-columns: r
 .colour-dot[aria-pressed="true"]::before { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 14%), 0 0 0 2px #fff, 0 0 0 3.5px var(--navy); }
 .colour-dot:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
 .colour-more { margin-left: .2rem; color: #5d5d68; font-size: .78rem; font-weight: 700; }
+/* The dots live inside .product-meta (the card is a six-row subgrid). */
+.product-meta:has(.colour-dots) { flex-wrap: wrap; row-gap: 0; }
+.product-meta .colour-dots { flex-basis: 100%; }
+.product-meta .colour-more, .list-view .product-meta .colour-more { display: inline; margin: 0 0 0 .2rem; padding: 0; color: #5d5d68; font-weight: 700; }
 /* A colour shown on the card wins over the second-photo hover effect. */
 .product-card.colour-picked .product-image .product-image-hover, .product-card:has(.colour-dots:hover) .product-image .product-image-hover { opacity: 0 !important; }
 .product-card.colour-picked .product-image.has-hover-image > img:first-child, .product-card:has(.colour-dots:hover) .product-image.has-hover-image > img:first-child { opacity: 1 !important; }
