@@ -39,6 +39,8 @@ const text = nb
       enlargePhoto: "Forstørr bildet",
       previousPhoto: "Forrige bilde",
       nextPhoto: "Neste bilde",
+      share: "Del",
+      linkCopied: "Lenke kopiert",
       consentTitle: "Statistikk",
       consentText:
         "Vi vil gjerne se hvilke sider og produkter som blir besøkt, så vi kan gjøre butikken bedre. Da lagrer vi en tilfeldig ID i nettleseren din til du lukker den. Vi bruker ingenting til reklame, og handlekurven virker uansett hva du velger.",
@@ -82,6 +84,8 @@ const text = nb
       enlargePhoto: "Enlarge photo",
       previousPhoto: "Previous photo",
       nextPhoto: "Next photo",
+      share: "Share",
+      linkCopied: "Link copied",
       consentTitle: "Statistics",
       consentText:
         "We'd like to see which pages and products are visited so we can improve the store. To do that, we store a random ID in your browser until you close it. Nothing is used for advertising, and your cart works whatever you choose.",
@@ -1749,3 +1753,79 @@ if (mainPhoto && galleryButtons.length > 1) {
     }
   });
 }
+
+// --- Share button on product pages -----------------------------------------
+// Phones open their own share sheet (Messenger, SMS, Snapchat …); elsewhere
+// the link is copied. The shared link drops the private return path.
+const productHeading = document.querySelector("[data-variant-price]");
+if (productHeading) {
+  const shareButton = document.createElement("button");
+  shareButton.type = "button";
+  shareButton.className = "share-button";
+  shareButton.textContent = text.share;
+  const shareIcon = document.createElement("span");
+  shareIcon.setAttribute("aria-hidden", "true");
+  shareIcon.textContent = " ↗";
+  shareButton.append(shareIcon);
+  productHeading.before(shareButton);
+  const shareLink = () => {
+    const url = new URL(location.href);
+    for (const key of ["return", "market", "locale"]) url.searchParams.delete(key);
+    return url.toString();
+  };
+  shareButton.addEventListener("click", async () => {
+    const url = shareLink();
+    const title = document.querySelector("h1")?.textContent?.trim() || document.title;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title, url });
+      } catch {
+        // The customer closed the share sheet.
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      shareButton.firstChild.textContent = text.linkCopied;
+      shareButton.classList.add("is-done");
+      setTimeout(() => {
+        shareButton.firstChild.textContent = text.share;
+        shareButton.classList.remove("is-done");
+      }, 2000);
+    } catch {
+      prompt(text.share, url);
+    }
+  });
+}
+
+// --- Photos fade in as they arrive -------------------------------------------
+// Only photos still loading get the fade, so cached ones never flicker and a
+// failed script never hides anything.
+const fadePhotos = () => {
+  for (const image of document.querySelectorAll(
+    ".product-image > img:not(.product-image-hover), .detail-image img",
+  )) {
+    if (image.complete || image.dataset.fade) continue;
+    image.dataset.fade = "";
+    image.classList.add("is-loading");
+    const done = () => image.classList.remove("is-loading");
+    image.addEventListener("load", done, { once: true });
+    image.addEventListener("error", done, { once: true });
+  }
+};
+fadePhotos();
+
+// --- Smooth move from a product card to its page ------------------------------
+// Browsers with cross-page view transitions slide the tapped photo into the
+// product page's photo; others just load the page as before.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.(".product-card a[href]");
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  document.querySelectorAll(".vt-photo").forEach((item) => item.classList.remove("vt-photo"));
+  link.closest(".product-card")?.querySelector(".product-image")?.classList.add("vt-photo");
+  document.documentElement.classList.add("vt-leaving");
+});
+addEventListener("pageshow", () => {
+  document.querySelectorAll(".vt-photo").forEach((item) => item.classList.remove("vt-photo"));
+  document.documentElement.classList.remove("vt-leaving");
+});

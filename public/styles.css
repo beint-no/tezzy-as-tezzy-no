@@ -1702,3 +1702,24 @@ main .cart-suggestions .mini-row { grid-auto-flow: row; grid-template-columns: r
   .gallery-arrow { opacity: 0; }
   .gallery-frame:hover .gallery-arrow, .gallery-arrow:focus-visible { opacity: 1; }
 }
+
+/* Share button on product pages */
+.share-button { display: inline-flex; align-items: center; gap: .2rem; margin: -.25rem 0 .75rem; padding: .35rem .85rem; border: 1px solid #dcdce4; border-radius: 999px; background: #fff; color: #0b1f4b; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.share-button:hover { border-color: #0b1f4b; }
+.share-button.is-done { border-color: #00a676; color: #00744f; }
+
+/* Photos fade in as they arrive */
+.product-image > img, .detail-image img { transition: opacity .3s ease-out; }
+.product-image > img.is-loading, .detail-image img.is-loading { opacity: 0; }
+
+/* Smooth move between pages (browsers without support load as before) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: .22s; }
+  ::view-transition-group(product-photo) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  .vt-photo, .detail-image { view-transition-name: product-photo; }
+  .vt-leaving .detail-image { view-transition-name: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-image > img, .detail-image img { transition: none; }
+}
